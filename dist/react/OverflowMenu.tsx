@@ -38,6 +38,19 @@ export interface OverflowItem {
    * and gives the button `kairos-page-header-secondary`.
    */
   folded?: boolean;
+  /**
+   * The item explains the menu rather than acting on the record: "What do
+   * these do?", opening help for the actions above it. It is drawn as the
+   * menu's footer — last, after any destructive item, behind its own rule, in
+   * smaller muted text after an ⓘ — so it never reads as one more action in a
+   * list of actions. One per menu is the intent; more than one all sit at the
+   * end in the order given.
+   *
+   * It does not count towards "every item folded": a menu whose actions are
+   * all folded away has nothing for the footer to explain, so the trigger
+   * still goes from 900px up.
+   */
+  help?: boolean;
 }
 
 export interface OverflowMenuProps {
@@ -65,6 +78,21 @@ export interface OverflowMenuProps {
    * router links do, because the menu item is rendered through it.
    */
   linkAs?: ElementType;
+}
+
+/**
+ * The help footer's ⓘ. Drawn inline, like the dialog's close cross, so the
+ * package carries no icon set for one shape. The label beside it names the
+ * item, so the glyph is hidden from assistive technology.
+ */
+function HelpGlyph() {
+  return (
+    <svg className="kairos-overflow-item-glyph" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.5" fill="none" />
+      <path d="M8 7.25v3.75" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      <circle cx="8" cy="4.9" r="0.9" fill="currentColor" />
+    </svg>
+  );
 }
 
 /** The gap between the trigger and the menu, and the menu and the viewport. */
@@ -113,12 +141,20 @@ export default function OverflowMenu({ items, label, context = 'row', triggerRef
   const allDisabled = items.every((item) => item.disabled);
 
   // A menu holding only a header's folded secondary has nothing to offer from
-  // 900px up, where the secondary is a button, so the trigger goes too.
-  const allFolded = items.every((item) => item.folded);
+  // 900px up, where the secondary is a button, so the trigger goes too. A help
+  // footer does not keep it: with no action on show it has nothing to explain.
+  const actions = items.filter((item) => !item.help);
+  const allFolded = actions.length > 0 && actions.every((item) => item.folded);
 
-  // Destructive items sit last, behind a rule.
-  const ordered = [...items.filter((i) => !i.destructive), ...items.filter((i) => i.destructive)];
-  const firstDestructive = ordered.findIndex((i) => i.destructive);
+  // Destructive items sit after the routine ones, behind a rule; the help
+  // footer sits after both, behind a rule of its own.
+  const ordered = [
+    ...actions.filter((i) => !i.destructive),
+    ...actions.filter((i) => i.destructive),
+    ...items.filter((i) => i.help),
+  ];
+  const firstDestructive = ordered.findIndex((i) => i.destructive && !i.help);
+  const firstHelp = ordered.findIndex((i) => i.help);
 
   return (
     // Not modal. A row menu does not take over the page, and Radix's modal
@@ -166,14 +202,23 @@ export default function OverflowMenu({ items, label, context = 'row', triggerRef
         >
           {ordered.map((item, index) => {
             const startsDestructive = firstDestructive > 0 && index === firstDestructive;
+            const startsHelp = firstHelp > 0 && index === firstHelp;
             const className = [
               'kairos-overflow-item',
-              item.destructive && 'kairos-overflow-item--destructive',
-              startsDestructive && 'kairos-overflow-item--divided',
+              item.help ? 'kairos-overflow-item--help' : item.destructive && 'kairos-overflow-item--destructive',
+              (startsDestructive || startsHelp) && 'kairos-overflow-item--divided',
               item.folded && 'kairos-overflow-item--folded',
             ]
               .filter(Boolean)
               .join(' ');
+            const content = item.help ? (
+              <>
+                <HelpGlyph />
+                {item.label}
+              </>
+            ) : (
+              item.label
+            );
 
             if (item.href) {
               return (
@@ -187,11 +232,11 @@ export default function OverflowMenu({ items, label, context = 'row', triggerRef
                       target={item.external && !item.disabled ? '_blank' : undefined}
                       rel={item.external && !item.disabled ? 'noreferrer' : undefined}
                     >
-                      {item.label}
+                      {content}
                     </a>
                   ) : (
                     <ItemLink className={className} href={item.href}>
-                      {item.label}
+                      {content}
                     </ItemLink>
                   )}
                 </DropdownMenu.Item>
@@ -211,7 +256,7 @@ export default function OverflowMenu({ items, label, context = 'row', triggerRef
                 onSelect={() => item.onSelect?.()}
               >
                 <button type="button" className={className} disabled={item.disabled}>
-                  {item.label}
+                  {content}
                 </button>
               </DropdownMenu.Item>
             );
