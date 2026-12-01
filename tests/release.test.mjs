@@ -264,3 +264,25 @@ test('the docs describe 0.19.0', () => {
   assert.ok(panelRow, 'the manifest has a kairos-panel row');
   assert.ok(!panelRow.includes('6px'), 'the kairos-panel row no longer promises a 6px stamp');
 });
+
+test('the docs describe 0.20.0', () => {
+  const adoption = read('docs', 'adoption.md');
+  const start = adoption.search(/^#+ .*Upgrading to 0\.20\.0.*$/m);
+  assert.notEqual(start, -1, 'docs/adoption.md has an "Upgrading to 0.20.0" heading');
+  const level = adoption.slice(start).match(/^#+/)[0].length;
+  const rest = adoption.slice(start).split('\n').slice(1).join('\n');
+  const end = rest.search(new RegExp(`^#{1,${level}} `, 'm'));
+  const section = end === -1 ? rest : rest.slice(0, end);
+  for (const needle of ['help: true', 'kairos-overflow-item--help', 'kairos-overflow-item--divided', 'kairos-overflow-item-glyph', 'folded']) {
+    assert.ok(section.includes(needle), `the upgrade section names ${needle}`);
+  }
+  assert.ok(adoption.indexOf('Upgrading to 0.20.0') < adoption.indexOf('Upgrading to 0.19.0'), '0.20.0 sits above 0.19.0');
+
+  assert.match(read('docs', 'decisions.md'), /^#+ .*0\.20\.0.*$/m, 'docs/decisions.md has a 0.20.0 heading');
+
+  const manifest = read('docs', 'kairos-ui.md');
+  const itemRow = manifest.split('\n').find((line) => line.startsWith('| `kairos-overflow-item` |'));
+  assert.ok(itemRow?.includes('--help'), 'the manifest\'s kairos-overflow-item row names --help');
+  assert.ok(manifest.includes('`kairos-overflow-item-glyph`'), 'the manifest names kairos-overflow-item-glyph');
+});
+

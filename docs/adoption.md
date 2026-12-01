@@ -18,6 +18,29 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.20.0
+
+The menu's help footer. `OverflowMenu` items take `help: true` for the one item
+that explains the menu instead of acting on the record, such as "What do these
+do?". See "The menu's help footer, 0.20.0" in [decisions.md](decisions.md).
+Minor: under 0.x, `^0.19.0` and earlier ranges stop below it, so an app gets it
+only when it bumps.
+
+**Nothing moves until an item sets it.** A menu with no `help` item renders as
+it did in 0.19.0, class for class.
+
+**What `help: true` does.** The item is drawn last, after any destructive item,
+whatever its place in `items`. It starts with its own rule
+(`kairos-overflow-item--divided`), carries `kairos-overflow-item--help`
+(smaller muted text, full text colour under the pointer) and an inline ⓘ
+(`kairos-overflow-item-glyph`, hidden from assistive technology; the label
+names the item). It keeps the full row height. A menu whose actions are all
+`folded` still hides its trigger from 900px up: the footer alone does not keep
+it.
+
+**Use it for one item per menu.** An app that drew its own help row, with an
+icon in the label or a hand-written class, sets `help: true` and deletes that.
+
 ## Upgrading to 0.19.0
 
 The phone text and stamp release. At the Product Scale, body text is 16px on

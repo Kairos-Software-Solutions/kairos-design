@@ -1760,3 +1760,32 @@ follows it.
   that the only new width-scoped token rule is the phone one (`PHONE_0_19`).
   Further tests pin the phone sizes, the Brand Scale's sizes on phones and the
   stamp on rank-1 buttons only.
+
+## The menu's help footer, 0.20.0
+
+Paykit's invoice and quote menus end with "What do these do?", which opens help
+for the menu's actions. Drawn as a plain item it sat among Resend invoice and
+Download PDF looking exactly like them. The owner said on 2026-12-01 that it
+read as one more action while doing something quite different, and chose to
+keep it as a visibly separate footer over moving help beside the trigger or
+dropping it. 0.20.0 gives `OverflowMenu` that footer.
+
+- **An item option, not a second list.** `help: true` on an `OverflowItem`.
+  The item keeps every other field, so it can be a link (`href`) or a handler
+  (`onSelect`), and the call site does not reorder its array to place it.
+- **Four differences at once.** Last place, after destructive items; its own
+  rule; smaller muted text (`--kairos-text-sm`, `--kairos-text-muted`); an ⓘ
+  before the label. One alone was too weak: muted text alone reads as
+  disabled, and a rule alone already means "destructive below".
+- **Same row height.** It is still a target for a thumb, so it keeps
+  `--kairos-control-h` and the item padding. Under the pointer it takes the
+  full text colour, so muted does not read as unavailable.
+- **The glyph is inline.** As with the dialog's close cross, one shape does not
+  justify an icon package in every app. It is `aria-hidden`; the label is the
+  name.
+- **Folded menus.** A menu whose actions are all `folded` (a page header's
+  secondary, shown as a button from 900px up) still hides its trigger at that
+  width. With no action on show, the footer has nothing to explain.
+- **Not changed:** every existing class and rule, `ActionSet`, and a menu with
+  no `help` item. A story (`HelpFooter`) opens both arrangements and checks the
+  order, the classes, the rule and the glyph in a browser.

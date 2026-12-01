@@ -2847,6 +2847,29 @@ textarea.kairos-input-field {
   font-weight: inherit;
 }
 
+/* The menu's help footer: "What do these do?". It explains the actions above
+   it rather than being one, and a plain row in the same type and colour read
+   as just another action. So it differs on four counts at once — its own rule
+   above it, last place even after a destructive item, smaller muted text, and
+   an ⓘ before the label — while keeping the full row height, because it is
+   still something a thumb has to hit. Under the pointer it takes the full text
+   colour, so it is plainly live. */
+.kairos-overflow-item--help {
+  display: flex;
+  align-items: center;
+  gap: var(--kairos-space-xs);
+  color: var(--kairos-text-muted);
+  font-size: var(--kairos-text-sm);
+}
+
+.kairos-overflow-item--help:hover:not([data-disabled]) {
+  color: var(--kairos-text);
+}
+
+.kairos-overflow-item-glyph {
+  flex: none;
+}
+
 /* A page header's secondary action, folded into its menu.
 
    `ActionSet` renders the secondary twice: as the outline button beside the
