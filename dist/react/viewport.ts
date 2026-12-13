@@ -20,6 +20,49 @@ import { useEffect } from 'react';
  * A pinch-zoomed page is left alone: the visible part is then a magnifier's
  * view, and moving the dialog with it would chase the reader's own panning.
  */
+/**
+ * Keeps a focused field clear of a dialog's stuck actions (0.21.1). Measures
+ * the actions row into `--kairos-dialog-actions-h`, which the body's
+ * `scroll-padding` reads, and scrolls the focused field back into view when
+ * the visible height changes (the keyboard opening after the tap).
+ */
+export function useActionsClearance(node: HTMLElement | null) {
+  useEffect(() => {
+    if (!node || typeof window === 'undefined' || typeof ResizeObserver === 'undefined') return;
+    let actions: HTMLElement | null = null;
+    const measure = () => {
+      const height = actions?.isConnected ? actions.offsetHeight : 0;
+      node.style.setProperty('--kairos-dialog-actions-h', `${height}px`);
+    };
+    const sizes = new ResizeObserver(measure);
+    const attach = () => {
+      const found = node.querySelector<HTMLElement>('.kairos-dialog-body .kairos-dialog-actions');
+      if (found === actions) return;
+      if (actions) sizes.unobserve(actions);
+      actions = found;
+      if (actions) sizes.observe(actions);
+      measure();
+    };
+    const tree = new MutationObserver(attach);
+    tree.observe(node, { childList: true, subtree: true });
+    attach();
+    const reveal = () => {
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || !node.contains(active) || !active.matches('input, textarea, select, [contenteditable="true"]')) return;
+      window.requestAnimationFrame(() => active.scrollIntoView({ block: 'nearest' }));
+    };
+    node.addEventListener('focusin', reveal);
+    window.visualViewport?.addEventListener('resize', reveal);
+    return () => {
+      sizes.disconnect();
+      tree.disconnect();
+      node.removeEventListener('focusin', reveal);
+      window.visualViewport?.removeEventListener('resize', reveal);
+      node.style.removeProperty('--kairos-dialog-actions-h');
+    };
+  }, [node]);
+}
+
 export function useVisibleViewport(node: HTMLElement | null) {
   useEffect(() => {
     if (!node || typeof window === 'undefined') return;

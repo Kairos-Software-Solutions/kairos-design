@@ -18,6 +18,22 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.21.1
+
+A patch to 0.21.0's pop-ups and stamp, from the first apps' phone tests. Nothing to change in an app, except removing any app CSS that
+worked around these:
+
+- **A focused field stays above the stuck actions.** `Dialog` and `Sheet` measure the `kairos-dialog-actions` row into
+  `--kairos-dialog-actions-h`, and `kairos-dialog-body` keeps that much `scroll-padding` at its foot, so a field scrolled into view
+  (tapped, or the keyboard opening after the tap) is never under Save.
+- **Short phone boxes keep the buttons side by side.** At 420px wide and 560px tall or less (a phone with its keyboard open) the
+  actions row stays a row, so two stacked buttons don't take half the box.
+- **No negative margin on the stuck actions.** The row no longer pulls itself up into the form, where its background covered a tight
+  form's last field and its focus ring.
+- **The primary's label sits on the outline button's line.** The stamp band keeps its padding at the end only, so a primary and an
+  outline button side by side have their labels at one height.
+- **Toasts are announced politely** (`type="background"`), and the toast region shows a focus ring when the keyboard reaches it.
+
 ## Upgrading to 0.21.0
 
 Pop-ups that fit a phone, a side panel, toasts, motion, the stamp inside the

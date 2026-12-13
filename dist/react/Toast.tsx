@@ -98,6 +98,9 @@ export function ToastProvider({ children, label = 'Notifications' }: ToastProvid
         <RadixToast.Root
           key={item.id}
           className="kairos-toast"
+          // `background` is announced politely: a "Saved." waits for the
+          // screen reader to finish rather than cutting it off (0.21.1).
+          type="background"
           duration={item.duration}
           open={item.open}
           onOpenChange={(open) => {
