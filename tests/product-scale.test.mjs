@@ -203,6 +203,33 @@ const PHONE_0_19 = [
 const NEW_0_19 = [];
 const newEntry0_19 = (context, selector, prop) =>
   NEW_0_19.find((n) => (n.context ?? '') === context && n.selector === selector && n.props.includes(prop));
+/**
+ * 0.21.0 moves three parts on purpose (kairos-plans account-setup-onboarding):
+ * the dialog's frame, which is rebuilt so its head stays put, its body
+ * scrolls and it fits a phone with the keyboard up (D7); the dialog's and the
+ * toast's motion (D8); and rank 1's stamp, which moves inside the button's
+ * box so a primary and an outline button share an edge (D12). Their old
+ * declarations change or go, and their new ones land on old classes, so the
+ * resolve-the-same comparisons in this file step around exactly these keys.
+ * What they are now is pinned in `tests/overlay-and-stamp.test.mjs` and
+ * measured in a browser by the Dialog and Sheet stories.
+ */
+const MOVED_TOKENS_0_21 = ['--kairos-button-shadow-rest', '--kairos-button-shadow-hover', '--kairos-button-shadow-active'];
+const RANK_1_0_21 = ['.kairos-button--primary', '.kairos-button--danger-solid', '.kairos-page-header-primary'];
+const MOVED_PARTS_0_21 = [
+  /^\.kairos-dialog-(content|overlay)(\[data-state='(open|closed)'\])?$/,
+  /^\.kairos-dialog-content > \*$/,
+  /^\.kairos-dialog-head$/,
+  /^\.kairos-toast(-region)?(\[data-(state|swipe)='[a-z]+'\])?$/,
+  /^::view-transition-/,
+  /^:root:active-view-transition-type\(/,
+  // The face centred off the band, and no translate on top of the band's lift.
+  /^:root:not\(\[data-scale='brand'\]\) :is\(\.kairos-button--primary, \.kairos-button--danger-solid/,
+];
+const moved0_21 = (selector, prop) =>
+  (RANK_1_0_21.includes(selector) && /^--button-shadow/.test(prop)) ||
+  splitTop(selector, ',').every((part) => MOVED_PARTS_0_21.some((re) => re.test(part.trim())));
+
 const valueFor = (entry, theme) => (typeof entry.value === 'string' ? entry.value : entry.value[theme]);
 
 function sha256(path) {
@@ -265,6 +292,7 @@ test('every 0.14 declaration resolves the same at Product Scale, light and dark'
   // alias block, so their selector keys go away by design.
   for (const theme of THEMES) {
     for (const [name, value] of before[theme]) {
+      if (MOVED_TOKENS_0_21.includes(name)) continue;
       if (!after[theme].has(name)) {
         failures.push(`tokens.css ${theme}: ${name} is no longer declared`);
         continue;
@@ -285,6 +313,7 @@ test('every 0.14 declaration resolves the same at Product Scale, light and dark'
     const oldKeys = keyed(OLD[file]);
     const newKeys = keyed(NEW[file]);
     for (const [key, d] of oldKeys) {
+      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
       const now = newKeys.get(key);
       if (!now) {
         failures.push(`${file}.css: ${key} is gone`);
@@ -324,6 +353,7 @@ test('a new rule on an existing class is Brand-scoped, or listed and inert at Pr
 
     for (const [key, d] of keyed(NEW[file])) {
       if (oldKeys.has(key)) continue;
+      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
 
       // A step of a keyframes block 0.14 did not have belongs to a new part.
       const frames = d.context.map((c) => c.match(/^@keyframes\s+([\w-]+)/)?.[1]).find(Boolean);
@@ -382,6 +412,7 @@ test('every 0.17.0 declaration resolves the same at Product Scale, light and dar
   // tokens.css by token name and theme.
   for (const theme of THEMES) {
     for (const [name, value] of before[theme]) {
+      if (MOVED_TOKENS_0_21.includes(name)) continue;
       if (GONE_0_18.tokens.includes(name)) {
         if (after[theme].has(name)) failures.push(`tokens.css ${theme}: ${name} is in GONE_0_18 but still declared`);
         continue;
@@ -407,6 +438,7 @@ test('every 0.17.0 declaration resolves the same at Product Scale, light and dar
   for (const file of ['kairos', 'base']) {
     const newKeys = keyed(NEW[file]);
     for (const [key, d] of keyed(OLD_0_17[file])) {
+      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
       const top = file === 'kairos' && !d.context.length;
       const gone = top ? GONE_0_18.declarations.find((g) => g.selector === d.selector && g.prop === d.prop) : null;
       if (gone) {
@@ -461,6 +493,7 @@ test('a new 0.18 rule on a 0.17.0 class is Brand-scoped or listed', () => {
 
     for (const [key, d] of keyed(NEW[file])) {
       if (oldKeys.has(key)) continue;
+      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
 
       // A step of a keyframes block 0.17.0 did not have belongs to a new part.
       const frames = d.context.map((c) => c.match(/^@keyframes\s+([\w-]+)/)?.[1]).find(Boolean);
@@ -521,6 +554,7 @@ test('every 0.18.0 declaration resolves the same at Product Scale, light and dar
   // tokens.css by token name and theme.
   for (const theme of THEMES) {
     for (const [name, value] of before[theme]) {
+      if (MOVED_TOKENS_0_21.includes(name)) continue;
       if (!after[theme].has(name)) {
         failures.push(`tokens.css ${theme}: ${name} is no longer declared`);
         continue;
@@ -541,6 +575,7 @@ test('every 0.18.0 declaration resolves the same at Product Scale, light and dar
   for (const file of ['kairos', 'base']) {
     const newKeys = keyed(NEW[file]);
     for (const [key, d] of keyed(OLD_0_18[file])) {
+      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
       const now = newKeys.get(key);
       if (!now) {
         failures.push(`${file}.css: ${key} is gone`);
@@ -572,7 +607,7 @@ test('every 0.18.0 declaration resolves the same at Product Scale, light and dar
     }
   }
   for (const c of CHANGED_0_19.declarations) {
-    if (!changedUsed.has(c)) failures.push(`CHANGED_0_19 lists ${c.selector} ${c.prop}, which 0.18.0 does not declare`);
+    if (!changedUsed.has(c) && !moved0_21(c.selector, c.prop)) failures.push(`CHANGED_0_19 lists ${c.selector} ${c.prop}, which 0.18.0 does not declare`);
   }
 
   assert.deepEqual(failures, [], `Product Scale moved since 0.18.0:\n${failures.join('\n')}`);
@@ -588,6 +623,7 @@ test('a new 0.19 rule on a 0.18.0 class is Brand-scoped or listed', () => {
 
     for (const [key, d] of keyed(NEW[file])) {
       if (oldKeys.has(key)) continue;
+      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
 
       // A step of a keyframes block 0.18.0 did not have belongs to a new part.
       const frames = d.context.map((c) => c.match(/^@keyframes\s+([\w-]+)/)?.[1]).find(Boolean);

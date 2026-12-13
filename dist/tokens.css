@@ -139,6 +139,16 @@
   --kairos-shadow-pressed: 2px 2px 0 var(--kairos-shadow-color);
   --kairos-shadow-stamp: 4px 4px 0 var(--kairos-shadow-color);
   --kairos-shadow-stamp-hover: 6px 6px 0 var(--kairos-shadow-color);
+  /* The stamp as rank-1 buttons wear it since 0.21.0: inside the button's own
+     box, on its bottom and right edges. Outside, it made the primary 4px
+     wider than an outline button beside or under it, so the two never shared
+     a right edge (kairos-plans account-setup-onboarding D12). Inside, the
+     face moves up and left as the band grows, which is the lift, and the box
+     never moves. The outside pair above stays for an app's own surface that
+     reads it. */
+  --kairos-shadow-stamp-inset: inset calc(var(--kairos-stamp-offset) * -1) calc(var(--kairos-stamp-offset) * -1) 0 var(--kairos-shadow-color);
+  --kairos-shadow-stamp-inset-hover: inset calc(var(--kairos-stamp-offset) * -1.5) calc(var(--kairos-stamp-offset) * -1.5) 0 var(--kairos-shadow-color);
+  --kairos-shadow-stamp-inset-pressed: inset calc(var(--kairos-stamp-offset) * -0.5) calc(var(--kairos-stamp-offset) * -0.5) 0 var(--kairos-shadow-color);
 
   /* --- Brand grounds, marks and states ---------------------------------
      The roles Kairos design brief v1 adds. Ink, ink-2 and ink-3 clear 4.5:1
@@ -401,6 +411,15 @@
   --kairos-page-header-h: 56px;
   --kairos-sidebar-w: 244px;
 
+  /* --- Dialog and Sheet (0.21.0) -----------------------------------------
+     The dialog's width, the side panel's width, the room a centred dialog
+     keeps from the edges of the visible area, and the strip a phone's bottom
+     sheet leaves above itself so there is always scrim to tap. */
+  --kairos-dialog-w: 560px;
+  --kairos-sheet-w: 480px;
+  --kairos-overlay-margin: var(--kairos-space-xl);
+  --kairos-overlay-strip: var(--kairos-space-3xl);
+
   /* Sharp by default. Softer radii belong to the named Brand Scale card
      families only, never to generic UI. */
   --kairos-radius-button: 0;
@@ -412,6 +431,10 @@
      to read as a marker rather than as a heavier border, which is why it is
      not one of the two border weights. */
   --kairos-rule-w: 4px;
+
+  /* How far the rank-1 stamp sits off the button's face: the band on its
+     bottom and right edges, inside its box (0.21.0). */
+  --kairos-stamp-offset: 4px;
 
   /* Three weights and no fourth. A hairline separates rows inside a
      container; a full border draws the container; a strong border says a
@@ -489,6 +512,10 @@
   --kairos-duration-none: 1ms;
   /* The error line's one sideways shake when it appears. */
   --kairos-duration-shake: 320ms;
+  /* How far a pop-up, a toast or a page settles as it arrives (0.21.0): far
+     enough to read as arriving from somewhere, short enough that nothing
+     travels. A sheet slides its own width instead. */
+  --kairos-motion-settle: 8px;
   /* The brief's two other curves, for something leaving and for a mark that
      lands with a little overshoot (a picked day's frame). Named `curve` so
      they never read as the bare CSS keywords. */
@@ -522,9 +549,9 @@
   --kairos-button-weight: 700;
   --kairos-button-case: none;
   /* The stamp rank 1 wears at rest, on hover and on press. */
-  --kairos-button-shadow-rest: var(--kairos-shadow-stamp);
-  --kairos-button-shadow-hover: var(--kairos-shadow-stamp-hover);
-  --kairos-button-shadow-active: var(--kairos-shadow-pressed);
+  --kairos-button-shadow-rest: var(--kairos-shadow-stamp-inset);
+  --kairos-button-shadow-hover: var(--kairos-shadow-stamp-inset-hover);
+  --kairos-button-shadow-active: var(--kairos-shadow-stamp-inset-pressed);
   /* Rank 2 stays flat at the Product Scale: a hover-only stamp would make the
      ranks identical on touch. */
   --kairos-button-secondary-hover-shadow: none;

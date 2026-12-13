@@ -193,6 +193,50 @@ own boundary, and a stamp under it reads as a second border.
 `--kairos-duration-fast` (120ms) for a control acknowledging a press,
 `--kairos-duration` (200ms) for a state change, `--kairos-duration-enter`
 (450ms) for something arriving on the page. `--kairos-ease` is the only easing.
+`--kairos-motion-settle` (8px) is how far anything that moves travels. Under
+`prefers-reduced-motion` every duration in this package becomes
+`--kairos-duration-none` (1ms), so the movement goes and the `animationend`
+that code waits on still fires.
+
+**What moves at the Product Scale (0.21.0).** Motion says where something came
+from or that something is happening. Six things move, and nothing else enters
+with an animation:
+
+| What | How | Where it lives |
+| --- | --- | --- |
+| Changing page | The main area cross-fades in `200ms`; the sidebar stays still | `kairos-vt-main`, `kairos-vt-root`, `kairos-vt-page` |
+| Going deeper or back | Deeper (Business, then Domains, then a domain) settles `8px` in from the right; Back settles `8px` in from the left | `kairos-vt-forward`, `kairos-vt-back`, or the types `kairos-forward` and `kairos-back` |
+| A link that is loading | The pressed menu item shows it is loading at once, before the page arrives | The app: Next's `useLinkStatus` on its nav link |
+| A page that is loading | A skeleton in the shape of the page | `Skeleton`, `SkeletonStack`, in the app's `loading.tsx` |
+| Pop-ups, sheets, toasts | A dialog and a toast fade and settle `8px` in `200ms`, and fade out; a sheet slides in from its edge; on a phone a dialog slides up as a bottom sheet. Closing plays too | `Dialog`, `Sheet`, `ToastProvider`: keyframes on Radix's `data-state` |
+| Setup progress | The bar fills; a finished step's tick draws, then the row folds away and the next moves up | The app, with these tokens |
+
+Everything else appears in place: panels, rows, banners, a section opening.
+A screen full of arriving parts is a screen you wait for.
+
+**Page changes in a Next app.** With `experimental.viewTransition` on, wrap the
+main area's children in React's `<ViewTransition>` and name the classes:
+
+```tsx
+import { ViewTransition } from 'react';
+
+<main className="kairos-main">
+  <ViewTransition
+    default="kairos-vt-page"
+    update={{ 'kairos-forward': 'kairos-vt-forward', 'kairos-back': 'kairos-vt-back', default: 'kairos-vt-page' }}
+  >
+    {children}
+  </ViewTransition>
+</main>
+```
+
+Mark a navigation's direction with `addTransitionType('kairos-forward')` or
+`'kairos-back'` inside the transition that navigates. Put `kairos-vt-root` on
+`<html>` so only the main area moves. Without React's component, put
+`kairos-vt-main` on the main element and start the transition with
+`document.startViewTransition({ update, types: ['kairos-forward'] })`. The
+reduced-motion guard names these pseudo-elements itself, since they belong to
+the document rather than to a `kairos-` element.
 
 ## Shell
 
@@ -317,16 +361,28 @@ Where the hierarchy leaves the order open, ask rather than guess.
 | `kairos-action-row` | A row of buttons. Below `640px` it is a grid: the primary first at full width, every other action full width under it, and a menu trigger in a narrow end column beside the first of them | A single button | `--equal` `--end` `--top` |
 | `kairos-overflow-menu` | Secondary and destructive row actions | The primary action | — |
 | `kairos-overflow-item` | One row inside the menu | — | `--destructive` `--divided`, `--folded` for a page header's secondary that the menu carries only below `900px`, `--help` for the menu's help footer (with `kairos-overflow-item-glyph`, its ⓘ), and `[data-disabled]` for one that is unavailable |
-| `kairos-dialog-content` | Modal surface | Page-level notices | — |
+| `kairos-dialog-content` | Modal surface. Centred with `inset` and `margin: auto`, capped to the visible height (keyboard included, from `--kairos-viewport-h`, `-top` and `-bottom`, which `Dialog` writes while open; `100dvh` without script), and a bottom sheet at `640px` and below with a `48px` strip of scrim left above it. Fades and settles `8px` in and out on `data-state`; slides up on a phone | Page-level notices | — |
+| `kairos-sheet` | The side panel, on `kairos-dialog-content`: from the right, `480px` (`--kairos-sheet-w`) and the full visible height, sliding in; at `640px` and below the dialog's bottom sheet. `Sheet` renders it | A short question, which is a dialog | — |
+| `kairos-dialog-body` | The part of a dialog or sheet that scrolls, under the head. A `kairos-dialog-actions` row inside it sticks to its bottom, with a hairline above it while more of the form is hidden underneath | Putting the title or the close inside it | — |
+| `kairos-dialog-description` | One line under a dialog's title, in the head, so it stays in view. `Dialog` renders it from `description` | A paragraph of instructions; that goes in the body | — |
 | `kairos-segmented` | Filters and wizard steps | Anything styled as a button row | `--links` |
 | `kairos-icon-action` | An icon-only control that has an `aria-label` naming its record | A rail of three per table row | `--accent` `--danger` |
 | `kairos-overflow` | The inline wrapper the menu trigger sits in | Positioning the menu; Radix owns that wrapper and a rule here cannot move it | — |
 | `kairos-inline-action` | An underlined action inside a sentence or a cell, `24px` target | A ranked action; that is `kairos-button--tertiary` | — |
 | `kairos-inline-actions` | Two or three inline actions pushed to the end of a row | A row of buttons; that is `kairos-action-row` | — |
-| `kairos-dialog-actions` | The footer of a dialog, actions to the end, stacking full-width below `420px` | Composing or ranking them; that is `ActionSet` with `context="dialog"` | — |
+| `kairos-dialog-actions` | The footer of a dialog, actions to the end, stacking full-width below `420px`. Last in the form, inside `kairos-dialog-body`, it sticks to the bottom while the fields scroll, so Save stays in view and stays the form's submit button | Composing or ranking them; that is `ActionSet` with `context="dialog"` | — |
 | `kairos-dialog-overlay`, `kairos-dialog-title` | The scrim and the heading of a dialog. `Dialog` renders both | A page-level heading; that is `kairos-page-title` | — |
 | `kairos-dialog-head` | The title and the close control: a grid, so the title wraps in its own column and the close keeps the top-right corner. `Dialog` renders it | A wrapping row such as `kairos-split`, which drops the close under a two-line title | — |
 | `kairos-block` | A button that fills its container, on a phone or in a stacked dialog footer | A desktop action row, where a full-width primary reads as a banner | — |
+
+**The stamp is inside the box (0.21.0).** A rank-1 button's stamp is an inset
+band on its bottom and right edges (`--kairos-shadow-stamp-inset`, `4px`), so
+its box is the box an outline button draws and the two share every edge,
+stacked or in a row. The band grows to `6px` under the pointer and shrinks to
+`2px` when pressed while the box stays put, and the label is centred on the
+face. Nothing reserves room for the stamp any more: an app rule that adds
+`margin-inline-end` or takes `4px` off a primary's width for it now puts the
+gap back.
 
 Destructive actions live in `kairos-overflow-item--destructive` and are gated by
 a dialog that names the record. The confirm button takes the destructive
@@ -395,8 +451,8 @@ decides whether that filter box appears, so there is one boundary and not two.
 | Class | Use for | Do not use for | Modifiers |
 | --- | --- | --- | --- |
 | `kairos-banner` | Page-level notice, one per screen | Field-level errors | `--danger` `--warning` `--success` `--inline` |
-| `kairos-toast` | Transient confirmation of a completed action | Anything the user must act on | — |
-| `kairos-toast-region` | The fixed container, `role="status"` | — | — |
+| `kairos-toast` | Transient confirmation of a completed action: "Saved". Fades and settles `8px` in, fades out, follows a swipe to the right | Anything the user must act on, or a failure | — |
+| `kairos-toast-region` | The fixed container: `role="status"` as `ToastRegion`, Radix's list as `ToastProvider` renders it | — | — |
 | `kairos-progress-dot` | The pending ring, in `currentColor`, so it takes the colour of whatever it sits in | Determinate progress; a ring that never fills cannot show how far along a batch is | — |
 | `kairos-spin` | The rotation, on its own class so anything can turn | Carrying the meaning by itself. Under `prefers-reduced-motion` the guard stops it after one pass, and a static ring says nothing — pair it with a word | — |
 | `kairos-tooltip` | A short explanation attached to a control, on hover or focus | A control's only name or description — hover does not exist on touch and does not appear in a screenshot | — |
@@ -487,6 +543,19 @@ the package's.
 | `kairos-type-display`, `kairos-type-title`, `kairos-type-title--compact`, `kairos-type-h2`, `kairos-type-h3`, `kairos-type-card`, `kairos-type-card--sm`, `kairos-type-quote`, `kairos-type-lead`, `kairos-type-statement`, `kairos-type-body`, `kairos-type-small`, `kairos-type-legal`, `kairos-type-label`, `kairos-type-price`, `kairos-type-time`, `kairos-type-button`, `kairos-type-nav` | The brief's type ranks. Each reads `--kairos-type-<rank>-*`: a 0.14 step at the Product Scale, the brief's size, weight, leading and tracking at the Brand Scale. Headings balance their lines; label, price and time are mono. `--compact` is the form page title (Contact, Reschedule, Cancel); `card` is a card heading (`--sm` a step under it) | Inside a tool's panels, which have their own heading rank | — |
 | `kairos-wrap` | The content wrapper: `--kairos-gutter` as inline padding, so every section shares one left edge and a band behind it still runs edge to edge | A max-width container; the gutter is the width | — |
 
+## Checkout parts
+
+The order side of a checkout, in the shape Stripe Checkout taught people
+(0.21.0). `OrderSummary`, `PriceDisplay` and `SummaryFold` render them. Every
+amount is body type with tabular figures; the app formats it.
+
+| Class | Use for | Do not use for | Modifiers |
+| --- | --- | --- | --- |
+| `kairos-price` | The large price at the top of an order: `kairos-price-amount`, then `kairos-price-period` ("per month") on its baseline, and `kairos-price-note` under it | A figure in a table or a stat; that is `kairos-figure` or `kairos-metric-value` | — |
+| `kairos-order-summary` | An order: `kairos-order-lines`, then `kairos-order-totals` behind a rule, then `kairos-order-then` ("Then TT$… per month from …"). Each `kairos-order-line` holds a `kairos-order-label` (with a muted `kairos-order-detail`) and a `kairos-order-amount` | An invoice's line items, which are a table | `kairos-order-line--total`, the total in bold behind its own rule |
+| `kairos-order-tag` | A discount in the totals: the code (`kairos-order-tag-label`) and its remove control (`kairos-order-tag-remove`) | A status; that is `kairos-state-chip` | — |
+| `kairos-summary-fold` | A phone's one-row order (`kairos-summary-fold-row`: `-title`, `-amount`, `-toggle` with `-open` and `-close`) that opens to the whole order (`kairos-summary-fold-body`). A `<details>` | The desktop order, which sits beside the form unfolded | — |
+
 ## Layout and utilities
 
 The stylesheet carries more than this manifest used to name, and an undocumented
@@ -539,6 +608,8 @@ often enough that writing them again is the likely mistake.
 | `kairos-desktop-only`, `kairos-mobile-only` | Showing something on one side of the `900px` sidebar boundary | The `768px` table-to-card swap, which is `kairos-desktop-table` and `kairos-record-list` | — |
 | `kairos-print-only`, `kairos-print-header` | A block that appears on paper only, and the ruled letterhead at the top of it, with `-title`, `-business` and `-meta` | Screen. Nothing in the print header renders in a browser, so it is invisible to every check that is not a print preview | — |
 | `kairos-motion-fade-up`, `kairos-motion-fade-in`, `kairos-motion-slide-in-right` | A Brand Scale entrance, `450ms`, decelerating into rest | Product Scale, where a screen full of arriving panels is a screen you wait for | — |
+| `kairos-vt-main`, `kairos-vt-root` | Page changes. `kairos-vt-main` on an app's main element names it `kairos-main` for a view transition and cross-fades it; `kairos-vt-root` on `<html>` keeps the rest of the page, the sidebar included, still. See Motion | Anything inside the main area: one named area per page | — |
+| `kairos-vt-page`, `kairos-vt-forward`, `kairos-vt-back` | View-transition classes for React's `<ViewTransition>`: the `200ms` cross-fade, and the `8px` settle in from the end edge (deeper) or the start edge (back). Not element classes | — | — |
 
 An app that writes its own `.myapp-stack`, `.myapp-muted`, or `.myapp-grow` has
 forked one of these. Check this table before adding a class to an app
@@ -601,10 +672,14 @@ fails on it.
 | `SubNav` | The pages inside one area as a row of links, `current` marked by the caller. No hooks, so it renders from a server component; `linkAs` takes the router's link |
 | `Steps` | A sequence on one row. With `onSelect` each step is a button; without it, text. Folds to numbers below the width the names need |
 | `compare`, `sortRows`, `nextSort` | The comparator, separately importable and separately tested |
-| `Dialog`, `ConfirmDialog` | The destructive gate, at three strengths. A confirmation asks the person to read; `typeToConfirm` asks them to type the record's name; `requireReason` asks them to write down why, and hands both to `onConfirm`. Reach past the first only where the consequence reaches past the screen — a public object deleted for every reader, a key every application is using. `message` is a string or a node; a node is how a help link ("What does this do?") sits beside the consequence. **Peer dependency: `radix-ui`.** |
+| `Dialog` | A modal: `open`, `onClose`, `title`, an optional `description` (one line under the title, kept in view, and the dialog's accessible description), `children` (the body, which scrolls), `restoreFocusTo`. The head never scrolls; a form's `kairos-dialog-actions` row, last in the form, sticks to the bottom. Capped to the visible height with the keyboard up; a bottom sheet at `640px` and below. **Peer dependency: `radix-ui`.** |
+| `Sheet` | The same props and parts as `Dialog`, as a side panel from the right (`480px`) on a desktop and the same bottom sheet on a phone. For a long form. **Peer dependency: `radix-ui`.** |
+| `ConfirmDialog` | The destructive gate, at three strengths. A confirmation asks the person to read; `typeToConfirm` asks them to type the record's name; `requireReason` asks them to write down why, and hands both to `onConfirm`. Reach past the first only where the consequence reaches past the screen — a public object deleted for every reader, a key every application is using. `message` is a string or a node; a node is how a help link ("What does this do?") sits beside the consequence. **Peer dependency: `radix-ui`.** |
 | `CopyField` | A read-only technical value with a copy control beside it. The control is a control at rest, not a hover affordance |
 | `confirmationMatches`, `confirmGateOpen` | What a typed confirmation accepts, and whether a gate is answered. Separately importable and separately tested, like `compare` |
-| `Toast`, `ToastRegion`, `TransientToast` | Transient confirmation |
+| `ToastProvider`, `toast`, `useToast` | Confirmations ("Saved"). Mount `ToastProvider` once near the root, inside a client component; call `toast('Saved')` from any client code, or `useToast()` for the same function. `duration` defaults to `4000` and is capped at `8000`. Radix `Toast`: announced politely, paused while hovered or focused, Escape and a swipe right dismiss it. **Peer dependency: `radix-ui`.** |
+| `Toast`, `ToastRegion`, `TransientToast` | The older form: an app renders its own toasts inside the region. Kept; new code calls `toast()` |
+| `OrderSummary`, `PriceDisplay`, `SummaryFold` | Checkout parts. `OrderSummary` takes `lines` (`label`, `detail`, `amount`), `subtotal`, `discount` (`label`, `amount`, `detail`, `onRemove`), `tax` (`label`, `amount`, only when the quote has one), `total` (`label` defaults to "Total due today") and `then`. `PriceDisplay` takes `amount`, `period`, `note`. `SummaryFold` is the phone's folded row: `title`, `amount`, `openLabel`, `closeLabel`, the order as `children`. Every amount arrives formatted |
 | `SectionTag` | The Brand Scale section transition. `as` renders the label as a heading, so a screen reader's heading list can carry the page |
 | `Panel` | Border, ground, and `kairos-pad`. `flush` drops the padding for a table that supplies its own. `help` puts the section's help control at the right end of the heading row, which is the one place a section's help goes |
 | `PageHeader` | An optional `kicker`, the title with its `help` beside it, a one-line `description` that is an instruction or nothing, and an action group. Pass `ActionSet` to `actions`; `PageHeader` owns the `kairos-page-header-actions` wrapper, so the `page` context renders the controls and nothing around them. `kickerHref` makes the kicker the way back to the screen above, which is why no screen needs a `BACK TO …` button — and `kickerAs` renders it with the router's own link, since the default `<a>` is a full page load |

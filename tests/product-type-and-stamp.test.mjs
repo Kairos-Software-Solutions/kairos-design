@@ -1,6 +1,6 @@
 /**
  * 0.19.0 at the Product Scale: body text and button labels on phones, and the
- * ink stamp kept for rank-1 buttons.
+ * ink stamp kept for rank-1 buttons (inside the button's box since 0.21.0).
  *
  * Reads `dist/` as text with the small CSS reader in `helpers/css.mjs`; the
  * guard against the published 0.18.0 is in `product-scale.test.mjs`.
@@ -87,12 +87,15 @@ const SURFACES = [
   '.kairos-dialog-content', '.kairos-overflow-menu', '.kairos-combobox-menu', '.kairos-popover', '.kairos-toast',
 ];
 const SOFT = { light: '0 14px 30px -20px rgba(71, 55, 40, 0.32)', dark: '0 14px 30px -20px rgba(0, 0, 0, 0.5)' };
-const INK_OFFSET = /\b\d+px \d+px 0 (0 )?#(16110b|f5f1e8)\b/;
+// An ink offset, outside the box (`4px 4px 0 ink`) or inside it since 0.21.0
+// (`inset calc(4px * -1) calc(4px * -1) 0 ink`).
+const INK_OFFSET = /(\b\d+px \d+px 0 (0 )?|inset calc\(\d+px \* -[\d.]+\) calc\(\d+px \* -[\d.]+\) 0 )#(16110b|f5f1e8)\b/;
 const isShadowProp = (prop) => prop === 'box-shadow' || /^--button-shadow/.test(prop) || /^--kairos-[a-z-]*shadow/.test(prop);
 
 test('only rank-1 buttons wear the ink stamp at the Product Scale', () => {
   for (const theme of ['light', 'dark']) {
     const inkColour = theme === 'light' ? '#16110b' : '#f5f1e8';
+    const inset = (n) => `inset calc(4px * -${n}) calc(4px * -${n}) 0 ${inkColour}`;
     const found = [];
     const offenders = [];
     for (const d of KAIROS_RULES) {
@@ -104,12 +107,13 @@ test('only rank-1 buttons wear the ink stamp at the Product Scale', () => {
     }
     assert.deepEqual(offenders, [], `${theme}: an ink offset outside rank 1`);
 
-    // Each rank-1 rule holds the stamp at rest (4px), under the cursor (6px) and held (2px).
+    // Each rank-1 rule holds the stamp inside its box (0.21.0): a 4px band at
+    // rest, 6px under the cursor and 2px held.
     for (const selector of RANK_1) {
       const own = (prop) => KAIROS_RULES.filter((d) => d.selector === selector && d.context.length === 0 && d.prop === prop).map((d) => resolve(d.value, MAPS[theme]));
-      assert.deepEqual(own('--button-shadow'), [`4px 4px 0 ${inkColour}`], `${theme}: ${selector} at rest`);
-      assert.deepEqual(own('--button-shadow-hover'), [`6px 6px 0 ${inkColour}`], `${theme}: ${selector} on hover`);
-      assert.deepEqual(own('--button-shadow-active'), [`2px 2px 0 ${inkColour}`], `${theme}: ${selector} held`);
+      assert.deepEqual(own('--button-shadow'), [inset(1)], `${theme}: ${selector} at rest`);
+      assert.deepEqual(own('--button-shadow-hover'), [inset(1.5)], `${theme}: ${selector} on hover`);
+      assert.deepEqual(own('--button-shadow-active'), [inset(0.5)], `${theme}: ${selector} held`);
     }
     assert.equal(found.length, 9, `${theme}: three selectors, three declarations each (found ${found.join('; ')})`);
   }

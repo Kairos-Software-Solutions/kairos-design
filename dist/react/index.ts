@@ -82,6 +82,9 @@ export type { StepsProps } from './Steps';
 export { default as Dialog } from './Dialog';
 export type { DialogProps } from './Dialog';
 
+export { default as Sheet } from './Sheet';
+export type { SheetProps } from './Sheet';
+
 export { default as ConfirmDialog } from './ConfirmDialog';
 export type { ConfirmDialogProps, ConfirmDetails } from './ConfirmDialog';
 export { confirmationMatches, confirmGateOpen } from './confirm';
@@ -90,8 +93,11 @@ export type { ConfirmGate } from './confirm';
 export { default as CopyField } from './CopyField';
 export type { CopyFieldProps } from './CopyField';
 
-export { default as Toast, ToastRegion, TransientToast } from './Toast';
-export type { ToastProps } from './Toast';
+export { default as Toast, ToastRegion, TransientToast, ToastProvider, toast, useToast } from './Toast';
+export type { ToastProps, ToastOptions, ToastProviderProps } from './Toast';
+
+export { default as OrderSummary, PriceDisplay, SummaryFold } from './OrderSummary';
+export type { OrderSummaryProps, OrderLine, OrderDiscount, PriceDisplayProps, SummaryFoldProps } from './OrderSummary';
 
 export { default as Panel, PageHeader, Metric, MetricRow, Skeleton, SkeletonStack } from './Panel';
 export type { PanelProps, PageHeaderProps, MetricProps } from './Panel';

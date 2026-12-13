@@ -172,7 +172,8 @@ export const WithoutTheSwitch: Story = {
     const s = style(button);
     await expect(s.borderTopLeftRadius).toBe('0px');
     await expect(height(button)).toBe(36);
-    await expect(s.boxShadow).toBe(`${rgb('#16110b')} 4px 4px 0px 0px`);
+    // The stamp inside the box since 0.21.0.
+    await expect(s.boxShadow).toBe(`${rgb('#16110b')} -4px -4px 0px 0px inset`);
     // 0.17.0's sentence-case label.
     await expect(s.textTransform).toBe('none');
   },

@@ -1,12 +1,25 @@
 'use client';
 
-import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { Dialog as RadixDialog } from 'radix-ui';
+import { useVisibleViewport } from './viewport';
 
 export interface DialogProps {
   open: boolean;
   onClose: () => void;
   title: string;
+  /**
+   * One line under the title, in the head, saying what this is for. It stays
+   * in view while the body scrolls, and it is the dialog's accessible
+   * description. Leave it out rather than repeat the title.
+   */
+  description?: ReactNode;
+  /**
+   * The body, which is the part that scrolls. A form puts its actions last in
+   * a `kairos-dialog-actions` row (or `ActionSet` with `context="dialog"`),
+   * and the row sticks to the bottom of the body while the fields scroll
+   * under it, so Save stays in view and stays a submit button of its form.
+   */
   children: ReactNode;
   /**
    * Where focus goes when this closes, for the case the memory below cannot
@@ -32,10 +45,35 @@ export interface DialogProps {
  * of that correct across React's concurrent rendering. Hand-rolling it in a
  * shared component means every Kairos app inherits the same subtle keyboard
  * trap.
+ *
+ * Since 0.21.0 the head (title, description, close) stays put and only the
+ * body scrolls; the box is capped to the visible height, keyboard included;
+ * and at 640px and below it is a bottom sheet with a strip left to tap. For a
+ * long form use `Sheet`, which takes the same props.
  */
-export default function Dialog({ open, onClose, title, children, restoreFocusTo }: DialogProps) {
-  const restoreTo = useRef<HTMLElement | null>(null);
+export default function Dialog(props: DialogProps) {
+  return <DialogFrame {...props} kind="dialog" />;
+}
 
+/**
+ * The frame `Dialog` and `Sheet` share. Not exported from the package: the two
+ * names are the choice an app makes.
+ */
+export function DialogFrame({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  restoreFocusTo,
+  kind,
+}: DialogProps & { kind: 'dialog' | 'sheet' }) {
+  const restoreTo = useRef<HTMLElement | null>(null);
+  // State rather than a ref: Radix mounts the content a render after `open`
+  // turns true, inside its portal, so an effect keyed on a ref would run
+  // while the ref is still empty and never again.
+  const [content, setContent] = useState<HTMLDivElement | null>(null);
+  useVisibleViewport(content);
   // Radix returns focus to its own `Dialog.Trigger`. Kairos apps have none:
   // every dialog is opened by a control that lives on the screen, with the
   // dialog mounted beside it, so Radix has nothing to hand focus back to and
@@ -76,7 +114,10 @@ export default function Dialog({ open, onClose, title, children, restoreFocusTo 
       <RadixDialog.Portal>
         <RadixDialog.Overlay className="kairos-dialog-overlay" />
         <RadixDialog.Content
-          className="kairos-dialog-content"
+          ref={setContent}
+          className={kind === 'sheet' ? 'kairos-dialog-content kairos-sheet' : 'kairos-dialog-content'}
+          // Radix warns when a dialog has no description and nothing says so.
+          {...(description ? {} : { 'aria-describedby': undefined })}
           onCloseAutoFocus={(event) => {
             const target = restoreFocusTo?.current ?? restoreTo.current;
             if (!target?.isConnected) return;
@@ -104,8 +145,11 @@ export default function Dialog({ open, onClose, title, children, restoreFocusTo 
                 </svg>
               </button>
             </RadixDialog.Close>
+            {description ? (
+              <RadixDialog.Description className="kairos-dialog-description">{description}</RadixDialog.Description>
+            ) : null}
           </div>
-          {children}
+          <div className="kairos-dialog-body">{children}</div>
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

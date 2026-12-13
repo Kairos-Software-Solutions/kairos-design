@@ -81,10 +81,18 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
 test("the packed files are 0.14's plus AccountMenu (0.15.0) and brand.css", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
-  const expected = [...before, 'dist/brand.css', 'dist/react/AccountMenu.tsx'].sort();
+  // 0.21.0 adds the side panel, the checkout parts and the visible-viewport hook.
+  const expected = [
+    ...before,
+    'dist/brand.css',
+    'dist/react/AccountMenu.tsx',
+    'dist/react/OrderSummary.tsx',
+    'dist/react/Sheet.tsx',
+    'dist/react/viewport.ts',
+  ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 44);
+  assert.equal(actual.length, 47);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });

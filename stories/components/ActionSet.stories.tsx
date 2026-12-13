@@ -207,7 +207,8 @@ export const EveryContext: Story = {
     // nothing, which is the claim the whole `destructive` property makes.
     await userEvent.click(last);
     const dialog = await screen.findByRole('dialog');
-    await expect(within(dialog).getByText(`Delete ${RECORD}?`)).toBeVisible();
+    // Waited for: since 0.21.0 the dialog fades in, and starts at opacity 0.
+    await waitFor(() => expect(within(dialog).getByText(`Delete ${RECORD}?`)).toBeVisible());
     await expect(within(dialog).getByText(/removed for everyone/)).toBeVisible();
     await expect(canvas.getByText('Nothing yet.')).toBeVisible();
 
