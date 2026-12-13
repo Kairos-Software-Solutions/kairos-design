@@ -1865,3 +1865,15 @@ edge (D7, D8 and D12 of that change's design, which the owner accepted on
   the close and Save are on screen before and after scrolling.
 - **Not changed:** every other class and rule, `ConfirmDialog`'s API, and the
   Brand Scale.
+
+## Phone keyboards and the stamp's label, 0.21.1
+
+0.21.0's pop-ups fitted every phone width, but Account's and Books' testers (2026-12-13) found the field being typed in could stop under
+the stuck actions with the keyboard open, at 390x420 and 320x400. Scroll padding the height of the actions row fixes every pop-up at
+once; the frame measures the row because its height changes with the buttons' wrapping. Two stacked buttons in a box that short left
+about 150px for the form, so a short box keeps them side by side.
+
+The stamp band's bottom padding centred the primary's label on its face, 2px above an outline button's label beside it. Side by side,
+the shared line reads; the face's centre doesn't. The label is centred on the box again.
+
+Toasts were Radix's default `foreground` type, announced assertively; a "Saved." shouldn't cut a screen reader off.

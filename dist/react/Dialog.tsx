@@ -2,7 +2,7 @@
 
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { Dialog as RadixDialog } from 'radix-ui';
-import { useVisibleViewport } from './viewport';
+import { useActionsClearance, useVisibleViewport } from './viewport';
 
 export interface DialogProps {
   open: boolean;
@@ -74,6 +74,7 @@ export function DialogFrame({
   // while the ref is still empty and never again.
   const [content, setContent] = useState<HTMLDivElement | null>(null);
   useVisibleViewport(content);
+  useActionsClearance(content);
   // Radix returns focus to its own `Dialog.Trigger`. Kairos apps have none:
   // every dialog is opened by a control that lives on the screen, with the
   // dialog mounted beside it, so Radix has nothing to hand focus back to and

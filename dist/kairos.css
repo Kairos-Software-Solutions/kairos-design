@@ -2479,6 +2479,10 @@ textarea.kairos-input-field {
   display: flex;
   flex-direction: column;
   gap: var(--kairos-space-xl);
+  /* 0.21.1: a field scrolled into view (focused, or the keyboard opening)
+     stops above the stuck actions rather than under them. The frame measures
+     the actions row into `--kairos-dialog-actions-h`. */
+  scroll-padding-block: var(--kairos-space-md) calc(var(--kairos-dialog-actions-h, 0px) + var(--kairos-space-md));
 }
 
 /* The actions end the body and own its bottom padding, so the row sits flush
@@ -2489,13 +2493,13 @@ textarea.kairos-input-field {
 
 /* A form's actions stay in view at the bottom of the body. Sticky inside the
    form rather than a footer outside it, so Save stays a submit button of its
-   own form. The negative margin gives back the padding above the buttons, so
-   at rest the row sits where it always did. */
+   own form. No negative margin (0.21.1): pulled up into a form with a tighter
+   gap, the row's background covered the last field's border and focus ring. */
 .kairos-dialog-body .kairos-dialog-actions {
   position: sticky;
   bottom: 0;
   z-index: 1;
-  margin-top: calc(var(--kairos-space-md) * -1);
+  margin-top: 0;
   padding-top: var(--kairos-space-md);
   padding-bottom: var(--kairos-section-pad);
   background: var(--kairos-surface);
@@ -2711,6 +2715,20 @@ textarea.kairos-input-field {
   .kairos-dialog-actions > .kairos-button {
       width: 100%;
       min-width: 0;
+    }
+}
+
+/* 0.21.1: a phone with the keyboard open leaves a short box, where two
+   stacked buttons took half of it. Side by side there, sharing the width. */
+@media (max-width: 420px) and (max-height: 560px) {
+  .kairos-dialog-actions {
+      flex-direction: row;
+      flex-wrap: nowrap;
+    }
+
+  .kairos-dialog-actions > .kairos-button {
+      flex: 1 1 0;
+      width: auto;
     }
 }
 
@@ -6237,12 +6255,18 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   }
 }
 
-/* `ToastProvider` renders the region as Radix's list. */
+/* `ToastProvider` renders the region as Radix's list. Radix focuses it on
+   its hotkey (F8), so it keeps a visible ring for the keyboard (0.21.1). */
 .kairos-toast-region {
   margin: 0;
   padding: 0;
   list-style: none;
   outline: none;
+}
+
+.kairos-toast-region:focus-visible {
+  outline: var(--kairos-focus-ring-width, 2px) solid var(--kairos-focus-ring, var(--kairos-accent));
+  outline-offset: 4px;
 }
 
 /* Motion (0.21.0). A toast fades and settles 8px up into place and fades out;
@@ -6387,12 +6411,13 @@ th[aria-sort='descending'] .kairos-sort-header::after {
    same box an outline button draws and the two share every edge. The lift is
    the band growing on hover and shrinking on press while the box stays put,
    so the translate every other rank does is taken off here: with it, the face
-   would move twice. The label is centred on the face rather than on the box,
-   which is the band's width of extra padding at the end and the bottom. The
-   Brand Scale keeps its own lift and its own padding. */
+   would move twice. The band's width of extra padding at the end keeps the
+   label off the band. Vertically the label stays centred on the box, so it
+   sits on the same line as an outline button's beside it (0.21.1: centring
+   it on the face put it 2px higher). The Brand Scale keeps its own lift and
+   its own padding. */
 :root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid, .kairos-page-header-primary) {
   padding-inline-end: calc(var(--kairos-button-pad-x) + var(--kairos-stamp-offset));
-  padding-block-end: var(--kairos-stamp-offset);
 }
 
 :root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid).kairos-button--sm {

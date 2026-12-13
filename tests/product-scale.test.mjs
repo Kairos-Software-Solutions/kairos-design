@@ -212,7 +212,8 @@ const newEntry0_19 = (context, selector, prop) =>
  * declarations change or go, and their new ones land on old classes, so the
  * resolve-the-same comparisons in this file step around exactly these keys.
  * What they are now is pinned in `tests/overlay-and-stamp.test.mjs` and
- * measured in a browser by the Dialog and Sheet stories.
+ * measured in a browser by the Dialog and Sheet stories. 0.21.1 adds the
+ * actions row on a short phone box and the toast region's focus ring.
  */
 const MOVED_TOKENS_0_21 = ['--kairos-button-shadow-rest', '--kairos-button-shadow-hover', '--kairos-button-shadow-active'];
 const RANK_1_0_21 = ['.kairos-button--primary', '.kairos-button--danger-solid', '.kairos-page-header-primary'];
@@ -220,7 +221,9 @@ const MOVED_PARTS_0_21 = [
   /^\.kairos-dialog-(content|overlay)(\[data-state='(open|closed)'\])?$/,
   /^\.kairos-dialog-content > \*$/,
   /^\.kairos-dialog-head$/,
-  /^\.kairos-toast(-region)?(\[data-(state|swipe)='[a-z]+'\])?$/,
+  /^\.kairos-toast(-region)?(\[data-(state|swipe)='[a-z]+'\]|:focus-visible)?$/,
+  // 0.21.1: the stuck actions row keeps a short phone box's buttons side by side.
+  /^\.kairos-dialog-actions( > \.kairos-button)?$/,
   /^::view-transition-/,
   /^:root:active-view-transition-type\(/,
   // The face centred off the band, and no translate on top of the band's lift.

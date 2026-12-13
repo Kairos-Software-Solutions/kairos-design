@@ -133,6 +133,7 @@ test('rank 1 lifts by its band, not by moving its box', () => {
   assert.equal(one(hover, 'transform'), 'none');
   const face = ":root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid, .kairos-page-header-primary)";
   assert.equal(one(face, 'padding-inline-end'), 'calc(var(--kairos-button-pad-x) + var(--kairos-stamp-offset))');
-  assert.equal(one(face, 'padding-block-end'), 'var(--kairos-stamp-offset)');
+  // 0.21.1: no bottom padding, so the label sits on an outline button's line.
+  assert.doesNotMatch(read('dist', 'kairos.css'), /padding-block-end: var\(--kairos-stamp-offset\)/);
   assert.equal(resolve('var(--kairos-stamp-offset)', MAPS.light), '4px');
 });

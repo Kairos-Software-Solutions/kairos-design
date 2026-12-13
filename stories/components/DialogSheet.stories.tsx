@@ -152,6 +152,20 @@ async function measure(canvasElement: HTMLElement, kind: 'dialog' | 'sheet') {
   body.scrollTop = body.scrollHeight;
   await expect(inView(save.getBoundingClientRect())).toBe(true);
 
+  // 0.21.1: a field focused near the foot stops above the stuck actions, not
+  // under them (the testers' 390x420 and 320x400 failure).
+  const fields = within(dialog).getAllByRole('textbox');
+  const last = fields[fields.length - 1];
+  const actions = dialog.querySelector('.kairos-dialog-actions') as HTMLElement;
+  // Park the field under the actions row first, where a tap on the field
+  // above it would leave it, then focus it.
+  body.scrollTop = 0;
+  body.scrollTop += last.getBoundingClientRect().bottom - (actions.getBoundingClientRect().bottom - 4);
+  await expect(last.getBoundingClientRect().bottom).toBeGreaterThan(actions.getBoundingClientRect().top);
+  last.focus();
+  await waitFor(() => expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(actions.getBoundingClientRect().top + 0.5));
+  last.blur();
+
   await userEvent.click(close);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 }

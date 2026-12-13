@@ -328,3 +328,11 @@ test('the docs describe 0.21.0', () => {
   }
   assert.match(manifest, /nothing else enters\s+with an animation/, 'the Motion section states the rule');
 });
+
+test('the docs describe 0.21.1', () => {
+  const adoption = read('docs', 'adoption.md');
+  assert.ok(adoption.includes('Upgrading to 0.21.1'), 'docs/adoption.md has an "Upgrading to 0.21.1" heading');
+  assert.ok(adoption.indexOf('Upgrading to 0.21.1') < adoption.indexOf('Upgrading to 0.21.0'), '0.21.1 sits above 0.21.0');
+  for (const needle of ['--kairos-dialog-actions-h', 'scroll-padding', 'type="background"']) assert.ok(adoption.includes(needle), `the upgrade section names ${needle}`);
+  assert.match(read('docs', 'decisions.md'), /^#+ .*0\.21\.1.*$/m, 'docs/decisions.md has a 0.21.1 heading');
+});
