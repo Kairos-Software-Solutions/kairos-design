@@ -1789,3 +1789,79 @@ dropping it. 0.20.0 gives `OverflowMenu` that footer.
 - **Not changed:** every existing class and rule, `ActionSet`, and a menu with
   no `help` item. A story (`HelpFooter`) opens both arrangements and checks the
   order, the classes, the rule and the glyph in a browser.
+
+## Pop-ups, motion and the stamp, 0.21.0
+
+Account's pop-ups failed on phones, and the cause was here, so Kairos Books
+had it too (kairos-plans account-setup-onboarding, audit C, 2026-12-13). On a
+simulated iPhone, Business details ran 19 px off the top and bottom and the
+close cross was cut; at 360×640, scrolled to the end, the close was 1,317 px
+above the screen; with the keyboard up, Save sat under it. The owner's words:
+the modals "can overflow the edges of the screen making it almost impossible
+to tap". The same change asks for a side panel for long forms, toasts for
+"Saved", motion that helps, and a primary and an outline button that share an
+edge (D7, D8 and D12 of that change's design, which the owner accepted on
+2026-12-13).
+
+- **The dialog's frame.** Three causes, three fixes. `max-height: calc(100vh -
+  48px)` read the height with the address bar hidden: the cap is now
+  `100dvh`, or the visible height from `visualViewport` while the dialog is
+  open, less the safe areas and a margin. One box scrolled the title, the
+  close, the form and the actions together: the head now sits outside a
+  scrolling `kairos-dialog-body`. `transform: translate(-50%, -50%)` centred
+  it: `inset` and `margin: auto` do, which frees `transform` for the
+  animation.
+- **Sticky actions inside the form, not a footer outside it.** Every caller
+  in Account, Books and Mail ends a `<form>` with `kairos-dialog-actions`. A
+  footer slot outside the body would have made Save a button outside its form
+  (or every caller rewrite onto a `form` attribute). A sticky row inside the
+  form keeps Save the form's submit button and changes no call site. A
+  hairline above the row shows only while more of the form is hidden under
+  it, driven by the body's own scroll timeline; browsers without one draw no
+  line, as before.
+- **A bottom sheet at 640px and below.** The existing boundary where an
+  equal action row collapses; no eighth width. The `48px` strip left above it
+  is scrim, so a tap there closes it. The keyboard moves its bottom edge
+  through `--kairos-viewport-bottom`: iOS never resizes the layout for the
+  keyboard, so `interactive-widget` alone cannot cover it.
+- **`Sheet` is `Dialog`'s frame with one class.** Same props, same parts, so
+  moving a long form into a sheet is a change of name, and the phone shape is
+  the same bottom sheet.
+- **Toasts on Radix Toast.** The package already buys overlay behaviour from
+  Radix (ADR 0007). Radix gives the polite announcement, the pause on hover,
+  focus and a background window, Escape, swipe and the F8 hotkey. The API is a
+  provider and one function, `toast()`, because a confirmation is fired from
+  the end of a save, which is rarely the component that owns a context. The
+  old `ToastRegion` and `TransientToast` stay for Mail, which uses them.
+- **Motion on `data-state`.** CSS keyframes rather than a motion library:
+  Radix waits for a closing animation before it unmounts, so closing plays
+  with no script of ours. One distance, `--kairos-motion-settle` (8px), one
+  duration (`--kairos-duration`, 200ms) and the one ease. Nothing else on the
+  Product Scale enters with an animation; the manifest's Motion section lists
+  the six things that move.
+- **Page changes as classes.** `kairos-vt-*` view-transition classes and two
+  element classes, so Account can use React's `<ViewTransition>` (Next 16's
+  `experimental.viewTransition`) without writing its own keyframes. The
+  reduced-motion guard names their pseudo-elements, because they belong to
+  the document and the guard's `[class*='kairos-']` cannot reach them.
+- **The stamp inside the box.** Outside, the stamp was 4px of width that
+  nothing could align: Account reserved it with a margin, and its setup
+  guide's primary then ended 4px short of the outline button under it (audit
+  A, defect 2). The three rank-1 knobs now read an inset band on the bottom
+  and right edges, in the stamp colour of each theme; it grows from 4px to 6px
+  under the pointer and shrinks to 2px when pressed, and the box stays put, so
+  rank 1 drops the translate the other ranks keep. The label is centred on
+  the face with the band's width of extra padding. The Brand Scale keeps its
+  own button. The old outside tokens stay declared for apps that read them.
+- **Checkout parts, generic.** `OrderSummary`, `PriceDisplay` and
+  `SummaryFold` hold the shape of Stripe Checkout's order side and nothing of
+  Kairos Books: the app formats every amount and writes every word. Amounts
+  are body type with tabular figures; the monospace figure face read as a
+  code, not a price.
+- **Tests.** `product-scale.test.mjs` steps around exactly these parts'
+  declarations (`MOVED_0_21`), and `overlay-and-stamp.test.mjs` pins what they
+  are now. The Dialog and Sheet stories open a 12-field form at 1440, 390,
+  360 and 320 px and at 390 with the keyboard up, and measure that the box,
+  the close and Save are on screen before and after scrolling.
+- **Not changed:** every other class and rule, `ConfirmDialog`'s API, and the
+  Brand Scale.

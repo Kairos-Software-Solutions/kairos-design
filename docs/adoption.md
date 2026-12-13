@@ -18,6 +18,73 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.21.0
+
+Pop-ups that fit a phone, a side panel, toasts, motion, the stamp inside the
+button, and checkout parts. See "Pop-ups, motion and the stamp, 0.21.0" in
+[decisions.md](decisions.md). Minor: under 0.x, `^0.20.0` and earlier ranges
+stop below it, so an app gets it only when it bumps.
+
+**`Dialog` keeps its props and changes its frame.** `open`, `onClose`, `title`,
+`children` and `restoreFocusTo` are as they were; `description` is new (one
+line under the title, in the head). The head (`kairos-dialog-head`: title,
+description, close) no longer scrolls; `children` render inside
+`kairos-dialog-body`, which does. A form's `kairos-dialog-actions` row, last in
+the form, sticks to the bottom of the body, so nothing moves at a call site
+that already ends its form with that row or with `ActionSet context="dialog"`.
+A form that ends with a bare submit button gets no sticky row: wrap it in
+`kairos-dialog-actions`. The box is centred with `inset` and `margin: auto`
+(no `transform`), capped to the visible height (`--kairos-viewport-h`, `-top`
+and `-bottom`, written from `visualViewport` while open; `100dvh` without
+script) less the safe areas, and at `640px` and below it is a bottom sheet with
+a `48px` strip of scrim above it. Add `interactiveWidget: 'resizes-content'`
+to a Next app's `viewport` export so Android resizes the page for the keyboard;
+iOS is covered by the `visualViewport` reading.
+
+**Rules an app wrote about the old frame.** `.kairos-dialog-content` no longer
+has `padding`, `gap` or `overflow-y`: the head and body carry the padding and
+the body scrolls. A rule that read `.kairos-dialog-content > *` for a form now
+wants `.kairos-dialog-body > *`. Rules on `.kairos-dialog-head`,
+`.kairos-dialog-title`, `.kairos-dialog-actions` and `.kairos-dialog-content
+form` still match.
+
+**`Sheet`** takes `Dialog`'s props: a side panel from the right (`480px`, the
+full visible height) on a desktop and the same bottom sheet on a phone. Use it
+for a long form; moving a dialog into a sheet is a change of name.
+
+**Toasts.** Mount `ToastProvider` once, inside a client component the root
+layout renders, and call `toast('Saved')` (or `useToast()`) from client code.
+`duration` defaults to `4000` and is capped at `8000`. `Toast`, `ToastRegion`
+and `TransientToast` still work; their toasts now fade in.
+
+**Motion.** The overlay fades; a dialog fades and settles `8px`; a sheet slides
+in from its edge; a phone's bottom sheet slides up; a toast settles in and
+fades out. All `200ms` on `--kairos-ease`, on Radix's `data-state`, so closing
+plays too and Radix keeps the node until it ends. A test that checks the page
+behind a dialog right after closing it should wait for the dialog to unmount
+(the page stays inert for those `200ms`), and a jsdom or Testing Library
+`toBeVisible` on a dialog's text right after opening should be wrapped in
+`waitFor` (it starts at opacity 0). Page changes: `kairos-vt-main`,
+`kairos-vt-root` and the view-transition classes `kairos-vt-page`,
+`kairos-vt-forward` and `kairos-vt-back`; see Motion in
+[kairos-ui.md](kairos-ui.md). The reduced-motion guard covers all of it.
+
+**The stamp is inside the box.** `--kairos-button-shadow-rest`, `-hover` and
+`-active` now read `--kairos-shadow-stamp-inset` (`4px`), `-hover` (`6px`) and
+`-pressed` (`2px`): a band on the bottom and right edges inside a rank-1
+button. A primary and an outline button now share every edge, and a rank-1
+button no longer translates on hover. Delete any app rule that reserves room
+for the old outside stamp — `margin-inline-end: var(--kairos-stamp-offset)`,
+`max-width: calc(100% - …)` or `width: calc(100% - …)` on a primary or a stack
+holding one — or the gap comes back. `--kairos-stamp-offset` is now a package
+token (`4px`). `--kairos-shadow-stamp`, `-hover` and `--kairos-shadow-pressed`
+stay declared for an app's own surface that reads them.
+
+**Checkout parts.** `OrderSummary` (`lines`, `subtotal`, `discount` with
+`onRemove`, `tax`, `total`, `then`), `PriceDisplay` (`amount`, `period`, `note`)
+and `SummaryFold` (`title`, `amount`, the order as `children`). Every amount
+arrives formatted by the app.
+
 ## Upgrading to 0.20.0
 
 The menu's help footer. `OverflowMenu` items take `help: true` for the one item
