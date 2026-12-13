@@ -178,7 +178,14 @@ test('every token is read by something', () => {
   // package cannot show its own token in use, the token is a document.
   const brand = readFileSync(join(ROOT, 'dist', 'brand.css'), 'utf8');
   const declared = [...new Set([...(tokens + brand).matchAll(/(--kairos-[a-z0-9-]+)\s*:/g)].map((m) => m[1]))];
+  // Kept for the apps that read them, though nothing here does since 0.21.0
+  // moved rank 1's stamp inside the box (`--kairos-shadow-stamp-inset`): the
+  // manifest tells an app's own button to read `--kairos-shadow-stamp`, and
+  // Paykit's pin test does. Dropping them is a breaking change for a later
+  // release to decide, not a side effect of this one.
+  const keptForApps = ['--kairos-shadow-stamp', '--kairos-shadow-stamp-hover', '--kairos-shadow-pressed'];
   const unread = declared.filter((name) => {
+    if (keptForApps.includes(name)) return false;
     const reference = new RegExp(`var\\(${name}[,)]`);
     // `--kairos-shadow-color` is read by the four stamp tokens inside
     // tokens.css itself, which is a real reader; so is any role token

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import Button, { type ButtonVariant } from '../../dist/react/Button';
 import { Page, Section } from '../Specimen';
 
@@ -184,6 +185,43 @@ export const Edges: Story = {
       </Section>
     </Page>
   ),
+};
+
+/**
+ * The stamp inside the box, 0.21.0 (kairos-plans account-setup-onboarding
+ * D12). Outside, the primary's stamp was 4px of extra width, and Account
+ * reserved it with a margin, so a primary over an outline button ended 4px
+ * short of it. Inside, both boxes end on the same pixel, stacked full width
+ * and right-aligned in a row.
+ */
+export const SharedEdge: Story = {
+  render: () => (
+    <Page title="One right edge" lede="A primary and an outline button end on the same line, stacked or in a row.">
+      <div className="kairos-panel kairos-pad kairos-stack kairos-stack--md" style={{ maxWidth: 360 }}>
+        <div className="kairos-stack kairos-stack--sm" data-testid="stacked">
+          <Button variant="primary" className="kairos-block">
+            Fill in details
+          </Button>
+          <Button variant="secondary" className="kairos-block">
+            Show the record
+          </Button>
+        </div>
+        <div className="kairos-stack kairos-stack--sm" data-testid="end" style={{ justifyItems: 'end' }}>
+          <Button variant="primary">Fill in details</Button>
+          <Button variant="secondary">Show the record</Button>
+        </div>
+      </div>
+    </Page>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const id of ['stacked', 'end']) {
+      const [primary, outline] = [...canvasElement.querySelectorAll(`[data-testid="${id}"] .kairos-button`)].map((b) => b.getBoundingClientRect());
+      await expect(Math.abs(primary.right - outline.right)).toBeLessThan(0.5);
+    }
+    // The stamp is painted inside the box: nothing outside it.
+    const primary = canvasElement.querySelector('.kairos-button--primary') as HTMLElement;
+    await expect(getComputedStyle(primary).boxShadow).toMatch(/inset/);
+  },
 };
 
 /**

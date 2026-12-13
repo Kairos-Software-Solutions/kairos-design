@@ -75,6 +75,14 @@ const preview: Preview = {
       options: {
         /* The floor `base.css` sets. Below this the system promises nothing. */
         floor: { name: '320 — floor', styles: { width: '320px', height: '900px' } },
+        /* Real phones rather than boundaries, for the pop-ups (0.21.0): an
+           iPhone at 390x844, a small Android at 360x640, the 320px floor at
+           an old iPhone's 568px, and 390px with the keyboard up, which leaves
+           about 400px of page. */
+        phone390: { name: '390 — phone', styles: { width: '390px', height: '844px' } },
+        phone360: { name: '360 — small phone', styles: { width: '360px', height: '640px' } },
+        phone320: { name: '320 — short phone', styles: { width: '320px', height: '568px' } },
+        keyboard: { name: '390 — keyboard up', styles: { width: '390px', height: '400px' } },
         /* Under 420: dialog actions stacked. */
         narrow: { name: '419 — narrow phone', styles: { width: '419px', height: '900px' } },
         /* Between 520 and 640: filter bar search on its own row. */

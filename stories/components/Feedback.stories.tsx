@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import Banner from '../../dist/react/Banner';
-import Toast, { ToastRegion } from '../../dist/react/Toast';
+import Toast, { ToastProvider, ToastRegion, toast } from '../../dist/react/Toast';
 import EmptyState from '../../dist/react/EmptyState';
 import Button from '../../dist/react/Button';
 import Dialog from '../../dist/react/Dialog';
@@ -48,6 +48,36 @@ export const Toasts: Story = {
       </ToastRegion>
     </Page>
   ),
+};
+
+/**
+ * `toast()` under a `ToastProvider`, 0.21.0: what "Saved" looks like after a
+ * form closes. It fades and settles in, stays four seconds (paused while
+ * hovered or focused), and fades out; a swipe to the right sends it away.
+ */
+export const ToastOnSave: Story = {
+  render: () => (
+    <ToastProvider>
+      <Page title="A toast on save" lede="A confirmation of something that already happened, gone by itself.">
+        <div>
+          <Button variant="primary" onClick={() => toast('Saved')}>
+            Save
+          </Button>
+        </div>
+      </Page>
+    </ToastProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Save' }));
+    const region = await screen.findByRole('region', { name: /Notifications/ });
+    await waitFor(() => expect(within(region).getByText('Saved')).toBeVisible());
+    const item = region.querySelector('.kairos-toast') as HTMLElement;
+    await expect(item.dataset.state).toBe('open');
+    // Inside the window, bottom right.
+    const rect = item.getBoundingClientRect();
+    await expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight);
+    await expect(rect.right).toBeLessThanOrEqual(window.innerWidth);
+  },
 };
 
 export const Empty: Story = {

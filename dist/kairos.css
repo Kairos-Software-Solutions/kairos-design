@@ -2406,6 +2406,23 @@ textarea.kairos-input-field {
   line-height: 1;
 }
 
+/* --- Dialog and Sheet -----------------------------------------------------
+   0.21.0 rebuilt the pop-up after it failed on phones (kairos-plans
+   account-setup-onboarding, audit C, 2026-12-13):
+   - `max-height: calc(100vh - 48px)` used the height with the address bar
+     hidden, so on a phone the dialog ran off the top and bottom;
+   - one scrolling box held the title, the close control, the form and the
+     actions, so the close and Save scrolled away;
+   - `transform: translate(-50%, -50%)` centred it, which leaves no edge to tap,
+     ignores safe areas, and takes the property an animation needs.
+
+   Now the head stays put, only the body scrolls, and a form's
+   `kairos-dialog-actions` stick to the bottom of the body. The box is centred
+   with `inset` and `margin: auto`. Its height is capped by `100dvh`, or by the
+   visible height while the keyboard is up: `Dialog` and `Sheet` write
+   `--kairos-viewport-h`, `-top` and `-bottom` from `visualViewport` while open.
+   The fallbacks are what a page with no script gets. At 640px and below both
+   become a bottom sheet with a strip left above it to tap. */
 .kairos-dialog-overlay {
   position: fixed;
   inset: 0;
@@ -2415,22 +2432,26 @@ textarea.kairos-input-field {
 
 .kairos-dialog-content {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: min(560px, calc(100vw - 32px));
+  inset:
+    calc(var(--kairos-viewport-top, 0px) + env(safe-area-inset-top, 0px))
+    0
+    calc(var(--kairos-viewport-bottom, 0px) + env(safe-area-inset-bottom, 0px));
+  margin: auto;
+  width: min(var(--kairos-dialog-w), calc(100% - 2 * var(--kairos-overlay-margin)));
+  height: fit-content;
   min-width: 0;
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
+  max-height: calc(
+    var(--kairos-viewport-h, 100dvh) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2 * var(--kairos-overlay-margin)
+  );
+  overflow: hidden;
   background: var(--kairos-surface);
   border: var(--kairos-border-w) solid var(--kairos-border);
   border-radius: var(--kairos-radius-panel);
   box-shadow: var(--kairos-shadow-lg);
-  padding: var(--kairos-section-pad);
+  padding: 0;
   z-index: 51;
   display: flex;
   flex-direction: column;
-  gap: var(--kairos-space-xl);
 }
 
 /* Dialog content has to take the width its viewport allows. Flex children
@@ -2439,6 +2460,199 @@ textarea.kairos-input-field {
 .kairos-dialog-content > * {
   min-width: 0;
   max-width: 100%;
+}
+
+.kairos-dialog-body > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* The one part that scrolls. Its top padding is the gap the head used to get
+   from the content's `gap`. `overscroll-behavior` keeps a fling at the end of
+   the form from scrolling the page behind the scrim. */
+.kairos-dialog-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--kairos-space-xl) var(--kairos-section-pad) var(--kairos-section-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--kairos-space-xl);
+}
+
+/* The actions end the body and own its bottom padding, so the row sits flush
+   with the bottom edge whether it is stuck or resting in place. */
+.kairos-dialog-body:has(.kairos-dialog-actions) {
+  padding-bottom: 0;
+}
+
+/* A form's actions stay in view at the bottom of the body. Sticky inside the
+   form rather than a footer outside it, so Save stays a submit button of its
+   own form. The negative margin gives back the padding above the buttons, so
+   at rest the row sits where it always did. */
+.kairos-dialog-body .kairos-dialog-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-top: calc(var(--kairos-space-md) * -1);
+  padding-top: var(--kairos-space-md);
+  padding-bottom: var(--kairos-section-pad);
+  background: var(--kairos-surface);
+}
+
+/* A hairline above the actions while there is more of the form under them.
+   Driven by the body's own scroll, so it is there only while something is
+   hidden: at the end, or in a body too short to scroll, the timeline is at
+   its end or inactive and the line is not drawn. Browsers without
+   scroll-driven animation draw no line, which is the state they had. */
+@supports (animation-timeline: scroll()) {
+  .kairos-dialog-body .kairos-dialog-actions {
+    animation: kairos-dialog-actions-edge linear both;
+    animation-timeline: scroll(nearest block);
+  }
+}
+
+@keyframes kairos-dialog-actions-edge {
+  from,
+  99% {
+    box-shadow: 0 calc(var(--kairos-border-w) * -1) 0 var(--kairos-rule);
+  }
+
+  to {
+    box-shadow: 0 0 0 transparent;
+  }
+}
+
+.kairos-dialog-description {
+  grid-column: 1;
+  margin: 0;
+  color: var(--kairos-text-muted);
+  font-size: var(--kairos-text-body);
+}
+
+/* The side panel, for a long form. From the right on a desktop, the full
+   height of what is visible; at 640px and below the same bottom sheet as a
+   dialog (the phone block below). */
+@media (min-width: 641px) {
+  .kairos-sheet {
+    inset:
+      var(--kairos-viewport-top, 0px)
+      0
+      var(--kairos-viewport-bottom, 0px)
+      auto;
+    margin: 0;
+    width: min(var(--kairos-sheet-w), calc(100% - var(--kairos-overlay-strip)));
+    height: auto;
+    max-height: none;
+    border-width: 0 0 0 var(--kairos-border-w);
+    border-radius: 0;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Phones: a bottom sheet, the full width, with a strip left above it. The
+   strip is the scrim, so a tap there closes it. The bottom edge follows the
+   keyboard; the safe area at the bottom goes inside, under the actions. */
+@media (max-width: 640px) {
+  .kairos-dialog-content {
+    inset: auto 0 var(--kairos-viewport-bottom, 0px) 0;
+    margin: 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(var(--kairos-viewport-h, 100dvh) - var(--kairos-overlay-strip) - env(safe-area-inset-top, 0px));
+    border-width: var(--kairos-border-w) 0 0;
+    border-radius: var(--kairos-radius-panel) var(--kairos-radius-panel) 0 0;
+    padding: 0;
+  }
+
+  .kairos-dialog-body,
+  .kairos-dialog-body .kairos-dialog-actions {
+    padding-bottom: calc(var(--kairos-section-pad) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .kairos-dialog-body:has(.kairos-dialog-actions) {
+    padding-bottom: 0;
+  }
+}
+
+/* Motion. A pop-up fades and settles 8px into place; a sheet slides in from
+   its edge. Keyframes on Radix's `data-state`, so closing plays too: Radix
+   keeps the node until the closing animation ends. Under reduced motion the
+   guard at the foot of this file makes each one 1ms. */
+@keyframes kairos-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes kairos-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes kairos-settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--kairos-motion-settle));
+  }
+}
+
+@keyframes kairos-settle-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--kairos-motion-settle));
+  }
+}
+
+@keyframes kairos-slide-in-right {
+  from { transform: translateX(100%); }
+}
+
+@keyframes kairos-slide-out-right {
+  to { transform: translateX(100%); }
+}
+
+@keyframes kairos-slide-in-up {
+  from { transform: translateY(100%); }
+}
+
+@keyframes kairos-slide-out-down {
+  to { transform: translateY(100%); }
+}
+
+.kairos-dialog-overlay[data-state='open'] {
+  animation: kairos-fade-in var(--kairos-duration) var(--kairos-ease);
+}
+
+.kairos-dialog-overlay[data-state='closed'] {
+  animation: kairos-fade-out var(--kairos-duration) var(--kairos-ease) forwards;
+}
+
+.kairos-dialog-content[data-state='open'] {
+  animation: kairos-settle-in var(--kairos-duration) var(--kairos-ease);
+}
+
+.kairos-dialog-content[data-state='closed'] {
+  animation: kairos-settle-out var(--kairos-duration) var(--kairos-ease) forwards;
+}
+
+@media (min-width: 641px) {
+  .kairos-sheet[data-state='open'] {
+    animation: kairos-slide-in-right var(--kairos-duration) var(--kairos-ease);
+  }
+
+  .kairos-sheet[data-state='closed'] {
+    animation: kairos-slide-out-right var(--kairos-duration) var(--kairos-ease) forwards;
+  }
+}
+
+@media (max-width: 640px) {
+  .kairos-dialog-content[data-state='open'] {
+    animation: kairos-slide-in-up var(--kairos-duration) var(--kairos-ease);
+  }
+
+  .kairos-dialog-content[data-state='closed'] {
+    animation: kairos-slide-out-down var(--kairos-duration) var(--kairos-ease) forwards;
+  }
 }
 
 .kairos-dialog-title {
@@ -2461,6 +2675,11 @@ textarea.kairos-input-field {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: var(--kairos-space-md);
+  /* 0.21.0: the head sits outside the scrolling body and never scrolls, so
+     the title says where you are and the close is always in reach. It takes
+     the padding the content box used to. */
+  flex: none;
+  padding: var(--kairos-section-pad) var(--kairos-section-pad) 0;
 }
 
 .kairos-dialog-head > .kairos-icon-action {
@@ -4133,6 +4352,99 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 
 .kairos-motion-slide-in-right { animation: slideInRight var(--kairos-duration-enter) var(--kairos-ease) both; }
 
+/* --- Page changes (0.21.0) ----------------------------------------------
+   View transitions for an app's main area. The page cross-fades in 200ms and
+   the sidebar stays still; going deeper settles 8px in from the right, going
+   back 8px in from the left. Three view-transition classes, for React's
+   `<ViewTransition>` (Next's `experimental.viewTransition`) or any other
+   caller of `document.startViewTransition`:
+
+   - `kairos-vt-page`, the cross-fade;
+   - `kairos-vt-forward`, deeper: Business, then Domains, then a domain;
+   - `kairos-vt-back`, back up.
+
+   `kairos-vt-main` on the main element names it (`kairos-main`) and gives it
+   `kairos-vt-page`; a transition started with the type `kairos-forward` or
+   `kairos-back` gives it the direction. `kairos-vt-root` on `<html>` stops
+   the rest of the page cross-fading, so only the main area moves.
+
+   Not `[class*='kairos-']`: the pseudo-elements belong to the document, so
+   the reduced-motion guard at the foot of this file names them itself. */
+.kairos-vt-main {
+  view-transition-name: kairos-main;
+  view-transition-class: kairos-vt-page;
+}
+
+.kairos-vt-root::view-transition-old(root),
+.kairos-vt-root::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(.kairos-vt-page),
+::view-transition-group(.kairos-vt-forward),
+::view-transition-group(.kairos-vt-back) {
+  animation-duration: var(--kairos-duration);
+  animation-timing-function: var(--kairos-ease);
+}
+
+::view-transition-old(.kairos-vt-page) {
+  animation: kairos-fade-out var(--kairos-duration) var(--kairos-ease) both;
+}
+
+::view-transition-new(.kairos-vt-page) {
+  animation: kairos-fade-in var(--kairos-duration) var(--kairos-ease) both;
+}
+
+::view-transition-old(.kairos-vt-forward),
+:root:active-view-transition-type(kairos-forward)::view-transition-old(kairos-main) {
+  animation: kairos-vt-out-start var(--kairos-duration) var(--kairos-ease) both;
+}
+
+::view-transition-new(.kairos-vt-forward),
+:root:active-view-transition-type(kairos-forward)::view-transition-new(kairos-main) {
+  animation: kairos-vt-in-end var(--kairos-duration) var(--kairos-ease) both;
+}
+
+::view-transition-old(.kairos-vt-back),
+:root:active-view-transition-type(kairos-back)::view-transition-old(kairos-main) {
+  animation: kairos-vt-out-end var(--kairos-duration) var(--kairos-ease) both;
+}
+
+::view-transition-new(.kairos-vt-back),
+:root:active-view-transition-type(kairos-back)::view-transition-new(kairos-main) {
+  animation: kairos-vt-in-start var(--kairos-duration) var(--kairos-ease) both;
+}
+
+/* In from the end edge and out toward the start for deeper; the mirror for
+   back. */
+@keyframes kairos-vt-in-end {
+  from {
+    opacity: 0;
+    transform: translateX(var(--kairos-motion-settle));
+  }
+}
+
+@keyframes kairos-vt-out-start {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--kairos-motion-settle) * -1));
+  }
+}
+
+@keyframes kairos-vt-in-start {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--kairos-motion-settle) * -1));
+  }
+}
+
+@keyframes kairos-vt-out-end {
+  to {
+    opacity: 0;
+    transform: translateX(var(--kairos-motion-settle));
+  }
+}
+
 @media (pointer: coarse) {
   .kairos-button,
     .kairos-nav-link,
@@ -5525,6 +5837,23 @@ th[aria-sort='descending'] .kairos-sort-header::after {
     transition-duration: var(--kairos-duration-none) !important;
     scroll-behavior: auto !important;
   }
+
+  /* Page changes: the view-transition pseudo-elements are the document's,
+     not a `kairos-` element's, so they are named here. */
+  ::view-transition-group(.kairos-vt-page),
+  ::view-transition-group(.kairos-vt-forward),
+  ::view-transition-group(.kairos-vt-back),
+  ::view-transition-old(.kairos-vt-page),
+  ::view-transition-new(.kairos-vt-page),
+  ::view-transition-old(.kairos-vt-forward),
+  ::view-transition-new(.kairos-vt-forward),
+  ::view-transition-old(.kairos-vt-back),
+  ::view-transition-new(.kairos-vt-back),
+  ::view-transition-group(kairos-main),
+  ::view-transition-old(kairos-main),
+  ::view-transition-new(kairos-main) {
+    animation-duration: var(--kairos-duration-none) !important;
+  }
 }
 
 /* Rendered on paper only. `PrintDocumentHeader` writes this. */
@@ -5908,6 +6237,48 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   }
 }
 
+/* `ToastProvider` renders the region as Radix's list. */
+.kairos-toast-region {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+}
+
+/* Motion (0.21.0). A toast fades and settles 8px up into place and fades out;
+   a swipe to the right follows the finger and carries on off the edge. The
+   closing and swipe animations are on Radix's `data-state` and `data-swipe`,
+   so a `Toast` inside a `ToastRegion` only ever plays the arrival. */
+.kairos-toast {
+  animation: kairos-settle-in var(--kairos-duration) var(--kairos-ease);
+}
+
+.kairos-toast[data-state='closed'] {
+  animation: kairos-fade-out var(--kairos-duration) var(--kairos-ease) forwards;
+}
+
+.kairos-toast[data-swipe='move'] {
+  transform: translateX(var(--radix-toast-swipe-move-x, 0px));
+}
+
+.kairos-toast[data-swipe='cancel'] {
+  transform: translateX(0);
+  transition: transform var(--kairos-duration) var(--kairos-ease);
+}
+
+.kairos-toast[data-swipe='end'] {
+  animation: kairos-toast-swipe-out var(--kairos-duration) var(--kairos-ease) forwards;
+}
+
+@keyframes kairos-toast-swipe-out {
+  from { transform: translateX(var(--radix-toast-swipe-end-x, 0px)); }
+
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
 /* --- Submit error --------------------------------------------------------
    Restores the two declarations this rule shared with Paykit's
    `kairos-submit-offline`, which is Paykit's own offline queue and did not
@@ -6009,6 +6380,27 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   --button-shadow: var(--kairos-button-shadow-rest);
   --button-shadow-hover: var(--kairos-button-shadow-hover);
   --button-shadow-active: var(--kairos-button-shadow-active);
+}
+
+/* The stamp inside the box (0.21.0). At the Product Scale a rank-1 button's
+   stamp is an inset band on its bottom and right edges, so its box is the
+   same box an outline button draws and the two share every edge. The lift is
+   the band growing on hover and shrinking on press while the box stays put,
+   so the translate every other rank does is taken off here: with it, the face
+   would move twice. The label is centred on the face rather than on the box,
+   which is the band's width of extra padding at the end and the bottom. The
+   Brand Scale keeps its own lift and its own padding. */
+:root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid, .kairos-page-header-primary) {
+  padding-inline-end: calc(var(--kairos-button-pad-x) + var(--kairos-stamp-offset));
+  padding-block-end: var(--kairos-stamp-offset);
+}
+
+:root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid).kairos-button--sm {
+  padding-inline-end: calc(var(--kairos-button-pad-x-sm) + var(--kairos-stamp-offset));
+}
+
+:root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid, .kairos-page-header-primary):is(:hover, :active):not(:disabled):not([aria-busy='true']) {
+  transform: none;
 }
 
 /* --- Reading blocks and small layouts ------------------------------------
@@ -6294,4 +6686,212 @@ th[aria-sort='descending'] .kairos-sort-header::after {
    longest word first. */
 .kairos-table td :is(.kairos-mono, .kairos-code, code) {
   overflow-wrap: break-word;
+}
+
+/* --- Checkout parts (0.21.0) ----------------------------------------------
+   The order side of a checkout, in the shape people know from Stripe
+   Checkout (kairos-plans account-setup-onboarding D3). `OrderSummary`,
+   `PriceDisplay` and `SummaryFold` render these. Every amount is body type
+   with tabular figures: a total in the monospace figure face read as a code
+   rather than a price. */
+
+/* The large price: the amount, then what it is per, on one baseline. */
+.kairos-price {
+  display: grid;
+  gap: var(--kairos-space-2xs);
+}
+
+.kairos-price-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--kairos-space-xs);
+  margin: 0;
+}
+
+.kairos-price-amount {
+  font-family: var(--kairos-body);
+  font-size: calc(var(--kairos-text-title) * 1.5);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kairos-price-period,
+.kairos-price-note {
+  color: var(--kairos-text-muted);
+  font-size: var(--kairos-text-body);
+}
+
+.kairos-price-note {
+  margin: 0;
+}
+
+/* Lines, then the totals behind a rule, then the total behind its own. */
+.kairos-order-summary {
+  display: grid;
+  gap: var(--kairos-space-md);
+}
+
+.kairos-order-lines,
+.kairos-order-totals {
+  display: grid;
+  gap: var(--kairos-space-sm);
+  margin: 0;
+}
+
+.kairos-order-totals {
+  padding-top: var(--kairos-space-md);
+  border-top: var(--kairos-border-w) solid var(--kairos-border-subtle);
+}
+
+.kairos-order-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--kairos-space-lg);
+}
+
+.kairos-order-label {
+  display: grid;
+  justify-items: start;
+  gap: var(--kairos-space-3xs);
+  min-width: 0;
+  font-size: var(--kairos-text-body);
+  overflow-wrap: anywhere;
+}
+
+.kairos-order-detail {
+  color: var(--kairos-text-muted);
+  font-size: var(--kairos-text-md);
+}
+
+.kairos-order-amount {
+  margin: 0;
+  flex: none;
+  font-size: var(--kairos-text-body);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.kairos-order-line--total {
+  margin-top: var(--kairos-space-2xs);
+  padding-top: var(--kairos-space-md);
+  border-top: var(--kairos-border-w) solid var(--kairos-border-subtle);
+}
+
+.kairos-order-line--total :is(.kairos-order-label, .kairos-order-amount) {
+  font-size: var(--kairos-text-lg);
+  font-weight: 700;
+}
+
+/* A discount: the code in a tag, with its own remove control. */
+.kairos-order-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kairos-space-2xs);
+  min-height: var(--kairos-control-h-sm);
+  max-width: 100%;
+  padding: 0 var(--kairos-space-2xs) 0 var(--kairos-space-sm);
+  border: var(--kairos-border-w) solid var(--kairos-border-subtle);
+  border-radius: var(--kairos-radius-chip);
+  background: var(--kairos-elevated);
+}
+
+.kairos-order-tag-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--kairos-text-md);
+  font-weight: 700;
+}
+
+.kairos-order-tag-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kairos-control-h-sm);
+  height: var(--kairos-control-h-sm);
+  margin: calc(var(--kairos-border-w) * -1) 0;
+  border: 0;
+  border-radius: var(--kairos-radius-chip);
+  background: transparent;
+  color: var(--kairos-text-muted);
+  cursor: pointer;
+}
+
+.kairos-order-tag-remove:hover {
+  color: var(--kairos-text);
+}
+
+.kairos-order-then {
+  margin: 0;
+  color: var(--kairos-text-muted);
+  font-size: var(--kairos-text-md);
+}
+
+/* The phone's folded order: one row, the whole order under it when open. */
+.kairos-summary-fold {
+  border-bottom: var(--kairos-border-w) solid var(--kairos-border-subtle);
+}
+
+.kairos-summary-fold-row {
+  display: flex;
+  align-items: center;
+  gap: var(--kairos-space-sm);
+  min-height: var(--kairos-control-h-touch);
+  cursor: pointer;
+  list-style: none;
+}
+
+.kairos-summary-fold-row::-webkit-details-marker {
+  display: none;
+}
+
+.kairos-summary-fold-row:focus-visible {
+  outline-offset: calc(var(--kairos-space-2xs) * -1);
+}
+
+.kairos-summary-fold-title {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kairos-summary-fold-amount {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.kairos-summary-fold-amount::before {
+  content: '·';
+  margin-inline-end: var(--kairos-space-sm);
+  color: var(--kairos-text-muted);
+}
+
+.kairos-summary-fold-toggle {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--kairos-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.kairos-summary-fold-close,
+.kairos-summary-fold[open] .kairos-summary-fold-open {
+  display: none;
+}
+
+.kairos-summary-fold[open] .kairos-summary-fold-close {
+  display: inline;
+}
+
+.kairos-summary-fold-body {
+  display: grid;
+  gap: var(--kairos-space-lg);
+  padding: var(--kairos-space-sm) 0 var(--kairos-space-lg);
 }

@@ -81,10 +81,18 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
 test("the packed files are 0.14's plus AccountMenu (0.15.0) and brand.css", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
-  const expected = [...before, 'dist/brand.css', 'dist/react/AccountMenu.tsx'].sort();
+  // 0.21.0 adds the side panel, the checkout parts and the visible-viewport hook.
+  const expected = [
+    ...before,
+    'dist/brand.css',
+    'dist/react/AccountMenu.tsx',
+    'dist/react/OrderSummary.tsx',
+    'dist/react/Sheet.tsx',
+    'dist/react/viewport.ts',
+  ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 44);
+  assert.equal(actual.length, 47);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });
@@ -286,3 +294,37 @@ test('the docs describe 0.20.0', () => {
   assert.ok(manifest.includes('`kairos-overflow-item-glyph`'), 'the manifest names kairos-overflow-item-glyph');
 });
 
+
+test('the docs describe 0.21.0', () => {
+  const adoption = read('docs', 'adoption.md');
+  const start = adoption.search(/^#+ .*Upgrading to 0\.21\.0.*$/m);
+  assert.notEqual(start, -1, 'docs/adoption.md has an "Upgrading to 0.21.0" heading');
+  const level = adoption.slice(start).match(/^#+/)[0].length;
+  const rest = adoption.slice(start).split('\n').slice(1).join('\n');
+  const end = rest.search(new RegExp(`^#{1,${level}} `, 'm'));
+  const section = end === -1 ? rest : rest.slice(0, end);
+  for (const needle of [
+    'description',
+    'kairos-dialog-body',
+    'kairos-dialog-actions',
+    'interactiveWidget',
+    'Sheet',
+    'ToastProvider',
+    'toast(',
+    'kairos-vt-main',
+    '--kairos-shadow-stamp-inset',
+    '--kairos-stamp-offset',
+    'OrderSummary',
+  ]) {
+    assert.ok(section.includes(needle), `the upgrade section names ${needle}`);
+  }
+  assert.ok(adoption.indexOf('Upgrading to 0.21.0') < adoption.indexOf('Upgrading to 0.20.0'), '0.21.0 sits above 0.20.0');
+
+  assert.match(read('docs', 'decisions.md'), /^#+ .*0\.21\.0.*$/m, 'docs/decisions.md has a 0.21.0 heading');
+
+  const manifest = read('docs', 'kairos-ui.md');
+  for (const row of ['`kairos-sheet`', '`kairos-dialog-body`', '`kairos-order-summary`', '`kairos-summary-fold`', '`Sheet`', '`ToastProvider`']) {
+    assert.ok(manifest.includes(`| ${row}`), `the manifest has a ${row} row`);
+  }
+  assert.match(manifest, /nothing else enters\s+with an animation/, 'the Motion section states the rule');
+});

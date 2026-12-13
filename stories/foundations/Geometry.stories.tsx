@@ -161,7 +161,7 @@ export const Elevation: Story = {
     await expect(style(one(canvasElement, '[data-elevation="outer"]')).boxShadow).toBe(soft);
     await expect(style(one(canvasElement, '.kairos-card')).boxShadow).toBe(soft);
     await expect(style(one(canvasElement, '[data-elevation="nested"]')).boxShadow).toBe('none');
-    await expect(style(one(canvasElement, '.kairos-button--primary')).boxShadow).toBe(`${rgb('#16110b')} 4px 4px 0px 0px`);
+    await expect(style(one(canvasElement, '.kairos-button--primary')).boxShadow).toBe(`${rgb('#16110b')} -4px -4px 0px 0px inset`); // inside the box since 0.21.0
     await expect(noShadow(style(one(canvasElement, '.kairos-button--secondary')).boxShadow)).toBe(true);
   },
 };

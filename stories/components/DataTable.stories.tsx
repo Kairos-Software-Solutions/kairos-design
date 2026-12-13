@@ -453,8 +453,12 @@ export const Selectable: StoryObj = {
     // A destructive action against a selection names the count. The dialog
     // portals to the body, so it is off the canvas.
     await userEvent.click(canvas.getByRole('button', { name: 'Delete' }));
-    await expect(await screen.findByText('Delete 25 invoices?')).toBeVisible();
+    // Waited for: since 0.21.0 the dialog fades in, and starts at opacity 0.
+    const title = await screen.findByText('Delete 25 invoices?');
+    await waitFor(() => expect(title).toBeVisible());
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    // The page stays inert until the closing animation ends and Radix unmounts the dialog.
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
     await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
     await expect(canvas.queryByText('25 selected')).toBeNull();
