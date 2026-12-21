@@ -142,3 +142,6 @@ export {
   setThemeStorageKey,
 } from './theme';
 export type { ThemePreference } from './theme';
+
+export { Accordion } from './Accordion';
+export type { AccordionItem, AccordionProps } from './Accordion';

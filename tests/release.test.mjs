@@ -78,13 +78,14 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   );
 });
 
-test("the packed files are 0.14's plus AccountMenu (0.15.0) and brand.css", () => {
+test("the packed files include only the approved components and styles through 0.22", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
   // 0.21.0 adds the side panel, the checkout parts and the visible-viewport hook.
   const expected = [
     ...before,
     'dist/brand.css',
+    'dist/react/Accordion.tsx',
     'dist/react/AccountMenu.tsx',
     'dist/react/OrderSummary.tsx',
     'dist/react/Sheet.tsx',
@@ -92,7 +93,7 @@ test("the packed files are 0.14's plus AccountMenu (0.15.0) and brand.css", () =
   ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 47);
+  assert.equal(actual.length, 48);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });

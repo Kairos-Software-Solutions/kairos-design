@@ -701,6 +701,11 @@
   /* The error line's round badge. */
   --kairos-error-badge: 20px;
 
+  --kairos-accordion-mark: 28px;
+  --kairos-accordion-row: 64px;
+  --kairos-accordion-pad: 14px;
+  --kairos-accordion-answer-pad: 20px;
+
   /* Tick list: 28px boxes, 14px between box and text and between rows, the
      tick drawn at 3px. */
   --kairos-tick-list-box: 28px;

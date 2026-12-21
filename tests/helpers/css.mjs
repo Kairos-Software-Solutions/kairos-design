@@ -3,7 +3,7 @@
  *
  * Plain Node, no dependency: the package has no build step and its tests run
  * with no install. It reads exactly what this repository writes — style rules,
- * `@media`/`@supports`/`@container`/`@keyframes` blocks nested to any depth,
+ * `@media`/`@supports`/`@container`/`@keyframes` and `@starting-style` blocks nested to any depth,
  * comments and quoted strings — and nothing it does not.
  */
 
@@ -112,7 +112,7 @@ export function parse(source) {
       if (c === '{') {
         const head = prelude.trim();
         prelude = '';
-        if (/^@(media|supports|container|layer|document)\b/.test(head) || /^@(-webkit-)?keyframes\b/.test(head)) {
+        if (/^@(media|supports|container|layer|document|starting-style)\b/.test(head) || /^@(-webkit-)?keyframes\b/.test(head)) {
           i = block(i + 1, [...context, head.replace(/\s+/g, ' ')]);
         } else {
           const end = bodyEnd(i + 1);

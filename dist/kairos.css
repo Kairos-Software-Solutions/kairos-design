@@ -5557,6 +5557,144 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   font-size: var(--kairos-type-small-size);
 }
 
+/* Brand accordion. The consumer supplies the section heading and the answer content. */
+.kairos-accordion {
+  border-bottom: var(--kairos-border-w) solid var(--kairos-rule);
+}
+
+.kairos-accordion-item {
+  border-top: var(--kairos-border-w) solid var(--kairos-rule);
+}
+
+.kairos-accordion-heading {
+  margin: 0;
+  font-size: inherit;
+}
+
+.kairos-accordion-button {
+  appearance: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--kairos-accordion-mark);
+  gap: var(--kairos-space-lg);
+  align-items: center;
+  width: 100%;
+  min-height: var(--kairos-accordion-row);
+  padding: var(--kairos-accordion-pad) 0;
+  border: 0;
+  background: none;
+  color: var(--kairos-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kairos-accordion-button:focus-visible {
+  outline-offset: 2px;
+}
+
+.kairos-accordion-question {
+  margin: 0;
+  font-weight: 700;
+}
+
+.kairos-accordion-mark {
+  position: relative;
+  width: var(--kairos-accordion-mark);
+  height: var(--kairos-accordion-mark);
+  border: var(--kairos-border-w-strong) solid var(--kairos-control-edge);
+}
+
+.kairos-accordion-mark::before,
+.kairos-accordion-mark::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--kairos-space-md);
+  height: var(--kairos-border-w-strong);
+  translate: -50% -50%;
+  background: var(--kairos-ink);
+}
+
+.kairos-accordion-mark::after {
+  rotate: 90deg;
+}
+
+.kairos-accordion-button[aria-expanded='true'] .kairos-accordion-mark {
+  background: var(--kairos-picked);
+}
+
+.kairos-accordion-button[aria-expanded='true'] .kairos-accordion-mark::after {
+  rotate: 0deg;
+}
+
+@media (hover: hover) {
+  .kairos-accordion-button:hover .kairos-accordion-mark {
+    background: var(--kairos-tint);
+  }
+
+  .kairos-accordion-button[aria-expanded='true']:hover .kairos-accordion-mark {
+    background: var(--kairos-picked);
+  }
+}
+
+.kairos-accordion-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.kairos-accordion-panel[hidden] {
+  display: none;
+  grid-template-rows: 0fr;
+}
+
+.kairos-accordion-panel-in {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.kairos-accordion-panel-in > p {
+  margin: 0;
+  max-width: none;
+  padding: 0 calc(var(--kairos-accordion-mark) + var(--kairos-space-lg)) var(--kairos-accordion-answer-pad) 0;
+}
+
+.kairos-accordion-panel {
+  transition:
+    grid-template-rows var(--kairos-duration) var(--kairos-ease),
+    display var(--kairos-duration) allow-discrete;
+}
+
+.kairos-accordion-panel-in > p {
+  transition:
+    opacity var(--kairos-duration) var(--kairos-ease),
+    translate var(--kairos-duration) var(--kairos-ease);
+}
+
+.kairos-accordion-panel[hidden] .kairos-accordion-panel-in > p {
+  opacity: 0;
+  translate: 0 calc(-1 * var(--kairos-space-2xs));
+}
+
+.kairos-accordion-mark,
+.kairos-accordion-mark::before,
+.kairos-accordion-mark::after {
+  transition:
+    background var(--kairos-duration-fast) var(--kairos-ease),
+    rotate var(--kairos-duration) var(--kairos-ease);
+}
+
+@starting-style {
+  .kairos-accordion-panel:not([hidden]) {
+    grid-template-rows: 0fr;
+  }
+
+  .kairos-accordion-panel:not([hidden]) .kairos-accordion-panel-in > p {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--kairos-space-2xs));
+  }
+}
+
 /* Marker: a highlight bar 0.3em tall behind the foot of a marked phrase,
    tilted a degree. Title bar: a 2.2em by 0.16em bar under a page title. Both
    grow from the left, so a site's arrival can wipe them in with `scaleX`. */
