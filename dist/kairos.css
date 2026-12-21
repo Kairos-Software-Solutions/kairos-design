@@ -278,9 +278,12 @@ h6 {
   min-width: 0;
   font-family: var(--kairos-display);
   font-size: var(--kairos-product-name);
-  /* Bebas has no descenders to clear at these sizes, and the object is
-     centred on the mark rather than on a text baseline. */
   line-height: 0.9;
+  /* Flex centres the line box. Lower the visible Epilogue lettering by
+     about 3.3px at 22px, scaling with the name while the mark stays put.
+     Sites using another face can override the offset. */
+  position: relative;
+  top: var(--kairos-product-name-nudge, 0.15em);
   letter-spacing: var(--kairos-track-display);
   text-transform: uppercase;
   color: inherit;

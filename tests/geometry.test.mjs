@@ -149,3 +149,22 @@ test('the sub-navigation is one row that scrolls', () => {
   assert.match(rule(css, '.kairos-subnav-link'), /white-space:\s*nowrap/);
   assert.match(react('SubNav.tsx'), /aria-current=\{item\.current \? 'page' : undefined\}/);
 });
+
+test('the product name offset scales with the type without moving the mark or the rule', () => {
+  // The mixed-case Books wordmark measured 3.5px high at 22px and
+  // 2.5–3px high at 17px. The same offset should scale with both sizes.
+  const name = rule(css, '.kairos-product-name');
+  assert.ok(name);
+  assert.match(name, /position:\s*relative/);
+  const top = name.match(/top:\s*var\(--kairos-product-name-nudge,\s*([\d.]+)em\)/);
+  assert.ok(top, 'the nudge is a custom property with an em default, so it scales with the type');
+  const nudge = Number(top[1]);
+  // 3.5px / 22px = 0.159; 2.5-3px / 17px = 0.147-0.176.
+  assert.ok(nudge >= 0.14 && nudge <= 0.18, `nudge ${nudge}em is outside the measured band`);
+  // Only the name moves: the mark and the rule stay on the flex centre line.
+  assert.doesNotMatch(rule(css, '.kairos-product-lockup .kairos-lockup'), /\b(top|transform|translate)\b/);
+  assert.doesNotMatch(rule(css, '.kairos-product-lockup-rule'), /\b(top|transform|translate)\b/);
+  assert.match(rule(css, '.kairos-product-lockup'), /align-items:\s*center/);
+  // No context re-sets the nudge in px: that would stop it scaling.
+  assert.doesNotMatch(css, /--kairos-product-name-nudge:\s*[\d.]+px/);
+});

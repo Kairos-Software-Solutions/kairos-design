@@ -231,6 +231,9 @@ const MOVED_PARTS_0_21 = [
 ];
 const moved0_21 = (selector, prop) =>
   (RANK_1_0_21.includes(selector) && /^--button-shadow/.test(prop)) ||
+  // 0.22.1: the product name's optical nudge, `position` and `top` only, so
+  // the rest of the class stays guarded. Pinned in `geometry.test.mjs`.
+  (selector === '.kairos-product-name' && /^(position|top)$/.test(prop)) ||
   splitTop(selector, ',').every((part) => MOVED_PARTS_0_21.some((re) => re.test(part.trim())));
 
 const valueFor = (entry, theme) => (typeof entry.value === 'string' ? entry.value : entry.value[theme]);
