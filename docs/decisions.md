@@ -1974,6 +1974,11 @@ treatment, and this reverses the inside band from 0.21.0.
 - **Not changed:** heights, corners, type, padding, fills, the 200ms ease, the
   disabled and busy rules, and tertiary, ghost and outline danger's lack of a
   shadow.
+- **A borderless button stays put on hover.** The rule that keeps the tertiary
+  and ghost buttons from moving had one `:not()` fewer than the general hover
+  rule, so it weighed less and lost: a text button moved `2px` under the
+  pointer at both scales. It now repeats the general rule's selector and wins
+  the tie by coming later. `overlay-and-stamp.test.mjs` pins the weights.
 - **Known limit.** The button's hover rule is not limited to devices with a
   pointer, so a tapped button on a phone can keep its hover look until the next
   tap elsewhere.

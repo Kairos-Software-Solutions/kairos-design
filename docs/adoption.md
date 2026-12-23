@@ -92,6 +92,9 @@ they were. Check four things:
 - **Update tests and screenshots** that pin a primary's `box-shadow`, padding
   or width.
 
+A tertiary or ghost button no longer moves `2px` on hover, at either scale.
+The rule that was meant to hold it still lost to the general hover rule.
+
 ## Upgrading to 0.21.1
 
 A patch to 0.21.0's pop-ups and stamp, from the first apps' phone tests. Nothing to change in an app, except removing any app CSS that

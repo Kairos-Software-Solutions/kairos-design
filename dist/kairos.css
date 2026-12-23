@@ -6654,10 +6654,12 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   --button-border: transparent;
 }
 
-.kairos-button--tertiary:hover:not(:disabled),
-.kairos-button--ghost:hover:not(:disabled) {
+.kairos-button--tertiary:hover:not(:disabled):not([aria-busy='true']),
+.kairos-button--ghost:hover:not(:disabled):not([aria-busy='true']) {
   /* Nothing to lift: a borderless button has no shadow, so translating it just
-     makes the label jump under the pointer. */
+     makes the label jump under the pointer. The selector repeats the general
+     hover rule's two `:not()`s on purpose: with one fewer it weighed less than
+     that rule and lost to it, so these two moved 2px on hover until 0.23.0. */
   transform: none;
 }
 

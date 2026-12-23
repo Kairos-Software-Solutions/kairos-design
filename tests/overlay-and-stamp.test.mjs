@@ -142,3 +142,16 @@ test('every bordered button lifts by moving its box, and a press shrinks it', ()
   assert.equal(one('.kairos-button', 'padding'), '0 var(--kairos-button-pad-x)');
   assert.equal(one('.kairos-button--sm', 'padding'), '0 var(--kairos-button-pad-x-sm)');
 });
+
+test('a borderless button stays put on hover', () => {
+  // Until 0.23.0 this rule had one `:not()` fewer than the general hover rule,
+  // so it weighed less and lost: a text button moved 2px under the pointer.
+  const general = ".kairos-button:hover:not(:disabled):not([aria-busy='true'])";
+  const borderless =
+    ".kairos-button--tertiary:hover:not(:disabled):not([aria-busy='true']), .kairos-button--ghost:hover:not(:disabled):not([aria-busy='true'])";
+  assert.equal(one(borderless, 'transform'), 'none');
+  const weight = (selector) => (selector.match(/\.[a-z-]+|:hover|:not\(/g) ?? []).length;
+  for (const part of borderless.split(', ')) assert.equal(weight(part), weight(general), `${part} weighs what the general hover rule weighs`);
+  const at = (selector) => RULES.findIndex((d) => d.selector === selector && d.prop === 'transform');
+  assert.ok(at(borderless) > at(general), 'and comes after it, so it wins the tie');
+});

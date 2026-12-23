@@ -252,11 +252,17 @@ const moved0_21 = (selector, prop) =>
  */
 const HEADER_BUTTON = '.kairos-page-header-actions .kairos-button:not(.kairos-page-header-primary)';
 const PRESSED_BUTTON = ".kairos-button:active:not(:disabled):not([aria-busy='true'])";
+const BORDERLESS_HOVER_0_22 = '.kairos-button--tertiary:hover:not(:disabled), .kairos-button--ghost:hover:not(:disabled)';
+const BORDERLESS_HOVER =
+  ".kairos-button--tertiary:hover:not(:disabled):not([aria-busy='true']), .kairos-button--ghost:hover:not(:disabled):not([aria-busy='true'])";
 const buttonMoved0_23 = (selector, prop) =>
   // Unscoped now: the Brand Scale's own copy of the rule went when both scales took it.
   (/^(:root\[data-scale='brand'\] )?\.kairos-button--secondary$/.test(selector) && prop === '--button-shadow-hover') ||
   (selector === HEADER_BUTTON && /^--button-shadow(-hover)?$/.test(prop)) ||
-  (selector === PRESSED_BUTTON && prop === 'transform');
+  (selector === PRESSED_BUTTON && prop === 'transform') ||
+  // The borderless ranks' "stay put on hover" rule, under its old selector and
+  // its new one: it now weighs as much as the general hover rule, so it holds.
+  ((selector === BORDERLESS_HOVER_0_22 || selector === BORDERLESS_HOVER) && prop === 'transform');
 
 const EASED_0_23 = new Set([
   ...[
