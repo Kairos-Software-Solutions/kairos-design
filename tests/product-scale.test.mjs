@@ -263,7 +263,9 @@ const moved0_23 = (selector, prop) => {
   if (/^transition(-property|-duration|-timing-function)?$/.test(prop)) return parts.every((part) => EASED_0_23.has(part));
   if (/^(animation|pointer-events|--open-from-[xy])$/.test(prop)) return parts.every((part) => OPENS_0_23.test(part));
   // The identifier's hover underline, drawn with no colour at rest.
-  return selector === '.kairos-record-open-label' && prop === 'text-decoration';
+  if (selector === '.kairos-record-open-label' && prop === 'text-decoration') return true;
+  // A page title breaks a word too long for its line (an email address). A title that fits is set as before.
+  return selector === '.kairos-page-title' && prop === 'overflow-wrap';
 };
 const moved = (selector, prop) => moved0_21(selector, prop) || moved0_23(selector, prop);
 

@@ -102,10 +102,10 @@ export default function Select({
       onValueChange={onValueChange}
       disabled={disabled}
       name={name}
-      // Reset the filter on the way out rather than in an effect, so a list
-      // reopened after a search never opens already narrowed to a word the
-      // person has forgotten typing.
-      onOpenChange={(open) => !open && setQuery('')}
+      // Reset the filter on the way in as well as when the list has gone
+      // (below), so a list reopened while it is still fading out never opens
+      // already narrowed to a word the person has forgotten typing.
+      onOpenChange={(open) => open && setQuery('')}
     >
       <RadixSelect.Trigger
         id={id}
@@ -131,6 +131,10 @@ export default function Select({
           position="popper"
           sideOffset={4}
           collisionPadding={8}
+          // Once the list has left the page, not when it starts to close: it
+          // fades out first (0.23.0), and clearing the filter at the press
+          // sprang the narrowed list back to full length as it went.
+          onCloseAutoFocus={() => setQuery('')}
         >
           {filtering ? (
             <input

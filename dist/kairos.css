@@ -1851,6 +1851,10 @@ button.kairos-step {
 .kairos-page-title {
   margin: 0;
   font-size: clamp(2rem, 4vw, 2.8rem);
+  /* A title can hold a word with no place to break: an email address, a long
+     record number. It breaks rather than running off its card (0.23.0), and
+     only then, so a title that fits is set exactly as before. */
+  overflow-wrap: break-word;
 }
 
 .kairos-app-shell .kairos-page-title {

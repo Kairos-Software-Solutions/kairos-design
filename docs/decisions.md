@@ -1921,12 +1921,17 @@ was.
   underline snaps for the forced-colours reason above, where it would mark
   every tab as current. A scrollbar thumb cannot ease. The Brand parts keep
   the brief's timings.
-- **Known limits.** No component changed. Radix keeps a menu listening for
-  presses outside it until it has gone, and counts its own trigger as outside,
-  so a press on the trigger during the 120ms exit opens the menu and closes it
-  again. A popover does come back. A `Select` list narrowed by typing returns
-  to full length as it fades, because the filter is cleared when it starts to
-  close.
+- **`Select` clears its filter once the list has gone,** and again as it
+  opens, not when it starts to close. Cleared at the press, a list narrowed by
+  typing sprang back to full length while it faded.
+- **A page title breaks a word that cannot fit.** A sign-in screen whose title
+  named two email addresses ran both off its card on a phone (2026-12-23).
+  `kairos-page-title` takes `overflow-wrap: break-word`, which changes nothing
+  for a title that fits.
+- **Known limit.** Radix keeps a menu listening for presses outside it until
+  it has gone, and counts its own trigger as outside, so a press on the trigger
+  during the 120ms exit opens the menu and closes it again. A popover does come
+  back. Left: the window is a tenth of a second and the next press works.
 - **Tests.** `motion.test.mjs` reads every state rule against the transition
   its own class declares, and every animation against the manifest's table,
   both ways. The Motion stories open and close all five, and record that each

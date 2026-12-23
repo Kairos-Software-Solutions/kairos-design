@@ -267,7 +267,7 @@ the document rather than to a `kairos-` element.
 | `kairos-bottom-nav` | Five-item mobile tab bar | More than five destinations | — |
 | `kairos-topbar` | Mobile brand row. `kairos-topbar-brand` holds the product lockup and nothing else | Desktop; setting type on the brand row, which is the per-context invention the lockup replaces | `--switcher` |
 | `kairos-page-header` | 56px row: title left, actions right. Below `768px` the actions take their own row as a grid: the primary first, the menu in a narrow end column beside it | A second header inside a panel | — |
-| `kairos-page-title` | The one display-family element on the screen, 24px | Any other heading | — |
+| `kairos-page-title` | The one display-family element on the screen, 24px. A word too long for its line (an email address) breaks rather than running off the card | Any other heading | — |
 | `kairos-page-header-description` | One line under the title, and only an instruction the person acts on now: `Choose a customer to start`. `PageHeader` renders it from its `description` prop | Explaining what the screen is; that belongs in the screen's help | — |
 | `kairos-page-title-row` | The title and the screen's one help control, in that order. `PageHeader` writes it when it has `help` | Any other control beside the title | — |
 | `kairos-page-header-secondary` | The one outline action beside the primary, hidden below `900px` where its copy in the menu (`kairos-overflow-item--folded`) takes over. `ActionSet` writes both | A second secondary, or one with no copy in the menu, which would leave a phone without the action | — |
