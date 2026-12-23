@@ -494,8 +494,9 @@
   --kairos-ease: cubic-bezier(0, 0, 0.2, 1);
   /* 200ms, because that is what six of the nine transitions in the stylesheet
      already ran at while the token said 250ms and nothing read it. Two ranks:
-     the fast one is for a control acknowledging a press, the slow one for
-     something entering or leaving the page. */
+     the fast one is for what opens beside the control that was pressed (a
+     menu, a popover, a list, a tooltip), the slow one for a control changing
+     state and for a dialog, a sheet, a toast or a page arriving. */
   --kairos-duration: 200ms;
   --kairos-duration-fast: 120ms;
   /* Something arriving on the page rather than a control acknowledging a
@@ -512,6 +513,10 @@
   --kairos-duration-none: 1ms;
   /* The error line's one sideways shake when it appears. */
   --kairos-duration-shake: 320ms;
+  /* What a control eases when its state changes (0.23.0): the one list behind
+     every hover, focus, current, selected and pressed rule in kairos.css. A
+     `transition-property` value; a class that moves adds to it. */
+  --kairos-state-properties: background-color, border-color, color, box-shadow, text-decoration-color;
   /* How far a pop-up, a toast or a page settles as it arrives (0.21.0): far
      enough to read as arriving from somewhere, short enough that nothing
      travels. A sheet slides its own width instead. */

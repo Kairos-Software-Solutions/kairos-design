@@ -18,6 +18,55 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.23.0
+
+Motion is one rule. See "Motion made one rule, 0.23.0" in
+[decisions.md](decisions.md) and the Motion section of
+[kairos-ui.md](kairos-ui.md). Minor: under 0.x, `^0.22.0` and earlier ranges
+stop below it, so an app gets it only when it bumps.
+
+**No code changes.** No class, prop or token is renamed or removed, and nothing
+at rest changes colour, size or spacing.
+
+- `OverflowMenu`, `AccountMenu`, `Popover`, `Select`'s list and `Tooltip` fade
+  in and out in `120ms`. All but the tooltip settle `8px` away from their
+  trigger as they open.
+- Every control class eases its hover, focus, current, selected, pressed and
+  checked colours over `200ms`.
+- `SummaryFold`'s body opens as `DisclosureSection`'s does.
+- `kairos-record-card--inert` no longer tints under the pointer.
+
+**An app's own classes are the app's to ease.** A `paykit-*` or `account-*`
+control still snaps until its app gives it the same list:
+
+```css
+.app-thing {
+  transition-property: var(--kairos-state-properties);
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
+}
+```
+
+An app that wrote its own `transition` on a `kairos-*` control can delete it.
+Take `kairos-motion-*` off any Product Scale page or root: those are Brand
+Scale entrances.
+
+**Tests that act straight after closing.** A closed menu, popover or list is
+on the page for `120ms` more, with `data-state="closed"` and taking no pointer.
+A test that closes one and at once opens another, counts items, or runs axe
+finds the old one. Wait for it to go first:
+
+```ts
+await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+```
+
+`toBeVisible()` straight after opening can read the first frame, at opacity 0:
+put it in `waitFor` too.
+
+**Two things to know.** The page behind a `Select` takes no clicks until its
+list has gone, `120ms` after a choice. Pressing a menu's own button again
+within the `120ms` it takes to fade leaves it closed; the next press opens it.
+
 ## Upgrading to 0.21.1
 
 A patch to 0.21.0's pop-ups and stamp, from the first apps' phone tests. Nothing to change in an app, except removing any app CSS that

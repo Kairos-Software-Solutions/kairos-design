@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, screen, userEvent, within } from 'storybook/test';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import OverflowMenu from '../../dist/react/OverflowMenu';
 import Button from '../../dist/react/Button';
 import { Page, Section } from '../Specimen';
@@ -160,6 +160,8 @@ export const HelpFooter: Story = {
     await expect(help.querySelector('svg.kairos-overflow-item-glyph')).not.toBeNull();
     await expect(getComputedStyle(help).color).not.toBe(getComputedStyle(items[0]).color);
     await userEvent.keyboard('{Escape}');
+    // Since 0.23.0 a menu fades out, and its items are on the page until it has.
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
 
     // After the destructive item, each behind its own rule.
     await userEvent.click(canvas.getByRole('button', { name: 'Actions for the draft invoice' }));

@@ -236,6 +236,37 @@ const moved0_21 = (selector, prop) =>
   (selector === '.kairos-product-name' && /^(position|top)$/.test(prop)) ||
   splitTop(selector, ',').every((part) => MOVED_PARTS_0_21.some((re) => re.test(part.trim())));
 
+/**
+ * 0.23.0 makes motion one rule: every control eases its state changes over one
+ * property list, and what opens beside its trigger animates in and out. Only
+ * `transition*` moves on the controls, so their colours, sizes and spacing
+ * stay guarded here; a Brand part is not in the list and keeps its timings.
+ * What each is now is pinned in `tests/motion.test.mjs`.
+ */
+const EASED_0_23 = new Set([
+  ...[
+    'theme-toggle', 'wizard-step', 'wizard-step-marker', 'step', 'collapsible-card-summary', 'disclosure-summary',
+    'bottom-nav-link', 'kicker-link', 'auth-link', 'nav-link', 'nav-sheet-row', 'tab', 'subnav-link',
+    'overflow-trigger', 'overflow-item', 'account-trigger', 'combobox-filter', 'combobox-item', 'sort-header',
+    'record-link', 'record-row', 'record-card', 'record-open', 'record-open-label', 'inline-action',
+    'segmented-option', 'segmented-link', 'tile', 'select-card', 'order-tag-remove', 'summary-fold-row',
+    'skip-link', 'button', 'input-field', 'select', 'icon-action',
+  ].map((name) => `.kairos-${name}`),
+  '.kairos-table td',
+  '.kairos-sort-header::after',
+]);
+const OPENS_0_23 = /^\.kairos-(overflow-menu|combobox-menu|popover|tooltip)\[data-(state|side)='[a-z-]+'\]$/;
+const moved0_23 = (selector, prop) => {
+  // The reduced-motion guard names the two elements that carry no class.
+  if (selector === '.kairos-table td, .kairos-accordion-panel-in > p') return prop === 'transition-duration';
+  const parts = splitTop(selector, ',').map((part) => part.trim());
+  if (/^transition(-property|-duration|-timing-function)?$/.test(prop)) return parts.every((part) => EASED_0_23.has(part));
+  if (/^(animation|pointer-events|--open-from-[xy])$/.test(prop)) return parts.every((part) => OPENS_0_23.test(part));
+  // The identifier's hover underline, drawn with no colour at rest.
+  return selector === '.kairos-record-open-label' && prop === 'text-decoration';
+};
+const moved = (selector, prop) => moved0_21(selector, prop) || moved0_23(selector, prop);
+
 const valueFor = (entry, theme) => (typeof entry.value === 'string' ? entry.value : entry.value[theme]);
 
 function sha256(path) {
@@ -319,7 +350,7 @@ test('every 0.14 declaration resolves the same at Product Scale, light and dark'
     const oldKeys = keyed(OLD[file]);
     const newKeys = keyed(NEW[file]);
     for (const [key, d] of oldKeys) {
-      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
+      if (file === 'kairos' && moved(d.selector, d.prop)) continue;
       const now = newKeys.get(key);
       if (!now) {
         failures.push(`${file}.css: ${key} is gone`);
@@ -359,7 +390,7 @@ test('a new rule on an existing class is Brand-scoped, or listed and inert at Pr
 
     for (const [key, d] of keyed(NEW[file])) {
       if (oldKeys.has(key)) continue;
-      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
+      if (file === 'kairos' && moved(d.selector, d.prop)) continue;
 
       // A step of a keyframes block 0.14 did not have belongs to a new part.
       const frames = d.context.map((c) => c.match(/^@keyframes\s+([\w-]+)/)?.[1]).find(Boolean);
@@ -444,7 +475,7 @@ test('every 0.17.0 declaration resolves the same at Product Scale, light and dar
   for (const file of ['kairos', 'base']) {
     const newKeys = keyed(NEW[file]);
     for (const [key, d] of keyed(OLD_0_17[file])) {
-      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
+      if (file === 'kairos' && moved(d.selector, d.prop)) continue;
       const top = file === 'kairos' && !d.context.length;
       const gone = top ? GONE_0_18.declarations.find((g) => g.selector === d.selector && g.prop === d.prop) : null;
       if (gone) {
@@ -499,7 +530,7 @@ test('a new 0.18 rule on a 0.17.0 class is Brand-scoped or listed', () => {
 
     for (const [key, d] of keyed(NEW[file])) {
       if (oldKeys.has(key)) continue;
-      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
+      if (file === 'kairos' && moved(d.selector, d.prop)) continue;
 
       // A step of a keyframes block 0.17.0 did not have belongs to a new part.
       const frames = d.context.map((c) => c.match(/^@keyframes\s+([\w-]+)/)?.[1]).find(Boolean);
@@ -581,7 +612,7 @@ test('every 0.18.0 declaration resolves the same at Product Scale, light and dar
   for (const file of ['kairos', 'base']) {
     const newKeys = keyed(NEW[file]);
     for (const [key, d] of keyed(OLD_0_18[file])) {
-      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
+      if (file === 'kairos' && moved(d.selector, d.prop)) continue;
       const now = newKeys.get(key);
       if (!now) {
         failures.push(`${file}.css: ${key} is gone`);
@@ -613,7 +644,7 @@ test('every 0.18.0 declaration resolves the same at Product Scale, light and dar
     }
   }
   for (const c of CHANGED_0_19.declarations) {
-    if (!changedUsed.has(c) && !moved0_21(c.selector, c.prop)) failures.push(`CHANGED_0_19 lists ${c.selector} ${c.prop}, which 0.18.0 does not declare`);
+    if (!changedUsed.has(c) && !moved(c.selector, c.prop)) failures.push(`CHANGED_0_19 lists ${c.selector} ${c.prop}, which 0.18.0 does not declare`);
   }
 
   assert.deepEqual(failures, [], `Product Scale moved since 0.18.0:\n${failures.join('\n')}`);
@@ -629,7 +660,7 @@ test('a new 0.19 rule on a 0.18.0 class is Brand-scoped or listed', () => {
 
     for (const [key, d] of keyed(NEW[file])) {
       if (oldKeys.has(key)) continue;
-      if (file === 'kairos' && moved0_21(d.selector, d.prop)) continue;
+      if (file === 'kairos' && moved(d.selector, d.prop)) continue;
 
       // A step of a keyframes block 0.18.0 did not have belongs to a new part.
       const frames = d.context.map((c) => c.match(/^@keyframes\s+([\w-]+)/)?.[1]).find(Boolean);

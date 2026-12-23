@@ -142,6 +142,8 @@ export const Selects: Story = {
     await waitFor(async () => expect(await screen.findAllByRole('option')).toHaveLength(1));
     await userEvent.click(screen.getByRole('option', { name: /Bright Ideas Ltd/ }));
     await waitFor(() => expect(canvas.getByTestId('chosen')).toHaveTextContent('bright-ideas-ltd'));
+    // Since 0.23.0 the list fades out, and Radix holds the page behind it until it has gone.
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
 
     // A list narrowed to nothing says so, rather than emptying without a word.
     await userEvent.click(canvas.getByRole('combobox', { name: 'Tenant' }));
@@ -149,6 +151,7 @@ export const Selects: Story = {
     await userEvent.type(reopened, 'zzz');
     await expect(await screen.findByText('Nothing matches.')).toBeVisible();
     await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
 
     // Under the threshold the same component offers no filter, because three
     // options do not need one.
@@ -156,6 +159,7 @@ export const Selects: Story = {
     await expect(await screen.findAllByRole('option')).toHaveLength(CURRENCIES.length);
     await expect(screen.queryByRole('textbox', { name: 'Filter options' })).toBeNull();
     await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
   },
 };
 

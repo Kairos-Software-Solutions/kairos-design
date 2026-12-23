@@ -190,29 +190,48 @@ own boundary, and a stamp under it reads as a second border.
 
 ### Motion
 
-`--kairos-duration-fast` (120ms) for a control acknowledging a press,
-`--kairos-duration` (200ms) for a state change, `--kairos-duration-enter`
-(450ms) for something arriving on the page. `--kairos-ease` is the only easing.
-`--kairos-motion-settle` (8px) is how far anything that moves travels. Under
-`prefers-reduced-motion` every duration in this package becomes
-`--kairos-duration-none` (1ms), so the movement goes and the `animationend`
-that code waits on still fires.
+`--kairos-duration-fast` (120ms) for what opens beside the control you pressed,
+`--kairos-duration` (200ms) for a control changing state and for a dialog, a
+sheet, a toast or a page, `--kairos-duration-enter` (450ms) for a Brand Scale
+entrance. `--kairos-ease` is the only easing. `--kairos-motion-settle` (8px) is
+how far anything that settles travels. Under `prefers-reduced-motion` every
+duration in this package becomes `--kairos-duration-none` (1ms), so the
+movement goes and the `animationend` that code waits on still fires.
 
-**What moves at the Product Scale (0.21.0).** Motion says where something came
-from or that something is happening. Six things move, and nothing else enters
-with an animation:
+**What moves at the Product Scale (0.23.0).** Motion says where something came
+from, or that something is happening. One rule: what opens over the page
+animates in and out, a section that folds opens under its row, a control eases
+into its new state, and nothing else enters with an animation.
 
 | What | How | Where it lives |
 | --- | --- | --- |
 | Changing page | The main area cross-fades in `200ms`; the sidebar stays still | `kairos-vt-main`, `kairos-vt-root`, `kairos-vt-page` |
 | Going deeper or back | Deeper (Business, then Domains, then a domain) settles `8px` in from the right; Back settles `8px` in from the left | `kairos-vt-forward`, `kairos-vt-back`, or the types `kairos-forward` and `kairos-back` |
+| Dialogs, sheets, toasts | A dialog and a toast fade and settle `8px` in `200ms`, and fade out; a sheet slides in from its edge; on a phone a dialog slides up as a bottom sheet. Closing plays too | `Dialog`, `Sheet`, `ToastProvider`: `kairos-dialog-overlay`, `kairos-dialog-content`, `kairos-sheet`, `kairos-toast`, on Radix's `data-state` |
+| Menus, popovers, select lists, tooltips | Fades in and settles `8px` away from its trigger in `120ms`, and fades out in `120ms`. A tooltip only fades | `OverflowMenu`, `AccountMenu`, `Popover`, `Select`, `Tooltip`: `kairos-overflow-menu`, `kairos-popover`, `kairos-combobox-menu`, `kairos-tooltip`, on Radix's `data-state` and `data-side` |
+| A section that folds | The caret turns and the body opens in `200ms`. Closing is instant: `<details>` cannot animate out | `DisclosureSection`, `CollapsibleCard`, `SummaryFold`: `kairos-disclosure-caret`, `kairos-disclosure-body`, `kairos-collapsible-card-body`, `kairos-summary-fold-body` |
+| A control changing state | Hovered, focused, current, selected, pressed or checked: its fill, border, text, shadow and underline colour ease in `200ms`. Nothing snaps | Every control class, through one list: `--kairos-state-properties` |
 | A link that is loading | The pressed menu item shows it is loading at once, before the page arrives | The app: Next's `useLinkStatus` on its nav link |
-| A page that is loading | A skeleton in the shape of the page | `Skeleton`, `SkeletonStack`, in the app's `loading.tsx` |
-| Pop-ups, sheets, toasts | A dialog and a toast fade and settle `8px` in `200ms`, and fade out; a sheet slides in from its edge; on a phone a dialog slides up as a bottom sheet. Closing plays too | `Dialog`, `Sheet`, `ToastProvider`: keyframes on Radix's `data-state` |
+| Something that is loading | A skeleton in the shape of the page; a ring turning in a busy button | `Skeleton`, `SkeletonStack`, in the app's `loading.tsx`; `Button`'s `loading`: `kairos-skeleton`, `kairos-spin` |
 | Setup progress | The bar fills; a finished step's tick draws, then the row folds away and the next moves up | The app, with these tokens |
 
-Everything else appears in place: panels, rows, banners, a section opening.
-A screen full of arriving parts is a screen you wait for.
+Everything else appears in place: panels, rows, banners, a filtered list. A
+screen full of arriving parts is a screen you wait for.
+
+`kairos-motion-fade-up`, `kairos-motion-fade-in` and
+`kairos-motion-slide-in-right` are Brand Scale primitives. Do not put one on a
+Product Scale page or its root: an app that did had some pages sliding in and
+others not.
+
+An app's own control follows the same rule with the same list:
+
+```css
+.app-thing {
+  transition-property: var(--kairos-state-properties);
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
+}
+```
 
 **Page changes in a Next app.** With `experimental.viewTransition` on, wrap the
 main area's children in React's `<ViewTransition>` and name the classes:
@@ -608,7 +627,7 @@ often enough that writing them again is the likely mistake.
 | `kairos-mt-md`, `kairos-mb-lg` | A one-off `24px` above or below. **Both resolve to `--kairos-space-xl`, not to `md` or `lg`** — the names are older than the scale and are wrong about it | Spacing a stack; that is `kairos-stack`, which sets one gap and cannot disagree with itself | — |
 | `kairos-desktop-only`, `kairos-mobile-only` | Showing something on one side of the `900px` sidebar boundary | The `768px` table-to-card swap, which is `kairos-desktop-table` and `kairos-record-list` | — |
 | `kairos-print-only`, `kairos-print-header` | A block that appears on paper only, and the ruled letterhead at the top of it, with `-title`, `-business` and `-meta` | Screen. Nothing in the print header renders in a browser, so it is invisible to every check that is not a print preview | — |
-| `kairos-motion-fade-up`, `kairos-motion-fade-in`, `kairos-motion-slide-in-right` | A Brand Scale entrance, `450ms`, decelerating into rest | Product Scale, where a screen full of arriving panels is a screen you wait for | — |
+| `kairos-motion-fade-up`, `kairos-motion-fade-in`, `kairos-motion-slide-in-right` | A Brand Scale entrance, `450ms`, decelerating into rest | A Product Scale page or its root; see Motion | — |
 | `kairos-vt-main`, `kairos-vt-root` | Page changes. `kairos-vt-main` on an app's main element names it `kairos-main` for a view transition and cross-fades it; `kairos-vt-root` on `<html>` keeps the rest of the page, the sidebar included, still. See Motion | Anything inside the main area: one named area per page | — |
 | `kairos-vt-page`, `kairos-vt-forward`, `kairos-vt-back` | View-transition classes for React's `<ViewTransition>`: the `200ms` cross-fade, and the `8px` settle in from the end edge (deeper) or the start edge (back). Not element classes | — | — |
 

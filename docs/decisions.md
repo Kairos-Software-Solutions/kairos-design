@@ -1877,3 +1877,59 @@ The stamp band's bottom padding centred the primary's label on its face, 2px abo
 the shared line reads; the face's centre doesn't. The label is centred on the box again.
 
 Toasts were Radix's default `foreground` type, announced assertively; a "Saved." shouldn't cut a screen reader off.
+
+## Motion made one rule, 0.23.0
+
+The owner of the apps saw motion that looked arbitrary (2026-12-23). A dialog
+faded and settled while the menu that opened it snapped. A button eased its
+hover while a filter chip, a tab, a table row and a text link snapped. The
+manifest said a section opening appears in place while the stylesheet animated
+it. Each came from a class writing its own `transition`, or none.
+
+The rule: what opens over the page animates in and out, a section that folds
+turns its caret and opens its body, a control eases into its new state, and
+nothing else enters with an animation. The page change from 0.21.0 is as it
+was.
+
+- **What opens beside its trigger.** The overflow menu, the account menu, the
+  popover, `Select`'s list and the tooltip run on `--kairos-duration-fast`
+  (120ms), because a menu answers a press where a dialog takes over the page.
+  All but the tooltip settle `--kairos-motion-settle` (8px) away from the
+  trigger. One keyframe reads two properties set per `data-side`, so a menu
+  that flips side while open does not play its arrival again. The animation is
+  on Radix's content element; the wrapper's `transform` is what places it.
+- **Closing takes no pointer.** The node stays until its exit ends, and a
+  double press on an item would have run it twice.
+- **One property list.** `--kairos-state-properties` (fill, border, text,
+  shadow and underline colour) is read by every control class. A class that
+  also moves or fades adds `transform` or `opacity`. The theme toggle and the
+  sort arrow move from 120ms to 200ms with the rest.
+- **The row identifier's hover underline** is drawn at rest with no colour,
+  because a line appearing cannot ease and its colour can. In forced-colours
+  mode it is therefore always underlined.
+- **`SummaryFold` opens like the other two folds.** It was the one folding
+  section with no animation.
+- **Two holes closed on the way.** `kairos-record-card--inert:hover` came
+  before the rule it cancels and never won, so an inert card tinted. The
+  reduced-motion guard reaches elements by a `kairos-` class; a table's cells
+  and the accordion's answer have none, so the guard names them.
+- **Left as they were.** No hover on a family that had none, and no pressed
+  (`:active`) style added to anything. Closing a fold is instant, because
+  `<details>` hides its body at once. Weight, an underline's line and the focus
+  outline do not ease: the first re-flows the label, the second has no
+  in-between, and the third has to be there at once. The bottom nav's current
+  underline snaps for the forced-colours reason above, where it would mark
+  every tab as current. A scrollbar thumb cannot ease. The Brand parts keep
+  the brief's timings.
+- **Known limits.** No component changed. Radix keeps a menu listening for
+  presses outside it until it has gone, and counts its own trigger as outside,
+  so a press on the trigger during the 120ms exit opens the menu and closes it
+  again. A popover does come back. A `Select` list narrowed by typing returns
+  to full length as it fades, because the filter is cleared when it starts to
+  close.
+- **Tests.** `motion.test.mjs` reads every state rule against the transition
+  its own class declares, and every animation against the manifest's table,
+  both ways. The Motion stories open and close all five, and record that each
+  animation runs on our element while Radix still holds it.
+  `product-scale.test.mjs` steps around exactly the `transition` and pop-up
+  declarations, so the controls' colours, sizes and spacing stay guarded.

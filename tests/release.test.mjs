@@ -337,3 +337,11 @@ test('the docs describe 0.21.1', () => {
   for (const needle of ['--kairos-dialog-actions-h', 'scroll-padding', 'type="background"']) assert.ok(adoption.includes(needle), `the upgrade section names ${needle}`);
   assert.match(read('docs', 'decisions.md'), /^#+ .*0\.21\.1.*$/m, 'docs/decisions.md has a 0.21.1 heading');
 });
+
+test('the docs describe 0.23.0', () => {
+  const adoption = read('docs', 'adoption.md');
+  assert.ok(adoption.includes('Upgrading to 0.23.0'), 'docs/adoption.md has an "Upgrading to 0.23.0" heading');
+  assert.ok(adoption.indexOf('Upgrading to 0.23.0') < adoption.indexOf('Upgrading to 0.21.1'), '0.23.0 sits above 0.21.1');
+  for (const needle of ['--kairos-state-properties', 'kairos-motion-*', 'kairos-record-card--inert', 'data-state="closed"']) assert.ok(adoption.includes(needle), `the upgrade section names ${needle}`);
+  assert.match(read('docs', 'decisions.md'), /^#+ .*0\.23\.0.*$/m, 'docs/decisions.md has a 0.23.0 heading');
+});

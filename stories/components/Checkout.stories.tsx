@@ -109,6 +109,7 @@ export const PhoneSummary: Story = {
     await expect(pay.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
     await userEvent.click(canvasElement.querySelector('.kairos-summary-fold-row') as HTMLElement);
     await expect(fold.open).toBe(true);
-    await expect(canvas.getByText('Total due today')).toBeVisible();
+    // Waited for: since 0.23.0 the body fades in, and starts at opacity 0.
+    await waitFor(() => expect(canvas.getByText('Total due today')).toBeVisible());
   },
 };

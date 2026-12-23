@@ -225,7 +225,8 @@ export const EveryContext: Story = {
     await expect(canvas.getByText('Nothing yet.')).toBeVisible();
     await waitFor(() => expect(document.activeElement).toBe(rowTrigger));
 
-    // And confirming runs it.
+    // And confirming runs it, once the last menu has faded out (0.23.0).
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
     await userEvent.click(rowTrigger);
     const reopened = await screen.findAllByRole('menuitem');
     await userEvent.click(reopened[reopened.length - 1]);

@@ -65,6 +65,61 @@
   font-family: inherit;
 }
 
+/* --- State changes ease (0.23.0) ------------------------------------------
+   Every control answers a hover, a focus, or becoming the current, selected,
+   pressed or checked one, by easing into it. One rule and one property list
+   (`--kairos-state-properties`), because a list written per class is how a
+   button eased its fill and snapped its border, and a filter chip eased
+   nothing at all.
+
+   The list is wider than any one class here needs, on purpose: an app that
+   adds a border or an inset rule to one of these on hover is covered too. A
+   class that also moves or fades restates the list and adds `transform` or
+   `opacity` in its own block below: the skip link, the button and the icon
+   action. The field and the select restate it for their own duration.
+
+   Weight, an underline's line and an outline are not in the list. The first
+   would re-flow the label as it ran, the second cannot be interpolated, and a
+   keyboard's focus outline has to be there at once.
+
+   Not here: the Brand parts, which keep the brief's own timings. */
+.kairos-theme-toggle,
+.kairos-wizard-step,
+.kairos-wizard-step-marker,
+.kairos-step,
+.kairos-collapsible-card-summary,
+.kairos-disclosure-summary,
+.kairos-bottom-nav-link,
+.kairos-kicker-link,
+.kairos-auth-link,
+.kairos-nav-link,
+.kairos-nav-sheet-row,
+.kairos-tab,
+.kairos-subnav-link,
+.kairos-overflow-trigger,
+.kairos-overflow-item,
+.kairos-account-trigger,
+.kairos-combobox-filter,
+.kairos-combobox-item,
+.kairos-sort-header,
+.kairos-table td,
+.kairos-record-link,
+.kairos-record-row,
+.kairos-record-card,
+.kairos-record-open,
+.kairos-record-open-label,
+.kairos-inline-action,
+.kairos-segmented-option,
+.kairos-segmented-link,
+.kairos-tile,
+.kairos-select-card,
+.kairos-order-tag-remove,
+.kairos-summary-fold-row {
+  transition-property: var(--kairos-state-properties);
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
+}
+
 /* `appearance: none` takes the native arrow off a select with it, so the caret
    has to be drawn. It is a rotated border rather than a background image, so
    it follows `--kairos-text-muted` through both themes instead of baking a
@@ -199,7 +254,9 @@ h6 {
      fully off-screen. A percentage alone is measured against the button, not
      against the distance it has to travel, and left a strip of it showing. */
   transform: translateY(calc(-100% - 24px));
-  transition: transform var(--kairos-duration) var(--kairos-ease);
+  transition-property: var(--kairos-state-properties), transform;
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
 }
 
 .kairos-skip-link:focus-visible {
@@ -328,7 +385,6 @@ h6 {
   font-weight: 700;
   letter-spacing: var(--kairos-track-label);
   text-transform: uppercase;
-  transition: background-color var(--kairos-duration-fast) var(--kairos-ease), border-color var(--kairos-duration-fast) var(--kairos-ease);
 }
 
 /* The word ships with the glyph by default. A lone sun or moon is the most
@@ -1706,7 +1762,6 @@ button.kairos-step {
   text-decoration: none;
   text-transform: uppercase;
   touch-action: manipulation;
-  transition: background-color var(--kairos-duration) var(--kairos-ease), color var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-bottom-nav-link:last-child {
@@ -2033,12 +2088,9 @@ button.kairos-step {
   letter-spacing: var(--kairos-track-button);
   line-height: 1;
   text-transform: var(--kairos-button-case);
-  transition:
-    transform var(--kairos-control-duration) var(--kairos-ease),
-    box-shadow var(--kairos-control-duration) var(--kairos-ease),
-    background-color var(--kairos-control-duration) var(--kairos-ease),
-    color var(--kairos-control-duration) var(--kairos-ease),
-    opacity var(--kairos-control-duration) var(--kairos-ease);
+  transition-property: var(--kairos-state-properties), transform, opacity;
+  transition-duration: var(--kairos-control-duration);
+  transition-timing-function: var(--kairos-ease);
   white-space: nowrap;
   touch-action: manipulation;
 }
@@ -2279,10 +2331,9 @@ input[type='radio'] {
   border-radius: var(--kairos-radius-input);
   background: var(--kairos-surface);
   color: var(--kairos-text);
-  transition:
-    box-shadow var(--kairos-control-duration) var(--kairos-ease),
-    border-color var(--kairos-control-duration) var(--kairos-ease),
-    background-color var(--kairos-control-duration) var(--kairos-ease);
+  transition-property: var(--kairos-state-properties);
+  transition-duration: var(--kairos-control-duration);
+  transition-timing-function: var(--kairos-ease);
 }
 
 textarea.kairos-input-field {
@@ -2746,11 +2797,9 @@ textarea.kairos-input-field {
   background: transparent;
   color: var(--kairos-text-muted);
   cursor: pointer;
-  transition:
-    transform var(--kairos-duration) var(--kairos-ease),
-    border-color var(--kairos-duration) var(--kairos-ease),
-    background-color var(--kairos-duration) var(--kairos-ease),
-    color var(--kairos-duration) var(--kairos-ease);
+  transition-property: var(--kairos-state-properties), transform;
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
 }
 
 .kairos-icon-action:hover {
@@ -2798,10 +2847,6 @@ textarea.kairos-input-field {
   font-weight: 500;
   letter-spacing: var(--kairos-track-display);
   text-decoration: none;
-  transition:
-    background-color var(--kairos-duration) var(--kairos-ease),
-    color var(--kairos-duration) var(--kairos-ease),
-    border-color var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-nav-link:hover {
@@ -2847,7 +2892,6 @@ textarea.kairos-input-field {
   letter-spacing: var(--kairos-track-button);
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-tab:hover {
@@ -2966,7 +3010,6 @@ textarea.kairos-input-field {
   color: var(--kairos-text-2);
   cursor: pointer;
   touch-action: manipulation;
-  transition: background-color var(--kairos-duration) var(--kairos-ease), border-color var(--kairos-duration) var(--kairos-ease), color var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-overflow-trigger:hover:not(:disabled),
@@ -3041,7 +3084,6 @@ textarea.kairos-input-field {
   text-align: left;
   text-decoration: none;
   touch-action: manipulation;
-  transition: background-color var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-overflow-item:hover:not([data-disabled]) {
@@ -3373,7 +3415,6 @@ textarea.kairos-input-field {
   cursor: pointer;
   font-size: var(--kairos-text-md);
   outline: none;
-  transition: background-color var(--kairos-duration) var(--kairos-ease);
 }
 
 /* `[data-highlighted]` and not `:hover`, because the keyboard and the pointer
@@ -3456,6 +3497,75 @@ textarea.kairos-input-field {
   padding: var(--kairos-panel-pad);
 }
 
+/* Motion for what opens beside its trigger (0.23.0): the overflow menu, which
+   the account menu shares, the combobox list, the popover and the tooltip.
+
+   The same shape as the dialog's, and on the same `data-state`, so closing
+   plays too: Radix keeps the node until the closing animation ends. Two
+   things differ. It runs on `--kairos-duration-fast`, because a menu answers a
+   press where a dialog takes over the page. And it settles away from the
+   trigger, so it says where it came from: `data-side` is the side Radix placed
+   it on, after any flip, and each side sets where the settle starts.
+
+   One keyframe reading two properties rather than four keyframes. A menu that
+   flips side while it is open changes the property and not the animation's
+   name, so it does not play its arrival again.
+
+   These animate the content element, never the wrapper Radix positions, whose
+   own `transform` is what places it. Closing, it takes no pointer: a double
+   press on an item would otherwise run it twice in the time it takes to fade.
+   A tooltip only fades. It explains the thing under the pointer, and moving
+   there would draw the eye off it. */
+@keyframes kairos-open-from-trigger {
+  from {
+    opacity: 0;
+    transform: translate(var(--open-from-x, 0), var(--open-from-y, 0));
+  }
+}
+
+.kairos-overflow-menu[data-side='bottom'],
+.kairos-combobox-menu[data-side='bottom'],
+.kairos-popover[data-side='bottom'] {
+  --open-from-y: calc(var(--kairos-motion-settle) * -1);
+}
+
+.kairos-overflow-menu[data-side='top'],
+.kairos-combobox-menu[data-side='top'],
+.kairos-popover[data-side='top'] {
+  --open-from-y: var(--kairos-motion-settle);
+}
+
+.kairos-overflow-menu[data-side='right'],
+.kairos-combobox-menu[data-side='right'],
+.kairos-popover[data-side='right'] {
+  --open-from-x: calc(var(--kairos-motion-settle) * -1);
+}
+
+.kairos-overflow-menu[data-side='left'],
+.kairos-combobox-menu[data-side='left'],
+.kairos-popover[data-side='left'] {
+  --open-from-x: var(--kairos-motion-settle);
+}
+
+.kairos-overflow-menu[data-state='open'],
+.kairos-combobox-menu[data-state='open'],
+.kairos-popover[data-state='open'] {
+  animation: kairos-open-from-trigger var(--kairos-duration-fast) var(--kairos-ease);
+}
+
+.kairos-tooltip[data-state='delayed-open'],
+.kairos-tooltip[data-state='instant-open'] {
+  animation: kairos-fade-in var(--kairos-duration-fast) var(--kairos-ease);
+}
+
+.kairos-overflow-menu[data-state='closed'],
+.kairos-combobox-menu[data-state='closed'],
+.kairos-popover[data-state='closed'],
+.kairos-tooltip[data-state='closed'] {
+  animation: kairos-fade-out var(--kairos-duration-fast) var(--kairos-ease) forwards;
+  pointer-events: none;
+}
+
 /* Data table */
 .kairos-table {
   width: 100%;
@@ -3517,7 +3627,9 @@ textarea.kairos-input-field {
   margin-left: var(--kairos-space-xs);
   color: var(--kairos-text-muted);
   opacity: 0;
-  transition: opacity var(--kairos-duration-fast) var(--kairos-ease);
+  transition-property: var(--kairos-state-properties), opacity;
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
 }
 
 .kairos-sort-header:hover::after,
@@ -3851,7 +3963,6 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   color: var(--kairos-text);
   text-decoration: none;
   touch-action: manipulation;
-  transition: background-color var(--kairos-duration) var(--kairos-ease);
 }
 
 /* The segmented control. One control, shared borders, one active segment —
@@ -4105,10 +4216,6 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   cursor: default;
 }
 
-.kairos-record-card--inert:hover {
-  background: var(--kairos-surface);
-}
-
 /* A row identifier whose destination is a dialog rather than a screen.
    It is a button, because it opens nothing a URL could name and nothing a
    middle-click could open in a tab — but it is still the row's identifier, so
@@ -4134,6 +4241,12 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   touch-action: manipulation;
 }
 
+/* The underline is drawn at rest and has no colour, so hover fades it in: a
+   line appearing cannot ease, its colour can. */
+.kairos-record-open-label {
+  text-decoration: underline transparent;
+}
+
 .kairos-record-open:hover .kairos-record-open-label {
   text-decoration: underline;
 }
@@ -4145,6 +4258,12 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 
 .kairos-record-card:hover {
   background: var(--kairos-row-hover);
+}
+
+/* After the rule above, not beside its block: the two score the same, so the
+   later one wins, and written first this one never did (0.23.0). */
+.kairos-record-card--inert:hover {
+  background: var(--kairos-surface);
 }
 
 .kairos-record-card-top,
@@ -5977,7 +6096,9 @@ th[aria-sort='descending'] .kairos-sort-header::after {
    guest on somebody else's page: the reader's preference is about our motion,
    and an app's own animation is the app's to guard. Every animation and
    transition in this stylesheet is on a `kairos-` class, so the attribute
-   selector covers exactly our surface.
+   selector covers exactly our surface, but for two elements that carry no
+   class of their own and so are named: a table's cells, which ease their
+   row's hover, and the accordion's answer.
 
    `--kairos-duration-none` rather than `0s`, for the reason recorded on the
    token: a zero-length animation does not reliably fire `animationend` or
@@ -5995,6 +6116,11 @@ th[aria-sort='descending'] .kairos-sort-header::after {
     animation-iteration-count: 1 !important;
     transition-duration: var(--kairos-duration-none) !important;
     scroll-behavior: auto !important;
+  }
+
+  .kairos-table td,
+  .kairos-accordion-panel-in > p {
+    transition-duration: var(--kairos-duration-none) !important;
   }
 
   /* Page changes: the view-transition pseudo-elements are the document's,
@@ -6697,7 +6823,6 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   font: inherit;
   text-align: left;
   touch-action: manipulation;
-  transition: background-color var(--kairos-duration) var(--kairos-ease), border-color var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-account-trigger:hover,
@@ -7060,4 +7185,5 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   display: grid;
   gap: var(--kairos-space-lg);
   padding: var(--kairos-space-sm) 0 var(--kairos-space-lg);
+  animation: disclose var(--kairos-duration) var(--kairos-ease);
 }
