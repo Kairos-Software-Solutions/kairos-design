@@ -47,15 +47,9 @@
   --kairos-button-weight: 700;
   --kairos-button-case: none;
   --kairos-track-button: 0.005em;
-  /* No shadow at rest, the hard ink offset on hover (with the 2px lift every
-     button already has), none on press. The outline button lifts the same
-     way, onto tint. */
-  --kairos-button-shadow-rest: var(--kairos-shadow-none);
-  --kairos-button-shadow-hover: var(--kairos-shadow-press);
-  --kairos-button-shadow-active: var(--kairos-shadow-none);
+  /* The hover shadow and the press are the Product Scale's too, so tokens.css
+     holds them (0.23.0). Here the outline button lifts onto tint. */
   --kairos-button-secondary-hover-bg: var(--kairos-tint);
-  --kairos-button-secondary-hover-shadow: var(--kairos-shadow-press);
-  --kairos-button-press-transform: scale(0.98);
   --kairos-control-duration: var(--kairos-duration-fast);
 
   /* --- Surfaces ----------------------------------------------------------

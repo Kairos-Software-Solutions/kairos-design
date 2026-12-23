@@ -207,15 +207,19 @@ const newEntry0_19 = (context, selector, prop) =>
  * 0.21.0 moves three parts on purpose (kairos-plans account-setup-onboarding):
  * the dialog's frame, which is rebuilt so its head stays put, its body
  * scrolls and it fits a phone with the keyboard up (D7); the dialog's and the
- * toast's motion (D8); and rank 1's stamp, which moves inside the button's
- * box so a primary and an outline button share an edge (D12). Their old
+ * toast's motion (D8); and rank 1's stamp, which moved inside the button's
+ * box so a primary and an outline button share an edge (D12), and which
+ * 0.23.0 took off again. Their old
  * declarations change or go, and their new ones land on old classes, so the
  * resolve-the-same comparisons in this file step around exactly these keys.
  * What they are now is pinned in `tests/overlay-and-stamp.test.mjs` and
  * measured in a browser by the Dialog and Sheet stories. 0.21.1 adds the
  * actions row on a short phone box and the toast region's focus ring.
  */
-const MOVED_TOKENS_0_21 = ['--kairos-button-shadow-rest', '--kairos-button-shadow-hover', '--kairos-button-shadow-active'];
+const MOVED_TOKENS = ['--kairos-button-shadow-rest', '--kairos-button-shadow-hover', '--kairos-button-shadow-active',
+  // 0.23.0: the outline button's hover shadow and the press, pinned with the three above.
+  '--kairos-button-secondary-hover-shadow', '--kairos-button-press-transform',
+];
 const RANK_1_0_21 = ['.kairos-button--primary', '.kairos-button--danger-solid', '.kairos-page-header-primary'];
 const MOVED_PARTS_0_21 = [
   /^\.kairos-dialog-(content|overlay)(\[data-state='(open|closed)'\])?$/,
@@ -226,8 +230,6 @@ const MOVED_PARTS_0_21 = [
   /^\.kairos-dialog-actions( > \.kairos-button)?$/,
   /^::view-transition-/,
   /^:root:active-view-transition-type\(/,
-  // The face centred off the band, and no translate on top of the band's lift.
-  /^:root:not\(\[data-scale='brand'\]\) :is\(\.kairos-button--primary, \.kairos-button--danger-solid/,
 ];
 const moved0_21 = (selector, prop) =>
   (RANK_1_0_21.includes(selector) && /^--button-shadow/.test(prop)) ||
@@ -242,7 +244,20 @@ const moved0_21 = (selector, prop) =>
  * `transition*` moves on the controls, so their colours, sizes and spacing
  * stay guarded here; a Brand part is not in the list and keeps its timings.
  * What each is now is pinned in `tests/motion.test.mjs`.
+ *
+ * It also gives the button the Brand Scale's treatment: the hard offset on
+ * hover only, for the outline button too, and a press that shrinks. Only the
+ * shadow and the press move, so its box, padding, type and fills stay guarded.
+ * Pinned in `product-type-and-stamp.test.mjs` and `overlay-and-stamp.test.mjs`.
  */
+const HEADER_BUTTON = '.kairos-page-header-actions .kairos-button:not(.kairos-page-header-primary)';
+const PRESSED_BUTTON = ".kairos-button:active:not(:disabled):not([aria-busy='true'])";
+const buttonMoved0_23 = (selector, prop) =>
+  // Unscoped now: the Brand Scale's own copy of the rule went when both scales took it.
+  (/^(:root\[data-scale='brand'\] )?\.kairos-button--secondary$/.test(selector) && prop === '--button-shadow-hover') ||
+  (selector === HEADER_BUTTON && /^--button-shadow(-hover)?$/.test(prop)) ||
+  (selector === PRESSED_BUTTON && prop === 'transform');
+
 const EASED_0_23 = new Set([
   ...[
     'theme-toggle', 'wizard-step', 'wizard-step-marker', 'step', 'collapsible-card-summary', 'disclosure-summary',
@@ -267,7 +282,7 @@ const moved0_23 = (selector, prop) => {
   // A page title breaks a word too long for its line (an email address). A title that fits is set as before.
   return selector === '.kairos-page-title' && prop === 'overflow-wrap';
 };
-const moved = (selector, prop) => moved0_21(selector, prop) || moved0_23(selector, prop);
+const moved = (selector, prop) => moved0_21(selector, prop) || moved0_23(selector, prop) || buttonMoved0_23(selector, prop);
 
 const valueFor = (entry, theme) => (typeof entry.value === 'string' ? entry.value : entry.value[theme]);
 
@@ -331,7 +346,7 @@ test('every 0.14 declaration resolves the same at Product Scale, light and dark'
   // alias block, so their selector keys go away by design.
   for (const theme of THEMES) {
     for (const [name, value] of before[theme]) {
-      if (MOVED_TOKENS_0_21.includes(name)) continue;
+      if (MOVED_TOKENS.includes(name)) continue;
       if (!after[theme].has(name)) {
         failures.push(`tokens.css ${theme}: ${name} is no longer declared`);
         continue;
@@ -451,7 +466,7 @@ test('every 0.17.0 declaration resolves the same at Product Scale, light and dar
   // tokens.css by token name and theme.
   for (const theme of THEMES) {
     for (const [name, value] of before[theme]) {
-      if (MOVED_TOKENS_0_21.includes(name)) continue;
+      if (MOVED_TOKENS.includes(name)) continue;
       if (GONE_0_18.tokens.includes(name)) {
         if (after[theme].has(name)) failures.push(`tokens.css ${theme}: ${name} is in GONE_0_18 but still declared`);
         continue;
@@ -593,7 +608,7 @@ test('every 0.18.0 declaration resolves the same at Product Scale, light and dar
   // tokens.css by token name and theme.
   for (const theme of THEMES) {
     for (const [name, value] of before[theme]) {
-      if (MOVED_TOKENS_0_21.includes(name)) continue;
+      if (MOVED_TOKENS.includes(name)) continue;
       if (!after[theme].has(name)) {
         failures.push(`tokens.css ${theme}: ${name} is no longer declared`);
         continue;

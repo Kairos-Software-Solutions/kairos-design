@@ -934,8 +934,8 @@ h6 {
   }
 }
 
-/* The inline toggle is the last thing in an auth panel, and the primary button
-   above it stamps a shadow down and to the right onto it. */
+/* The inline toggle is the last thing in an auth panel, under the primary
+   button, whose hover shadow falls down and to the right toward it. */
 .kairos-auth .kairos-theme-toggle--inline {
   margin-top: var(--kairos-space-xl);
 }
@@ -1935,7 +1935,7 @@ button.kairos-step {
   text-underline-offset: 3px;
 }
 
-/* Rank 2: outline, 2px ink border, no stamp in any state. */
+/* The page header: title left, action group right. */
 .kairos-page-header {
   display: flex;
   align-items: flex-end;
@@ -1967,8 +1967,8 @@ button.kairos-step {
    inline custom properties on `PageHeader`'s link, so a primary that is a
    button — one that opens a dialog instead of navigating — is the same rank as
    one that is a link, with nothing to keep in step by hand. It reads the same
-   button stamp knobs as `kairos-button--primary`, so it keeps the stamp at the
-   Product Scale and is the brand's main button at the Brand Scale. */
+   button shadow knobs as `kairos-button--primary`, so the two behave alike at
+   both scales. */
 .kairos-page-header-primary {
   --button-bg: var(--kairos-accent);
   --button-hover-bg: var(--kairos-accent-hover);
@@ -1982,11 +1982,11 @@ button.kairos-step {
 }
 
 /* Descendant, not child: a secondary action wrapped in anything — a span, a
-   form — is still in the header's action group and still rank 2. */
+   form — is still in the header's action group and still rank 2. The border
+   only: each rank brings its own hover shadow (0.23.0). `ActionSet` puts its
+   primary here as `kairos-button--primary`, and this rule used to flatten it. */
 .kairos-page-header-actions .kairos-button:not(.kairos-page-header-primary) {
   --button-border-width: 2px;
-  --button-shadow: none;
-  --button-shadow-hover: none;
 }
 
 /* The page header is one 56px row: title left, action group right. */
@@ -2028,8 +2028,8 @@ button.kairos-step {
   text-transform: uppercase;
 }
 
-/* Shadow Rank: the hard ink stamp is the rank-1 button's and nothing else's.
-   A panel is the page; giving every panel a stamp spends the only elevation
+/* Shadow Rank: the hard ink offset is a hovered button's and nothing else's.
+   A panel is the page; giving every panel one spends the only elevation
    signal the brand has on the thing that needs it least, and makes a card look
    as pressable as a button. Since 0.19.0 a panel, card, menu or dialog wears
    the brief's soft card shadow, through `--kairos-shadow-card` and the other
@@ -2111,7 +2111,7 @@ button.kairos-step {
 }
 
 /* A button that names its own fill is ranked, and its variant supplies the
-   border weight and stamp. This rule used to promote every one of them to a
+   border weight and shadow. This rule used to promote every one of them to a
    3px border and a 6px stamp, which made a secondary look exactly like the
    primary and left the screen with two rank-1 actions. */
 .kairos-button[style*='--button-bg'] {
@@ -2164,7 +2164,7 @@ button.kairos-step {
    primary beside a solid ink-bordered secondary reads as the weaker of the
    two, at the moment somebody is looking for the way forward.
 
-   The stamp and the transform stay off. Shadow Rank means "raised interactive
+   The shadow and the transform stay off. Shadow Rank means "raised interactive
    layer", so removing it is a rank signal rather than another colour one, and
    it costs no contrast. */
 .kairos-button:disabled {
@@ -2193,7 +2193,7 @@ button.kairos-step {
 }
 
 /* Working, which is not the same as unavailable ------------------------------
-   A button mid-request keeps its rank's fill, its border and its stamp. It
+   A button mid-request keeps its rank's fill and its border. It
    takes none of the disabled treatment above, and that is the whole point: the
    two signals say "this will still be unavailable after you look away", and a
    button waiting on a response is the opposite of that. Greying out the action
@@ -2751,9 +2751,9 @@ textarea.kairos-input-field {
 
 /* Icon-only actions need a 36px minimum hit area. The glyph inside stays
    small; the target around it is what has to be reachable. */
-/* The dialog's action row. The committing button carries a 4px stamp, so the
-   12px gap is the Shadow Rank clearance (offset + 8px) that keeps the stamp
-   off its neighbour. Below 420px the two stack reversed, which puts the
+/* The dialog's action row. A hovered button wears a 4px offset, so the 12px
+   gap is the Shadow Rank clearance (offset + 8px) that keeps it off its
+   neighbour. Below 420px the two stack reversed, which puts the
    destructive confirm at the top and leaves Cancel in the thumb zone — a
    mis-tap at the bottom of a phone should land on the reversible option. */
 .kairos-dialog-actions {
@@ -3972,7 +3972,7 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 /* The segmented control. One control, shared borders, one active segment —
    deliberately not shaped like the page header's buttons, because a filter is
    not an action. The active segment uses the amber active-navigation
-   treatment, and never the primary's 2px border plus stamp. */
+   treatment, and never the primary's 2px border or its hover shadow. */
 .kairos-segmented {
   display: inline-flex;
   margin-bottom: var(--kairos-space-lg);
@@ -4020,7 +4020,7 @@ th[aria-sort='descending'] .kairos-sort-header::after {
    component, which cannot hold the button state `Segmented` needs — so this is
    the segmented control's own language with anchors in it, and not a second
    chip style. The active link takes the same active-nav treatment; it never
-   takes the primary's 2px border and stamp.
+   takes the primary's 2px border or its hover shadow.
 
    The rail scrolls sideways; the page must not. */
 .kairos-segmented--links {
@@ -6042,11 +6042,12 @@ th[aria-sort='descending'] .kairos-sort-header::after {
    begins `:root[data-scale='brand']`, so it cannot match without the switch,
    and reads a knob or a role token. `brand.css` itself holds only tokens. */
 
-/* The outline button lifts onto the hard ink offset as the main one does.
-   The shared rank-2 rule sets its hover shadow to none, and comes later at the
-   same specificity, so the knob needs a rule of its own. */
-:root[data-scale='brand'] .kairos-button--secondary {
-  --button-shadow-hover: var(--kairos-button-secondary-hover-shadow);
+/* A `--primary` or `--danger-solid` button in a page header's group has always
+   lifted without the offset at this scale, and keeps doing so. The apps' one
+   takes the offset, like every other rank-1 button. */
+:root[data-scale='brand'] .kairos-page-header-actions .kairos-button--primary:not(.kairos-page-header-primary),
+:root[data-scale='brand'] .kairos-page-header-actions .kairos-button--danger-solid:not(.kairos-page-header-primary) {
+  --button-shadow-hover: none;
 }
 
 /* Field text weight. 0.14 set none and `base.css` makes a control inherit its
@@ -6586,7 +6587,7 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 
 
 /* --- Button ranks ---------------------------------------------------------
-   Rank is carried by fill, border, and stamp, never by size. These were inline
+   Rank is carried by fill, border, and shadow, never by size. These were inline
    `style={{}}` objects inside Paykit's React `Button`, which is why the CSS
    shipped a button with no variants and Uptime had to invent `--secondary`,
    `--tertiary`, and `--destructive` of its own. As modifiers they reach the
@@ -6616,8 +6617,8 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   --button-border: var(--kairos-border);
 }
 
-/* A hover-only stamp on rank 2 would make the two ranks identical for anyone
-   on touch, where hover does not exist. Rank 2 stays flat in every state. */
+/* No shadow of their own in any state. The outline button takes the hover one
+   back just below. */
 .kairos-button--secondary,
 .kairos-button--tertiary,
 .kairos-button--ghost,
@@ -6625,6 +6626,12 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   --button-shadow: none;
   --button-shadow-hover: none;
   --button-shadow-active: none;
+}
+
+/* The outline button lifts onto the hard ink offset as the main one does. What
+   separates the two ranks is the amber fill, which touch has too. */
+.kairos-button--secondary {
+  --button-shadow-hover: var(--kairos-button-secondary-hover-shadow);
 }
 
 .kairos-button--tertiary {
@@ -6649,7 +6656,7 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 
 .kairos-button--tertiary:hover:not(:disabled),
 .kairos-button--ghost:hover:not(:disabled) {
-  /* Nothing to lift: a borderless button has no stamp, so translating it just
+  /* Nothing to lift: a borderless button has no shadow, so translating it just
      makes the label jump under the pointer. */
   transform: none;
 }
@@ -6675,28 +6682,6 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   --button-shadow: var(--kairos-button-shadow-rest);
   --button-shadow-hover: var(--kairos-button-shadow-hover);
   --button-shadow-active: var(--kairos-button-shadow-active);
-}
-
-/* The stamp inside the box (0.21.0). At the Product Scale a rank-1 button's
-   stamp is an inset band on its bottom and right edges, so its box is the
-   same box an outline button draws and the two share every edge. The lift is
-   the band growing on hover and shrinking on press while the box stays put,
-   so the translate every other rank does is taken off here: with it, the face
-   would move twice. The band's width of extra padding at the end keeps the
-   label off the band. Vertically the label stays centred on the box, so it
-   sits on the same line as an outline button's beside it (0.21.1: centring
-   it on the face put it 2px higher). The Brand Scale keeps its own lift and
-   its own padding. */
-:root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid, .kairos-page-header-primary) {
-  padding-inline-end: calc(var(--kairos-button-pad-x) + var(--kairos-stamp-offset));
-}
-
-:root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid).kairos-button--sm {
-  padding-inline-end: calc(var(--kairos-button-pad-x-sm) + var(--kairos-stamp-offset));
-}
-
-:root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid, .kairos-page-header-primary):is(:hover, :active):not(:disabled):not([aria-busy='true']) {
-  transform: none;
 }
 
 /* --- Reading blocks and small layouts ------------------------------------

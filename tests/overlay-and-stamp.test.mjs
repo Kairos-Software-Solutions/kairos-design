@@ -1,7 +1,8 @@
 /**
  * 0.21.0: the pop-up that fits a phone, the side panel, the toast, their
- * motion, and the stamp inside the button's box (kairos-plans
- * account-setup-onboarding D7, D8, D12, audit C).
+ * motion (kairos-plans account-setup-onboarding D7, D8, audit C). Its fourth
+ * part, the stamp inside the button's box (D12), was taken off in 0.23.0; the
+ * last test here pins the lift and the press that replaced it.
  *
  * `product-scale.test.mjs` steps around these parts' declarations because
  * they move on purpose; this file says what they are now. The geometry itself
@@ -127,13 +128,17 @@ test('the toast API keeps the old exports and adds the provider', () => {
   assert.match(source, /const MAX_DURATION = 8000;/);
 });
 
-test('rank 1 lifts by its band, not by moving its box', () => {
-  const hover =
-    ":root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid, .kairos-page-header-primary):is(:hover, :active):not(:disabled):not([aria-busy='true'])";
-  assert.equal(one(hover, 'transform'), 'none');
-  const face = ":root:not([data-scale='brand']) :is(.kairos-button--primary, .kairos-button--danger-solid, .kairos-page-header-primary)";
-  assert.equal(one(face, 'padding-inline-end'), 'calc(var(--kairos-button-pad-x) + var(--kairos-stamp-offset))');
-  // 0.21.1: no bottom padding, so the label sits on an outline button's line.
-  assert.doesNotMatch(read('dist', 'kairos.css'), /padding-block-end: var\(--kairos-stamp-offset\)/);
-  assert.equal(resolve('var(--kairos-stamp-offset)', MAPS.light), '4px');
+test('every bordered button lifts by moving its box, and a press shrinks it', () => {
+  assert.equal(one(".kairos-button:hover:not(:disabled):not([aria-busy='true'])", 'transform'), 'translate(-2px, -2px)');
+  assert.equal(one(".kairos-button:active:not(:disabled):not([aria-busy='true'])", 'transform'), 'var(--kairos-button-press-transform)');
+  for (const theme of ['light', 'dark']) assert.equal(resolve('var(--kairos-button-press-transform)', MAPS[theme]), 'scale(0.98)');
+
+  // 0.21.0's inside band is gone with everything that made room for it: no
+  // rule for one scale moves, or pads, a rank-1 button.
+  const rank1 = /\.kairos-(button--(primary|danger-solid)|page-header-primary)\b/;
+  const leftovers = RULES.filter((d) => rank1.test(d.selector) && /^(padding|transform)/.test(d.prop)).map((d) => `${d.selector} ${d.prop}`);
+  assert.deepEqual(leftovers, [], 'rank 1 has the padding and the lift of every other button');
+  // So its label is centred: one inline padding for both sides.
+  assert.equal(one('.kairos-button', 'padding'), '0 var(--kairos-button-pad-x)');
+  assert.equal(one('.kairos-button--sm', 'padding'), '0 var(--kairos-button-pad-x-sm)');
 });

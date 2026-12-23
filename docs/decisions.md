@@ -1938,3 +1938,42 @@ was.
   animation runs on our element while Radix still holds it.
   `product-scale.test.mjs` steps around exactly the `transition` and pop-up
   declarations, so the controls' colours, sizes and spacing stay guarded.
+
+## One button at both scales, 0.23.0
+
+The owner looked at the apps' primary button (2026-12-23) and said it has "too
+much border": the 4px dark band inside its bottom and right edges, there all
+the time. They then looked at the website's buttons, saw they are handled very
+differently, and liked them. So the Brand Scale's treatment becomes the one
+treatment, and this reverses the inside band from 0.21.0.
+
+- **What it is.** Flat at rest. On hover, the 2px lift every bordered button
+  already had, onto the hard 4px ink offset. Pressed, no shadow and
+  `scale(0.98)`.
+- **0.21.0's problem stays solved.** The band went inside because a stamp
+  outside the box, there at rest, took 4px that nothing could align with. With
+  no shadow at rest there is nothing to make room for, so a primary and an
+  outline button still share every edge. The band's extra end padding goes, and
+  the label is centred again.
+- **The outline button lifts too.** It stayed flat because a hover-only stamp
+  was thought to make the two ranks look alike on touch. The amber fill tells
+  them apart, with or without a pointer. Its hover fill stays
+  `--kairos-elevated`; the Brand Scale's stays tint.
+- **One copy of the values.** The Product Scale defaults now equal what
+  `brand.css` set for the three shadow knobs, the outline button's hover shadow
+  and the press, so `brand.css` no longer sets those five, and the outline
+  button's hover rule is no longer scoped to the Brand Scale.
+- **The page header's group no longer sets a shadow.** Its rule outranks a
+  rank's class, so it kept `ActionSet`'s primary and outline buttons flat on
+  hover in every page header. At the Brand Scale the rank-1 classes there keep
+  that behaviour through a rule of their own, because this change was not to
+  move the Brand Scale.
+- **Tokens kept.** `--kairos-shadow-stamp`, `--kairos-shadow-stamp-inset`,
+  their partners and `--kairos-stamp-offset` stay declared for an app that
+  reads one. Nothing in the package does now, and `scale.test.mjs` checks both.
+- **Not changed:** heights, corners, type, padding, fills, the 200ms ease, the
+  disabled and busy rules, and tertiary, ghost and outline danger's lack of a
+  shadow.
+- **Known limit.** The button's hover rule is not limited to devices with a
+  pointer, so a tapped button on a phone can keep its hover look until the next
+  tap elsewhere.

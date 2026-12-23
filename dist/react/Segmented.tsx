@@ -19,7 +19,7 @@ export interface SegmentedProps<T extends string> {
  * A filter is not an action, so it must not look like the buttons in the page
  * header. The segments share borders and read as one control, and the active
  * one carries the amber active-navigation treatment rather than the primary
- * button's border and stamp.
+ * button's border or hover shadow.
  *
  * The active segment is also stated in `aria-pressed` and marked by weight, so
  * it survives greyscale and colour blindness.

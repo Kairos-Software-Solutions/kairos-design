@@ -3,14 +3,14 @@
 import { type ButtonHTMLAttributes, type MouseEvent, type ReactNode, forwardRef } from 'react';
 
 /**
- * Rank carries meaning, and it is carried by fill, border, and stamp rather
+ * Rank carries meaning, and it is carried by fill, border, and shadow rather
  * than by size.
  *
- * `primary` is amber with a stamp and there is exactly one per screen.
- * `secondary` is the outline, and it stays flat in every state: a hover-only
- * stamp would make the two ranks identical for anyone on touch, where hover
- * does not exist. `tertiary` and `ghost` are borderless, for the actions that
- * should not compete at all.
+ * `primary` is amber and there is exactly one per screen. `secondary` is the
+ * outline. Both are flat at rest and lift onto a hard ink offset under the
+ * pointer; the amber fill is what tells them apart, on touch as well.
+ * `tertiary` and `ghost` are borderless, for the actions that should not
+ * compete at all.
  *
  * `dangerSolid` is rank 1 in the destructive palette, reserved for the confirm
  * button of a `ConfirmDialog`. It needs rank-1 weight because it is the button

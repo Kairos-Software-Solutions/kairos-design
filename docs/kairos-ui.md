@@ -156,16 +156,16 @@ Radius is sharp by default: `--kairos-radius-button` is 0,
 families and to nothing in a tool.
 
 The stamp is flat, offset bottom-right, zero blur, zero spread, and it inverts
-to linen on dark. Since 0.19.0 it belongs to the rank-1 button and to nothing
-else, and it has three sizes, which are the button's three states:
+to linen on dark. Since 0.23.0 it is `--kairos-shadow-press`, `4px`, and only a
+button under the pointer wears it. A button at rest or pressed has no shadow.
+An app's own button that wants it reads `--kairos-shadow-press` in its hover
+rule.
 
-| Token | Offset | On |
-| --- | --- | --- |
-| `--kairos-shadow-pressed` | 2px | A rank-1 button while it is held |
-| `--kairos-shadow-stamp` | 4px | A rank-1 button at rest |
-| `--kairos-shadow-stamp-hover` | 6px | A rank-1 button under the cursor |
-
-An app's own button that wants the stamp reads `--kairos-shadow-stamp`.
+The older stamp tokens stay declared so an app that reads one does not break.
+Nothing in the package reads them now: `--kairos-shadow-pressed` (2px),
+`--kairos-shadow-stamp` (4px), `--kairos-shadow-stamp-hover` (6px),
+`--kairos-shadow-stamp-inset` with its `-hover` and `-pressed`, and
+`--kairos-stamp-offset`.
 
 Every surface takes the brief's soft card shadow. `--kairos-shadow`,
 `--kairos-shadow-card` and `--kairos-shadow-lg` are all
@@ -184,9 +184,9 @@ reader and top-level to the selector, which is how the card's QR frame came to
 wear its own shadow inside a face already wearing one. Where the enclosing block
 is an app's class, the call site says it: `kairos-panel--flat`.
 
-Only rank-1 buttons carry the stamp: primary, the confirmation's destructive
-solid, and the page header's primary. An outline button is already drawing its
-own boundary, and a stamp under it reads as a second border.
+The buttons that take the stamp on hover are the primary, the confirmation's
+destructive solid, the page header's primary and the outline button. Tertiary,
+ghost and outline danger wear no shadow.
 
 ### Motion
 
@@ -394,21 +394,22 @@ Where the hierarchy leaves the order open, ask rather than guess.
 | `kairos-dialog-head` | The title and the close control: a grid, so the title wraps in its own column and the close keeps the top-right corner. `Dialog` renders it | A wrapping row such as `kairos-split`, which drops the close under a two-line title | — |
 | `kairos-block` | A button that fills its container, on a phone or in a stacked dialog footer | A desktop action row, where a full-width primary reads as a banner | — |
 
-**The stamp is inside the box (0.21.0).** A rank-1 button's stamp is an inset
-band on its bottom and right edges (`--kairos-shadow-stamp-inset`, `4px`), so
-its box is the box an outline button draws and the two share every edge,
-stacked or in a row. The band grows to `6px` under the pointer and shrinks to
-`2px` when pressed while the box stays put, and the label is centred on the
-face. Nothing reserves room for the stamp any more: an app rule that adds
-`margin-inline-end` or takes `4px` off a primary's width for it now puts the
-gap back.
+**A button is flat until the pointer is on it (0.23.0).** The main and outline
+buttons behave the same at both scales. At rest there is no shadow. On hover
+the button lifts `2px` up and left onto a hard `4px` ink offset
+(`--kairos-shadow-press`). Pressed, the shadow goes and the button shrinks to
+`scale(0.98)`. The amber fill is what ranks the primary above the outline
+button. The two share every edge, stacked or in a row, and every label is
+centred in its box. The hover shadow is painted outside the box, so leave a few
+pixels of padding inside a container that clips its overflow. Do not add a
+margin or take width off a primary for it.
 
 Destructive actions live in `kairos-overflow-item--destructive` and are gated by
 a dialog that names the record. The confirm button takes the destructive
 treatment, never amber.
 
 **A button waiting on a response is not a disabled one.** `aria-busy` keeps the
-rank's fill, border and stamp and takes none of the disabled treatment: the two
+rank's fill and border and takes none of the disabled treatment: the two
 disabled signals say "still unavailable when you look back", and greying out
 the action somebody just pressed reads as the press having failed. What it loses
 is hover, press, and any further click. It keeps its tab stop — `disabled` would

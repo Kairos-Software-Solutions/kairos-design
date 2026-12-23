@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import Button, { type ButtonVariant } from '../../dist/react/Button';
+import { noShadow, shadow } from '../brand/computed';
 import { Page, Section } from '../Specimen';
 
 /**
@@ -187,12 +188,32 @@ export const Edges: Story = {
   ),
 };
 
+/** The middle of a button's label, measured on its text. */
+function labelMiddle(button: Element) {
+  const range = document.createRange();
+  range.selectNodeContents(button);
+  const box = range.getBoundingClientRect();
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+}
+
+/** The shadow a button's own knob paints, read through the cascade it sits in. */
+function knob(button: HTMLElement, name: string) {
+  const probe = document.createElement('div');
+  probe.style.boxShadow = getComputedStyle(button).getPropertyValue(name);
+  document.body.appendChild(probe);
+  const value = getComputedStyle(probe).boxShadow;
+  probe.remove();
+  return value;
+}
+
 /**
- * The stamp inside the box, 0.21.0 (kairos-plans account-setup-onboarding
- * D12). Outside, the primary's stamp was 4px of extra width, and Account
- * reserved it with a margin, so a primary over an outline button ended 4px
- * short of it. Inside, both boxes end on the same pixel, stacked full width
- * and right-aligned in a row.
+ * A primary and an outline button share every edge, and each label sits in the
+ * middle of its box. Both hold because a button is flat at rest: the shadow is
+ * there only under the pointer (0.23.0), so nothing reserves room for it.
+ *
+ * A play function cannot put a real pointer on a button, so the hover shadow
+ * is read from the knob the hover rule paints, on the button itself. The page
+ * header is here because its group's own rule used to flatten both.
  */
 export const SharedEdge: Story = {
   render: () => (
@@ -210,6 +231,14 @@ export const SharedEdge: Story = {
           <Button variant="primary">Fill in details</Button>
           <Button variant="secondary">Show the record</Button>
         </div>
+        <div className="kairos-row kairos-row--md" data-testid="small">
+          <Button variant="primary" size="sm">Fill in</Button>
+          <Button variant="secondary" size="sm">Show</Button>
+        </div>
+        <div className="kairos-page-header-actions" data-testid="header">
+          <Button variant="primary">Fill in</Button>
+          <Button variant="secondary">Show</Button>
+        </div>
       </div>
     </Page>
   ),
@@ -218,9 +247,19 @@ export const SharedEdge: Story = {
       const [primary, outline] = [...canvasElement.querySelectorAll(`[data-testid="${id}"] .kairos-button`)].map((b) => b.getBoundingClientRect());
       await expect(Math.abs(primary.right - outline.right)).toBeLessThan(0.5);
     }
-    // The stamp is painted inside the box: nothing outside it.
-    const primary = canvasElement.querySelector('.kairos-button--primary') as HTMLElement;
-    await expect(getComputedStyle(primary).boxShadow).toMatch(/inset/);
+    for (const button of canvasElement.querySelectorAll<HTMLElement>('.kairos-button')) {
+      const box = button.getBoundingClientRect();
+      const label = labelMiddle(button);
+      await expect(Math.abs(label.x - (box.left + box.width / 2))).toBeLessThan(0.5);
+      await expect(noShadow(getComputedStyle(button).boxShadow)).toBe(true);
+      await expect(knob(button, '--button-shadow-hover')).toBe(shadow('--kairos-shadow-press'));
+      await expect(noShadow(knob(button, '--button-shadow-active'))).toBe(true);
+    }
+    // Side by side, the two labels sit on one line.
+    for (const id of ['small', 'header']) {
+      const [primary, outline] = [...canvasElement.querySelectorAll(`[data-testid="${id}"] .kairos-button`)].map(labelMiddle);
+      await expect(Math.abs(primary.y - outline.y)).toBeLessThan(0.5);
+    }
   },
 };
 
@@ -240,7 +279,7 @@ export const SharedEdge: Story = {
  *   in. Swap the two cells out of their shared grid area and the right edge
  *   moves the moment the request starts.
  * - **Busy beside disabled.** They have to read differently. A busy button
- *   keeps its rank's fill, its border and its stamp; a disabled one drops the
+ *   keeps its rank's fill and its border; a disabled one drops the
  *   ground to the page and the border to the subtle weight. Give busy the
  *   disabled treatment and every press looks like a press that failed.
  *

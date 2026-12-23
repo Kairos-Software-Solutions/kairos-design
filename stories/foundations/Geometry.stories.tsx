@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import Button from '../../dist/react/Button';
-import { noShadow, one, rgb, shadow, style } from '../brand/computed';
+import { noShadow, one, shadow, style } from '../brand/computed';
 import { constant, group } from '../tokens';
 import { Note, Page, Section, Values } from '../Specimen';
 
@@ -26,11 +26,10 @@ const WEIGHTS = [
   { token: 'border-w-strong', use: 'A control that takes input, and the rule under a table header.' },
 ];
 
-/** The stamp: one rank-1 button, in its three states. */
+/** The stamp: a main or outline button's shadow, by state. */
 const STAMPS = [
-  { token: 'shadow-stamp', use: 'A rank-1 button at rest.' },
-  { token: 'shadow-stamp-hover', use: 'A rank-1 button under the cursor.' },
-  { token: 'shadow-pressed', use: 'A rank-1 button while it is held.' },
+  { token: 'shadow-none', use: 'At rest, and while it is held.' },
+  { token: 'shadow-press', use: 'Under the cursor, with a 2px lift up and left.' },
 ];
 
 /** Surfaces: the soft card shadow, three names for one value since 0.19.0. */
@@ -82,9 +81,9 @@ export const Shape: Story = {
         <Note>
           Flat, offset bottom-right, zero blur, zero spread. It is a rubber stamp on paper, not a
           drop shadow, and it inverts to linen on dark because an ink shadow on a dark page is
-          invisible and the offset is the whole point of the mark. Only rank-1 buttons wear it:
-          the primary, the confirmation's destructive solid and the page header's primary. Three
-          sizes, because a button has three states.
+          invisible and the offset is the whole point of the mark. Only a hovered button wears it:
+          the primary, the confirmation's destructive solid, the page header's primary and the
+          outline button.
         </Note>
         <div className="kairos-panel kairos-pad kairos-stack kairos-stack--xl">
           {STAMPS.map(({ token, use }) => (
@@ -133,7 +132,7 @@ export const Shape: Story = {
 };
 
 /**
- * Who is raised and who is stamped, without the Brand Scale. The card sits
+ * Who is raised and who is flat, without the Brand Scale. The card sits
  * beside the outer panel and not inside it, because inside a panel the
  * nested-panel rule flattens a card.
  */
@@ -161,7 +160,8 @@ export const Elevation: Story = {
     await expect(style(one(canvasElement, '[data-elevation="outer"]')).boxShadow).toBe(soft);
     await expect(style(one(canvasElement, '.kairos-card')).boxShadow).toBe(soft);
     await expect(style(one(canvasElement, '[data-elevation="nested"]')).boxShadow).toBe('none');
-    await expect(style(one(canvasElement, '.kairos-button--primary')).boxShadow).toBe(`${rgb('#16110b')} -4px -4px 0px 0px inset`); // inside the box since 0.21.0
+    // A button is flat until the pointer is on it (0.23.0).
+    await expect(noShadow(style(one(canvasElement, '.kairos-button--primary')).boxShadow)).toBe(true);
     await expect(noShadow(style(one(canvasElement, '.kairos-button--secondary')).boxShadow)).toBe(true);
   },
 };

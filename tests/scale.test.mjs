@@ -178,12 +178,20 @@ test('every token is read by something', () => {
   // package cannot show its own token in use, the token is a document.
   const brand = readFileSync(join(ROOT, 'dist', 'brand.css'), 'utf8');
   const declared = [...new Set([...(tokens + brand).matchAll(/(--kairos-[a-z0-9-]+)\s*:/g)].map((m) => m[1]))];
-  // Kept for the apps that read them, though nothing here does since 0.21.0
-  // moved rank 1's stamp inside the box (`--kairos-shadow-stamp-inset`): the
-  // manifest tells an app's own button to read `--kairos-shadow-stamp`, and
-  // Paykit's pin test does. Dropping them is a breaking change for a later
-  // release to decide, not a side effect of this one.
-  const keptForApps = ['--kairos-shadow-stamp', '--kairos-shadow-stamp-hover', '--kairos-shadow-pressed'];
+  // Kept for the apps that read them, though nothing here does. 0.21.0 moved
+  // rank 1's stamp inside the box and left the three outside ones; 0.23.0 gave
+  // the button the Brand Scale's hover shadow and left the inside band and its
+  // width too. Paykit's pin test reads one. Dropping them is a breaking change
+  // for a later release to decide, not a side effect of this one.
+  const keptForApps = [
+    '--kairos-shadow-stamp', '--kairos-shadow-stamp-hover', '--kairos-shadow-pressed',
+    '--kairos-shadow-stamp-inset', '--kairos-shadow-stamp-inset-hover', '--kairos-shadow-stamp-inset-pressed',
+    '--kairos-stamp-offset',
+  ];
+  for (const name of keptForApps) {
+    assert.ok(declared.includes(name), `${name} is still declared`);
+    assert.ok(!surfaces.includes(`var(${name}`), `${name} is on the kept list, and something reads it`);
+  }
   const unread = declared.filter((name) => {
     if (keptForApps.includes(name)) return false;
     const reference = new RegExp(`var\\(${name}[,)]`);
