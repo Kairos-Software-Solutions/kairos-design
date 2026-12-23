@@ -156,16 +156,16 @@ Radius is sharp by default: `--kairos-radius-button` is 0,
 families and to nothing in a tool.
 
 The stamp is flat, offset bottom-right, zero blur, zero spread, and it inverts
-to linen on dark. Since 0.19.0 it belongs to the rank-1 button and to nothing
-else, and it has three sizes, which are the button's three states:
+to linen on dark. Since 0.23.0 it is `--kairos-shadow-press`, `4px`, and only a
+button under the pointer wears it. A button at rest or pressed has no shadow.
+An app's own button that wants it reads `--kairos-shadow-press` in its hover
+rule.
 
-| Token | Offset | On |
-| --- | --- | --- |
-| `--kairos-shadow-pressed` | 2px | A rank-1 button while it is held |
-| `--kairos-shadow-stamp` | 4px | A rank-1 button at rest |
-| `--kairos-shadow-stamp-hover` | 6px | A rank-1 button under the cursor |
-
-An app's own button that wants the stamp reads `--kairos-shadow-stamp`.
+The older stamp tokens stay declared so an app that reads one does not break.
+Nothing in the package reads them now: `--kairos-shadow-pressed` (2px),
+`--kairos-shadow-stamp` (4px), `--kairos-shadow-stamp-hover` (6px),
+`--kairos-shadow-stamp-inset` with its `-hover` and `-pressed`, and
+`--kairos-stamp-offset`.
 
 Every surface takes the brief's soft card shadow. `--kairos-shadow`,
 `--kairos-shadow-card` and `--kairos-shadow-lg` are all
@@ -184,35 +184,54 @@ reader and top-level to the selector, which is how the card's QR frame came to
 wear its own shadow inside a face already wearing one. Where the enclosing block
 is an app's class, the call site says it: `kairos-panel--flat`.
 
-Only rank-1 buttons carry the stamp: primary, the confirmation's destructive
-solid, and the page header's primary. An outline button is already drawing its
-own boundary, and a stamp under it reads as a second border.
+The buttons that take the stamp on hover are the primary, the confirmation's
+destructive solid, the page header's primary and the outline button. Tertiary,
+ghost and outline danger wear no shadow.
 
 ### Motion
 
-`--kairos-duration-fast` (120ms) for a control acknowledging a press,
-`--kairos-duration` (200ms) for a state change, `--kairos-duration-enter`
-(450ms) for something arriving on the page. `--kairos-ease` is the only easing.
-`--kairos-motion-settle` (8px) is how far anything that moves travels. Under
-`prefers-reduced-motion` every duration in this package becomes
-`--kairos-duration-none` (1ms), so the movement goes and the `animationend`
-that code waits on still fires.
+`--kairos-duration-fast` (120ms) for what opens beside the control you pressed,
+`--kairos-duration` (200ms) for a control changing state and for a dialog, a
+sheet, a toast or a page, `--kairos-duration-enter` (450ms) for a Brand Scale
+entrance. `--kairos-ease` is the only easing. `--kairos-motion-settle` (8px) is
+how far anything that settles travels. Under `prefers-reduced-motion` every
+duration in this package becomes `--kairos-duration-none` (1ms), so the
+movement goes and the `animationend` that code waits on still fires.
 
-**What moves at the Product Scale (0.21.0).** Motion says where something came
-from or that something is happening. Six things move, and nothing else enters
-with an animation:
+**What moves at the Product Scale (0.23.0).** Motion says where something came
+from, or that something is happening. One rule: what opens over the page
+animates in and out, a section that folds opens under its row, a control eases
+into its new state, and nothing else enters with an animation.
 
 | What | How | Where it lives |
 | --- | --- | --- |
 | Changing page | The main area cross-fades in `200ms`; the sidebar stays still | `kairos-vt-main`, `kairos-vt-root`, `kairos-vt-page` |
 | Going deeper or back | Deeper (Business, then Domains, then a domain) settles `8px` in from the right; Back settles `8px` in from the left | `kairos-vt-forward`, `kairos-vt-back`, or the types `kairos-forward` and `kairos-back` |
+| Dialogs, sheets, toasts | A dialog and a toast fade and settle `8px` in `200ms`, and fade out; a sheet slides in from its edge; on a phone a dialog slides up as a bottom sheet. Closing plays too | `Dialog`, `Sheet`, `ToastProvider`: `kairos-dialog-overlay`, `kairos-dialog-content`, `kairos-sheet`, `kairos-toast`, on Radix's `data-state` |
+| Menus, popovers, select lists, tooltips | Fades in and settles `8px` away from its trigger in `120ms`, and fades out in `120ms`. A tooltip only fades | `OverflowMenu`, `AccountMenu`, `Popover`, `Select`, `Tooltip`: `kairos-overflow-menu`, `kairos-popover`, `kairos-combobox-menu`, `kairos-tooltip`, on Radix's `data-state` and `data-side` |
+| A section that folds | The caret turns and the body opens in `200ms`. Closing is instant: `<details>` cannot animate out | `DisclosureSection`, `CollapsibleCard`, `SummaryFold`: `kairos-disclosure-caret`, `kairos-disclosure-body`, `kairos-collapsible-card-body`, `kairos-summary-fold-body` |
+| A control changing state | Hovered, focused, current, selected, pressed or checked: its fill, border, text, shadow and underline colour ease in `200ms`. Nothing snaps | Every control class, through one list: `--kairos-state-properties` |
 | A link that is loading | The pressed menu item shows it is loading at once, before the page arrives | The app: Next's `useLinkStatus` on its nav link |
-| A page that is loading | A skeleton in the shape of the page | `Skeleton`, `SkeletonStack`, in the app's `loading.tsx` |
-| Pop-ups, sheets, toasts | A dialog and a toast fade and settle `8px` in `200ms`, and fade out; a sheet slides in from its edge; on a phone a dialog slides up as a bottom sheet. Closing plays too | `Dialog`, `Sheet`, `ToastProvider`: keyframes on Radix's `data-state` |
+| Something that is loading | A skeleton in the shape of the page; a ring turning in a busy button | `Skeleton`, `SkeletonStack`, in the app's `loading.tsx`; `Button`'s `loading`: `kairos-skeleton`, `kairos-spin` |
 | Setup progress | The bar fills; a finished step's tick draws, then the row folds away and the next moves up | The app, with these tokens |
 
-Everything else appears in place: panels, rows, banners, a section opening.
-A screen full of arriving parts is a screen you wait for.
+Everything else appears in place: panels, rows, banners, a filtered list. A
+screen full of arriving parts is a screen you wait for.
+
+`kairos-motion-fade-up`, `kairos-motion-fade-in` and
+`kairos-motion-slide-in-right` are Brand Scale primitives. Do not put one on a
+Product Scale page or its root: an app that did had some pages sliding in and
+others not.
+
+An app's own control follows the same rule with the same list:
+
+```css
+.app-thing {
+  transition-property: var(--kairos-state-properties);
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
+}
+```
 
 **Page changes in a Next app.** With `experimental.viewTransition` on, wrap the
 main area's children in React's `<ViewTransition>` and name the classes:
@@ -248,7 +267,7 @@ the document rather than to a `kairos-` element.
 | `kairos-bottom-nav` | Five-item mobile tab bar | More than five destinations | — |
 | `kairos-topbar` | Mobile brand row. `kairos-topbar-brand` holds the product lockup and nothing else | Desktop; setting type on the brand row, which is the per-context invention the lockup replaces | `--switcher` |
 | `kairos-page-header` | 56px row: title left, actions right. Below `768px` the actions take their own row as a grid: the primary first, the menu in a narrow end column beside it | A second header inside a panel | — |
-| `kairos-page-title` | The one display-family element on the screen, 24px | Any other heading | — |
+| `kairos-page-title` | The one display-family element on the screen, 24px. A word too long for its line (an email address) breaks rather than running off the card | Any other heading | — |
 | `kairos-page-header-description` | One line under the title, and only an instruction the person acts on now: `Choose a customer to start`. `PageHeader` renders it from its `description` prop | Explaining what the screen is; that belongs in the screen's help | — |
 | `kairos-page-title-row` | The title and the screen's one help control, in that order. `PageHeader` writes it when it has `help` | Any other control beside the title | — |
 | `kairos-page-header-secondary` | The one outline action beside the primary, hidden below `900px` where its copy in the menu (`kairos-overflow-item--folded`) takes over. `ActionSet` writes both | A second secondary, or one with no copy in the menu, which would leave a phone without the action | — |
@@ -375,21 +394,22 @@ Where the hierarchy leaves the order open, ask rather than guess.
 | `kairos-dialog-head` | The title and the close control: a grid, so the title wraps in its own column and the close keeps the top-right corner. `Dialog` renders it | A wrapping row such as `kairos-split`, which drops the close under a two-line title | — |
 | `kairos-block` | A button that fills its container, on a phone or in a stacked dialog footer | A desktop action row, where a full-width primary reads as a banner | — |
 
-**The stamp is inside the box (0.21.0).** A rank-1 button's stamp is an inset
-band on its bottom and right edges (`--kairos-shadow-stamp-inset`, `4px`), so
-its box is the box an outline button draws and the two share every edge,
-stacked or in a row. The band grows to `6px` under the pointer and shrinks to
-`2px` when pressed while the box stays put, and the label is centred on the
-face. Nothing reserves room for the stamp any more: an app rule that adds
-`margin-inline-end` or takes `4px` off a primary's width for it now puts the
-gap back.
+**A button is flat until the pointer is on it (0.23.0).** The main and outline
+buttons behave the same at both scales. At rest there is no shadow. On hover
+the button lifts `2px` up and left onto a hard `4px` ink offset
+(`--kairos-shadow-press`). Pressed, the shadow goes and the button shrinks to
+`scale(0.98)`. The amber fill is what ranks the primary above the outline
+button. The two share every edge, stacked or in a row, and every label is
+centred in its box. The hover shadow is painted outside the box, so leave a few
+pixels of padding inside a container that clips its overflow. Do not add a
+margin or take width off a primary for it.
 
 Destructive actions live in `kairos-overflow-item--destructive` and are gated by
 a dialog that names the record. The confirm button takes the destructive
 treatment, never amber.
 
 **A button waiting on a response is not a disabled one.** `aria-busy` keeps the
-rank's fill, border and stamp and takes none of the disabled treatment: the two
+rank's fill and border and takes none of the disabled treatment: the two
 disabled signals say "still unavailable when you look back", and greying out
 the action somebody just pressed reads as the press having failed. What it loses
 is hover, press, and any further click. It keeps its tab stop — `disabled` would
@@ -608,7 +628,7 @@ often enough that writing them again is the likely mistake.
 | `kairos-mt-md`, `kairos-mb-lg` | A one-off `24px` above or below. **Both resolve to `--kairos-space-xl`, not to `md` or `lg`** — the names are older than the scale and are wrong about it | Spacing a stack; that is `kairos-stack`, which sets one gap and cannot disagree with itself | — |
 | `kairos-desktop-only`, `kairos-mobile-only` | Showing something on one side of the `900px` sidebar boundary | The `768px` table-to-card swap, which is `kairos-desktop-table` and `kairos-record-list` | — |
 | `kairos-print-only`, `kairos-print-header` | A block that appears on paper only, and the ruled letterhead at the top of it, with `-title`, `-business` and `-meta` | Screen. Nothing in the print header renders in a browser, so it is invisible to every check that is not a print preview | — |
-| `kairos-motion-fade-up`, `kairos-motion-fade-in`, `kairos-motion-slide-in-right` | A Brand Scale entrance, `450ms`, decelerating into rest | Product Scale, where a screen full of arriving panels is a screen you wait for | — |
+| `kairos-motion-fade-up`, `kairos-motion-fade-in`, `kairos-motion-slide-in-right` | A Brand Scale entrance, `450ms`, decelerating into rest | A Product Scale page or its root; see Motion | — |
 | `kairos-vt-main`, `kairos-vt-root` | Page changes. `kairos-vt-main` on an app's main element names it `kairos-main` for a view transition and cross-fades it; `kairos-vt-root` on `<html>` keeps the rest of the page, the sidebar included, still. See Motion | Anything inside the main area: one named area per page | — |
 | `kairos-vt-page`, `kairos-vt-forward`, `kairos-vt-back` | View-transition classes for React's `<ViewTransition>`: the `200ms` cross-fade, and the `8px` settle in from the end edge (deeper) or the start edge (back). Not element classes | — | — |
 

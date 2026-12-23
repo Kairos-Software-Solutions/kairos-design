@@ -18,6 +18,83 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.23.0
+
+Motion is one rule, and the button behaves as the website's does. See "Motion
+made one rule, 0.23.0" and "One button at both scales, 0.23.0" in
+[decisions.md](decisions.md), and the Motion and Actions sections of
+[kairos-ui.md](kairos-ui.md). Minor: under 0.x, `^0.22.0` and earlier ranges
+stop below it, so an app gets it only when it bumps.
+
+**No code changes.** No class, prop or token is renamed or removed. At rest,
+one thing looks different: a rank-1 button loses the dark band inside its
+bottom and right edges, and the `4px` of extra padding that went with it.
+
+- `OverflowMenu`, `AccountMenu`, `Popover`, `Select`'s list and `Tooltip` fade
+  in and out in `120ms`. All but the tooltip settle `8px` away from their
+  trigger as they open.
+- Every control class eases its hover, focus, current, selected, pressed and
+  checked colours over `200ms`.
+- `SummaryFold`'s body opens as `DisclosureSection`'s does.
+- `kairos-record-card--inert` no longer tints under the pointer.
+
+**An app's own classes are the app's to ease.** A `paykit-*` or `account-*`
+control still snaps until its app gives it the same list:
+
+```css
+.app-thing {
+  transition-property: var(--kairos-state-properties);
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
+}
+```
+
+An app that wrote its own `transition` on a `kairos-*` control can delete it.
+Take `kairos-motion-*` off any Product Scale page or root: those are Brand
+Scale entrances.
+
+**Tests that act straight after closing.** A closed menu, popover or list is
+on the page for `120ms` more, with `data-state="closed"` and taking no pointer.
+A test that closes one and at once opens another, counts items, or runs axe
+finds the old one. Wait for it to go first:
+
+```ts
+await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+```
+
+`toBeVisible()` straight after opening can read the first frame, at opacity 0:
+put it in `waitFor` too.
+
+**Two things to know.** The page behind a `Select` takes no clicks until its
+list has gone, `120ms` after a choice. Pressing a menu's own button again
+within the `120ms` it takes to fade leaves it closed; the next press opens it.
+
+**The button.** The primary, the confirmation's destructive solid, the page
+header's primary and the outline button are flat at rest. On hover they lift
+`2px` up and left onto a hard `4px` ink shadow (`--kairos-shadow-press`), and a
+press shrinks them to `scale(0.98)`. Heights, corners, type and fills are as
+they were. Check four things:
+
+- **Delete rules that assumed the band.** That is anything that added end
+  padding to a primary, nudged its label or its icon, or set `transform: none`
+  on its hover. A rank-1 button that sizes to its label is now `4px` narrower.
+- **Look for clipping.** The hover shadow is painted outside the button's box
+  and ends `2px` past where the button's bottom and right edges rest; the lift
+  takes the box `2px` past its top and left ones. A container with `overflow`
+  set to `hidden`, `auto` or `clip` cuts them off when the button touches its
+  edge. Give the container a few pixels of padding.
+- **Move an app's own button over.** If it reads `--kairos-shadow-stamp` or
+  `--kairos-shadow-stamp-inset` to match the primary, it no longer matches.
+  Read `--kairos-shadow-press`, on hover only. The old tokens (those two, their
+  `-hover` and `-pressed` partners, `--kairos-shadow-pressed` and
+  `--kairos-stamp-offset`) are still declared, and nothing in the package reads
+  them.
+- **Update tests and screenshots** that pin a primary's `box-shadow`, padding
+  or width.
+
+A tertiary or ghost button no longer moves `2px` on hover, at either scale.
+The rule that was meant to hold it still lost to the general hover rule.
+
 ## Upgrading to 0.21.1
 
 A patch to 0.21.0's pop-ups and stamp, from the first apps' phone tests. Nothing to change in an app, except removing any app CSS that

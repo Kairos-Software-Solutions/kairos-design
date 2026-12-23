@@ -128,24 +128,18 @@
      linen on dark: an ink shadow on a #1A1410 page is invisible, and the
      offset is the whole point of the mark. */
   --kairos-shadow-color: #16110b;
-  /* The stamp is the rank-1 button's, at rest, under the cursor and held, and
-     nothing else wears it: an outline button is drawing its own boundary and a
-     stamp under it reads as two borders, and a card that wore one would look
-     as pressable as a button. The pressed one is smaller than the resting one,
-     so a press reads as the control moving toward the page rather than as a
-     new colour. Since 0.19.0 surfaces (panels, cards, menus, dialogs, toasts)
-     take the brief's soft card shadow through the three older names,
-     `--kairos-shadow`, `-card` and `-lg`, declared in the alias block below. */
+  /* Kept for an app's own surface that reads them. Nothing in this package
+     reads the six stamps below since 0.23.0: a button is flat at rest and
+     wears `--kairos-shadow-press` under the pointer. These three sit outside
+     the box and were the rank-1 button's until 0.21.0. Since 0.19.0 surfaces
+     (panels, cards, menus, dialogs, toasts) take the brief's soft card shadow
+     through the three older names, `--kairos-shadow`, `-card` and `-lg`,
+     declared in the alias block below. */
   --kairos-shadow-pressed: 2px 2px 0 var(--kairos-shadow-color);
   --kairos-shadow-stamp: 4px 4px 0 var(--kairos-shadow-color);
   --kairos-shadow-stamp-hover: 6px 6px 0 var(--kairos-shadow-color);
-  /* The stamp as rank-1 buttons wear it since 0.21.0: inside the button's own
-     box, on its bottom and right edges. Outside, it made the primary 4px
-     wider than an outline button beside or under it, so the two never shared
-     a right edge (kairos-plans account-setup-onboarding D12). Inside, the
-     face moves up and left as the band grows, which is the lift, and the box
-     never moves. The outside pair above stays for an app's own surface that
-     reads it. */
+  /* The band rank-1 buttons wore inside their bottom and right edges from
+     0.21.0 to 0.22.1. */
   --kairos-shadow-stamp-inset: inset calc(var(--kairos-stamp-offset) * -1) calc(var(--kairos-stamp-offset) * -1) 0 var(--kairos-shadow-color);
   --kairos-shadow-stamp-inset-hover: inset calc(var(--kairos-stamp-offset) * -1.5) calc(var(--kairos-stamp-offset) * -1.5) 0 var(--kairos-shadow-color);
   --kairos-shadow-stamp-inset-pressed: inset calc(var(--kairos-stamp-offset) * -0.5) calc(var(--kairos-stamp-offset) * -0.5) 0 var(--kairos-shadow-color);
@@ -432,8 +426,8 @@
      not one of the two border weights. */
   --kairos-rule-w: 4px;
 
-  /* How far the rank-1 stamp sits off the button's face: the band on its
-     bottom and right edges, inside its box (0.21.0). */
+  /* The width of the inside band above. Kept for apps with it; no class in the
+     package reads it since 0.23.0. */
   --kairos-stamp-offset: 4px;
 
   /* Three weights and no fourth. A hairline separates rows inside a
@@ -494,8 +488,9 @@
   --kairos-ease: cubic-bezier(0, 0, 0.2, 1);
   /* 200ms, because that is what six of the nine transitions in the stylesheet
      already ran at while the token said 250ms and nothing read it. Two ranks:
-     the fast one is for a control acknowledging a press, the slow one for
-     something entering or leaving the page. */
+     the fast one is for what opens beside the control that was pressed (a
+     menu, a popover, a list, a tooltip), the slow one for a control changing
+     state and for a dialog, a sheet, a toast or a page arriving. */
   --kairos-duration: 200ms;
   --kairos-duration-fast: 120ms;
   /* Something arriving on the page rather than a control acknowledging a
@@ -512,6 +507,10 @@
   --kairos-duration-none: 1ms;
   /* The error line's one sideways shake when it appears. */
   --kairos-duration-shake: 320ms;
+  /* What a control eases when its state changes (0.23.0): the one list behind
+     every hover, focus, current, selected and pressed rule in kairos.css. A
+     `transition-property` value; a class that moves adds to it. */
+  --kairos-state-properties: background-color, border-color, color, box-shadow, text-decoration-color;
   /* How far a pop-up, a toast or a page settles as it arrives (0.21.0): far
      enough to read as arriving from somewhere, short enough that nothing
      travels. A sheet slides its own width instead. */
@@ -536,9 +535,10 @@
    Component knobs
    ==========================================================================
    What an existing part reads where Kairos design brief v1 changes its shape.
-   Every default reproduces 0.14 exactly — `tests/product-scale.test.mjs`
-   resolves each 0.14 declaration through these and compares — and
-   `brand.css` re-points them under `:root[data-scale='brand']`. The colour
+   Every default reproduces 0.14 apart from the changes
+   `tests/product-scale.test.mjs` lists by version; it resolves each 0.14
+   declaration through these and compares. `brand.css` re-points the ones that
+   differ under `:root[data-scale='brand']`. The colour
    knobs sit in the alias block above, so they follow the theme. */
 
 :root {
@@ -548,14 +548,15 @@
   --kairos-text-button-sm: var(--kairos-text-xs);
   --kairos-button-weight: 700;
   --kairos-button-case: none;
-  /* The stamp rank 1 wears at rest, on hover and on press. */
-  --kairos-button-shadow-rest: var(--kairos-shadow-stamp-inset);
-  --kairos-button-shadow-hover: var(--kairos-shadow-stamp-inset-hover);
-  --kairos-button-shadow-active: var(--kairos-shadow-stamp-inset-pressed);
-  /* Rank 2 stays flat at the Product Scale: a hover-only stamp would make the
-     ranks identical on touch. */
-  --kairos-button-secondary-hover-shadow: none;
-  --kairos-button-press-transform: translate(1px, 1px);
+  /* One treatment at both scales since 0.23.0, so `brand.css` sets none of
+     these five. No shadow at rest, the hard ink offset on hover (with the 2px
+     lift every bordered button has), none on press. The outline button lifts
+     the same way: rank is the amber fill, so the two never look alike. */
+  --kairos-button-shadow-rest: var(--kairos-shadow-none);
+  --kairos-button-shadow-hover: var(--kairos-shadow-press);
+  --kairos-button-shadow-active: var(--kairos-shadow-none);
+  --kairos-button-secondary-hover-shadow: var(--kairos-shadow-press);
+  --kairos-button-press-transform: scale(0.98);
   /* Buttons, fields and selects acknowledge a change on this. */
   --kairos-control-duration: var(--kairos-duration);
 

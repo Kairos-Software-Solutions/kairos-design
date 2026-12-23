@@ -337,3 +337,15 @@ test('the docs describe 0.21.1', () => {
   for (const needle of ['--kairos-dialog-actions-h', 'scroll-padding', 'type="background"']) assert.ok(adoption.includes(needle), `the upgrade section names ${needle}`);
   assert.match(read('docs', 'decisions.md'), /^#+ .*0\.21\.1.*$/m, 'docs/decisions.md has a 0.21.1 heading');
 });
+
+test('the docs describe 0.23.0', () => {
+  const adoption = read('docs', 'adoption.md');
+  assert.ok(adoption.includes('Upgrading to 0.23.0'), 'docs/adoption.md has an "Upgrading to 0.23.0" heading');
+  assert.ok(adoption.indexOf('Upgrading to 0.23.0') < adoption.indexOf('Upgrading to 0.21.1'), '0.23.0 sits above 0.21.1');
+  for (const needle of ['--kairos-state-properties', 'kairos-motion-*', 'kairos-record-card--inert', 'data-state="closed"', '--kairos-shadow-press', '--kairos-shadow-stamp-inset', '--kairos-stamp-offset', 'overflow']) assert.ok(adoption.includes(needle), `the upgrade section names ${needle}`);
+  assert.match(read('docs', 'decisions.md'), /^#+ .*0\.23\.0.*$/m, 'docs/decisions.md has a 0.23.0 heading');
+  assert.match(read('docs', 'decisions.md'), /^## One button at both scales, 0\.23\.0$/m, 'docs/decisions.md records the button');
+  const manifest = read('docs', 'kairos-ui.md');
+  assert.ok(manifest.includes('`--kairos-shadow-press`'), 'the manifest names --kairos-shadow-press');
+  assert.ok(!manifest.includes('The stamp is inside the box'), 'the manifest no longer describes the inside band');
+});

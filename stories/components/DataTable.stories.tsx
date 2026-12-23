@@ -779,6 +779,8 @@ export const HideableColumns: StoryObj = {
     ]);
 
     // The label states what pressing it does, so the way back is readable.
+    // Since 0.23.0 the menu fades out first, with its old items still on the page.
+    await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
     await userEvent.click(canvas.getByRole('button', { name: 'Actions for Invoices columns' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Show Customer' }));
     await expect(headers()).toContain('Customer');

@@ -52,12 +52,7 @@ const TABLE = {
   '--kairos-button-weight': '700',
   '--kairos-button-case': 'none',
   '--kairos-track-button': '0.005em',
-  '--kairos-button-shadow-rest': NONE,
-  '--kairos-button-shadow-hover': PRESS,
-  '--kairos-button-shadow-active': NONE,
   '--kairos-button-secondary-hover-bg': '#e3eedc',
-  '--kairos-button-secondary-hover-shadow': PRESS,
-  '--kairos-button-press-transform': 'scale(0.98)',
   '--kairos-control-duration': '160ms',
   '--kairos-shadow': SOFT_CARD,
   '--kairos-shadow-card': SOFT_CARD,
@@ -90,6 +85,17 @@ const TABLE = {
   '--kairos-duration': '260ms',
   '--kairos-duration-enter': '560ms',
   '--kairos-ease': 'cubic-bezier(0.2, 0.75, 0.25, 1)',
+};
+/**
+ * The brief's button shadow and press. The Product Scale took them in 0.23.0,
+ * so `tokens.css` holds the only copy and the Brand Scale inherits it.
+ */
+const SHARED = {
+  '--kairos-button-shadow-rest': NONE,
+  '--kairos-button-shadow-hover': PRESS,
+  '--kairos-button-shadow-active': NONE,
+  '--kairos-button-secondary-hover-shadow': PRESS,
+  '--kairos-button-press-transform': 'scale(0.98)',
 };
 /** The brief's type scale (lock revision 3): size, weight, line height, tracking. */
 const RANKS = {
@@ -180,6 +186,29 @@ test("brand.css carries the brief's geometry, type and motion", () => {
     .filter(([name, expected]) => resolve(`var(${name})`, map) !== expected)
     .map(([name, expected]) => `${name} is ${resolve(`var(${name})`, map)}, the table says ${expected}`);
   assert.deepEqual(wrong, []);
+});
+
+test("the Brand Scale's button shadow and press are the Product Scale's", () => {
+  const map = brandMap();
+  for (const [name, expected] of Object.entries(SHARED)) {
+    assert.ok(!BRAND.some((d) => d.prop === name), `${name} has one copy, in tokens.css`);
+    assert.equal(resolve(`var(${name})`, PRODUCT.light), expected, `${name} at the Product Scale`);
+    assert.equal(resolve(`var(${name})`, map), expected, `${name} at the Brand Scale`);
+  }
+  // What the two scales do not share: the outline button's hover fill.
+  assert.equal(resolve('var(--kairos-button-secondary-hover-bg)', PRODUCT.light), resolve('var(--kairos-elevated)', PRODUCT.light));
+
+  // The one button that differs: a rank-1 class in a page header's group lifts
+  // without the offset at the Brand Scale, as it did before 0.23.0.
+  const scoped = parse(kairos).filter((d) => d.selector.includes(SWITCH) && /^--button-shadow/.test(d.prop));
+  assert.deepEqual(
+    scoped.map((d) => [d.selector, d.prop, d.value]),
+    [[
+      ['primary', 'danger-solid'].map((rank) => `${SWITCH} .kairos-page-header-actions .kairos-button--${rank}:not(.kairos-page-header-primary)`).join(', '),
+      '--button-shadow-hover',
+      'none',
+    ]],
+  );
 });
 
 test('brand.css leaves reduced motion at 1ms', () => {

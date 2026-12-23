@@ -1877,3 +1877,108 @@ The stamp band's bottom padding centred the primary's label on its face, 2px abo
 the shared line reads; the face's centre doesn't. The label is centred on the box again.
 
 Toasts were Radix's default `foreground` type, announced assertively; a "Saved." shouldn't cut a screen reader off.
+
+## Motion made one rule, 0.23.0
+
+The owner of the apps saw motion that looked arbitrary (2026-12-23). A dialog
+faded and settled while the menu that opened it snapped. A button eased its
+hover while a filter chip, a tab, a table row and a text link snapped. The
+manifest said a section opening appears in place while the stylesheet animated
+it. Each came from a class writing its own `transition`, or none.
+
+The rule: what opens over the page animates in and out, a section that folds
+turns its caret and opens its body, a control eases into its new state, and
+nothing else enters with an animation. The page change from 0.21.0 is as it
+was.
+
+- **What opens beside its trigger.** The overflow menu, the account menu, the
+  popover, `Select`'s list and the tooltip run on `--kairos-duration-fast`
+  (120ms), because a menu answers a press where a dialog takes over the page.
+  All but the tooltip settle `--kairos-motion-settle` (8px) away from the
+  trigger. One keyframe reads two properties set per `data-side`, so a menu
+  that flips side while open does not play its arrival again. The animation is
+  on Radix's content element; the wrapper's `transform` is what places it.
+- **Closing takes no pointer.** The node stays until its exit ends, and a
+  double press on an item would have run it twice.
+- **One property list.** `--kairos-state-properties` (fill, border, text,
+  shadow and underline colour) is read by every control class. A class that
+  also moves or fades adds `transform` or `opacity`. The theme toggle and the
+  sort arrow move from 120ms to 200ms with the rest.
+- **The row identifier's hover underline** is drawn at rest with no colour,
+  because a line appearing cannot ease and its colour can. In forced-colours
+  mode it is therefore always underlined.
+- **`SummaryFold` opens like the other two folds.** It was the one folding
+  section with no animation.
+- **Two holes closed on the way.** `kairos-record-card--inert:hover` came
+  before the rule it cancels and never won, so an inert card tinted. The
+  reduced-motion guard reaches elements by a `kairos-` class; a table's cells
+  and the accordion's answer have none, so the guard names them.
+- **Left as they were.** No hover on a family that had none, and no pressed
+  (`:active`) style added to anything. Closing a fold is instant, because
+  `<details>` hides its body at once. Weight, an underline's line and the focus
+  outline do not ease: the first re-flows the label, the second has no
+  in-between, and the third has to be there at once. The bottom nav's current
+  underline snaps for the forced-colours reason above, where it would mark
+  every tab as current. A scrollbar thumb cannot ease. The Brand parts keep
+  the brief's timings.
+- **`Select` clears its filter once the list has gone,** and again as it
+  opens, not when it starts to close. Cleared at the press, a list narrowed by
+  typing sprang back to full length while it faded.
+- **A page title breaks a word that cannot fit.** A sign-in screen whose title
+  named two email addresses ran both off its card on a phone (2026-12-23).
+  `kairos-page-title` takes `overflow-wrap: break-word`, which changes nothing
+  for a title that fits.
+- **Known limit.** Radix keeps a menu listening for presses outside it until
+  it has gone, and counts its own trigger as outside, so a press on the trigger
+  during the 120ms exit opens the menu and closes it again. A popover does come
+  back. Left: the window is a tenth of a second and the next press works.
+- **Tests.** `motion.test.mjs` reads every state rule against the transition
+  its own class declares, and every animation against the manifest's table,
+  both ways. The Motion stories open and close all five, and record that each
+  animation runs on our element while Radix still holds it.
+  `product-scale.test.mjs` steps around exactly the `transition` and pop-up
+  declarations, so the controls' colours, sizes and spacing stay guarded.
+
+## One button at both scales, 0.23.0
+
+The owner looked at the apps' primary button (2026-12-23) and said it has "too
+much border": the 4px dark band inside its bottom and right edges, there all
+the time. They then looked at the website's buttons, saw they are handled very
+differently, and liked them. So the Brand Scale's treatment becomes the one
+treatment, and this reverses the inside band from 0.21.0.
+
+- **What it is.** Flat at rest. On hover, the 2px lift every bordered button
+  already had, onto the hard 4px ink offset. Pressed, no shadow and
+  `scale(0.98)`.
+- **0.21.0's problem stays solved.** The band went inside because a stamp
+  outside the box, there at rest, took 4px that nothing could align with. With
+  no shadow at rest there is nothing to make room for, so a primary and an
+  outline button still share every edge. The band's extra end padding goes, and
+  the label is centred again.
+- **The outline button lifts too.** It stayed flat because a hover-only stamp
+  was thought to make the two ranks look alike on touch. The amber fill tells
+  them apart, with or without a pointer. Its hover fill stays
+  `--kairos-elevated`; the Brand Scale's stays tint.
+- **One copy of the values.** The Product Scale defaults now equal what
+  `brand.css` set for the three shadow knobs, the outline button's hover shadow
+  and the press, so `brand.css` no longer sets those five, and the outline
+  button's hover rule is no longer scoped to the Brand Scale.
+- **The page header's group no longer sets a shadow.** Its rule outranks a
+  rank's class, so it kept `ActionSet`'s primary and outline buttons flat on
+  hover in every page header. At the Brand Scale the rank-1 classes there keep
+  that behaviour through a rule of their own, because this change was not to
+  move the Brand Scale.
+- **Tokens kept.** `--kairos-shadow-stamp`, `--kairos-shadow-stamp-inset`,
+  their partners and `--kairos-stamp-offset` stay declared for an app that
+  reads one. Nothing in the package does now, and `scale.test.mjs` checks both.
+- **Not changed:** heights, corners, type, padding, fills, the 200ms ease, the
+  disabled and busy rules, and tertiary, ghost and outline danger's lack of a
+  shadow.
+- **A borderless button stays put on hover.** The rule that keeps the tertiary
+  and ghost buttons from moving had one `:not()` fewer than the general hover
+  rule, so it weighed less and lost: a text button moved `2px` under the
+  pointer at both scales. It now repeats the general rule's selector and wins
+  the tie by coming later. `overlay-and-stamp.test.mjs` pins the weights.
+- **Known limit.** The button's hover rule is not limited to devices with a
+  pointer, so a tapped button on a phone can keep its hover look until the next
+  tap elsewhere.
