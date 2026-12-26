@@ -1982,3 +1982,34 @@ treatment, and this reverses the inside band from 0.21.0.
 - **Known limit.** The button's hover rule is not limited to devices with a
   pointer, so a tapped button on a phone can keep its hover look until the next
   tap elsewhere.
+
+## The app switcher, 0.24.0
+
+The owner chose from mock-ups (2026-12-26) that the product name at the top of
+the sidebar opens the list of a person's Kairos apps, and that the same name in
+a phone's top bar does the same. The plan is `suite-app-switcher` in
+kairos-plans; its D8 fixes the data.
+
+- **The lockup is untouched.** The mock-up made the lockup and an arrow one
+  row, and the logo moved about 30px. Here the arrow hangs off the end of the
+  lockup and takes no room, and the button is laid behind it across the plaque.
+  A story measures the logo, the rule and the name with and without a list.
+- **The list opens beside the sidebar.** The first thing under the name is the
+  app's main action (New, in Books), and a list straight under the name covers
+  it. So the list's top meets the bottom of the plaque and its left edge clears
+  the sidebar. While open it lies over the start of the page, usually its title.
+- **On a phone it is a `Sheet`.** `Sheet` is a bottom sheet to 640px and a
+  panel from the right above that, so from 641px to 899px the list comes from
+  the right, as every other sheet in the package does.
+- **The current app is a row, not a disabled one.** Radix skips a disabled item
+  with the arrow keys, so a screen reader would never say which app this is.
+  Choosing it closes the list.
+- **An empty list still opens.** One app and no answer are different cases. A
+  person with one app has nowhere to switch to, so the name is plain. When
+  Account does not answer the app passes no apps, and the name opens one line,
+  Kairos Home, so there is still a way out.
+- **Icons are drawn in the package.** Account sends a name and this draws it.
+  A name it does not know draws four squares, so an added app needs no release.
+- **The arrow has 24px at the end of the plaque.** A product name at the
+  documented limit of ten characters leaves about 2px between its last letter
+  and the arrow. Eight characters, the longest today, leave the full 8px.

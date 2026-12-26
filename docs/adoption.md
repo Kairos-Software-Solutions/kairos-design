@@ -18,6 +18,40 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.24.0
+
+The product name can list a person's other Kairos apps. See "The app switcher,
+0.24.0" in [decisions.md](decisions.md) and the `AppSwitcher` row in
+[kairos-ui.md](kairos-ui.md).
+
+**Nothing changes until an app passes the list.** Without `appSwitcher`, the
+sidebar and the top bar write the same markup as 0.23.0.
+
+To adopt it, fetch the list from Account's `GET /api/service/apps` on the
+server, then give both bars the same value:
+
+```tsx
+const appSwitcher = { apps: answer.apps, home: answer.home, currentKey: 'books' };
+
+<Sidebar product="Books" appSwitcher={appSwitcher}>…</Sidebar>
+<TopBar product="Books" appSwitcher={appSwitcher} />
+```
+
+- Pass `apps` in the order Account sent it. The switcher does not sort, and it
+  finds this app by `currentKey`.
+- With only this app in the list, or with `appSwitcher` left out, the name is
+  drawn as before, with no arrow and no button.
+- When Account does not answer, pass `apps: []` with `home`. The name then opens
+  one line, Kairos Home. Keep Account's address in the app's own settings, so
+  `home` never depends on the answer.
+- An app that writes its own top bar puts `<AppSwitcher product="Account"
+  {...appSwitcher} placement="topbar" />` where `ProductLockup` was. If the
+  lockup sat inside a link, take the link away: a button inside a link does
+  not work with a keyboard.
+- The rows are plain links to Account, not the router's.
+- A test that found the product name by its text still does. The button's name
+  is "Books, switch app".
+
 ## Upgrading to 0.23.0
 
 Motion is one rule, and the button behaves as the website's does. See "Motion

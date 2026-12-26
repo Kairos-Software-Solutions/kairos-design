@@ -45,6 +45,9 @@ export type { SortHeaderProps, SortDirection } from './SortHeader';
 export { default as AccountMenu, accountInitials } from './AccountMenu';
 export type { AccountMenuProps } from './AccountMenu';
 
+export { default as AppSwitcher } from './AppSwitcher';
+export type { AppSwitcherList, AppSwitcherProps, SwitcherApp } from './AppSwitcher';
+
 export { default as OverflowMenu } from './OverflowMenu';
 export type { OverflowMenuProps, OverflowItem } from './OverflowMenu';
 

@@ -93,6 +93,7 @@ test("the animated element is Radix's content, and no class of ours positions on
   const components = {
     'OverflowMenu.tsx': 'kairos-overflow-menu',
     'AccountMenu.tsx': 'kairos-overflow-menu kairos-account-menu',
+    'AppSwitcher.tsx': 'kairos-overflow-menu kairos-app-menu',
     'Popover.tsx': 'kairos-popover',
     'Select.tsx': 'kairos-combobox-menu',
     'Tooltip.tsx': 'kairos-tooltip',
