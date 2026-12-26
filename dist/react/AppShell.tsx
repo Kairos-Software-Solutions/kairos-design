@@ -106,8 +106,9 @@ export interface SidebarProps {
   product: ReactNode;
   /**
    * The person's other Kairos apps, which makes the product name the button
-   * that lists them. Leave it out, or pass a list with no other app in it, and
-   * the name is drawn as it always was. Pass the same value to `TopBar`.
+   * that lists them. Leave it out, or pass only this app, and the name is drawn
+   * as it always was. With `apps` empty, for when Account did not answer, the
+   * list is Kairos Home alone. Pass the same value to `TopBar`.
    */
   appSwitcher?: AppSwitcherList | null;
   /**

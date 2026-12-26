@@ -39,8 +39,11 @@ const appSwitcher = { apps: answer.apps, home: answer.home, currentKey: 'books' 
 
 - Pass `apps` in the order Account sent it. The switcher does not sort, and it
   finds this app by `currentKey`.
-- With no other app in the list, or with `appSwitcher` left out, the name is
+- With only this app in the list, or with `appSwitcher` left out, the name is
   drawn as before, with no arrow and no button.
+- When Account does not answer, pass `apps: []` with `home`. The name then opens
+  one line, Kairos Home. Keep Account's address in the app's own settings, so
+  `home` never depends on the answer.
 - An app that writes its own top bar puts `<AppSwitcher product="Account"
   {...appSwitcher} placement="topbar" />` where `ProductLockup` was. If the
   lockup sat inside a link, take the link away: a button inside a link does

@@ -21,7 +21,10 @@ export interface SwitcherApp {
 
 /** The list an app hands to `Sidebar` and `TopBar`: Account's answer, plus which app this is. */
 export interface AppSwitcherList {
-  /** In the order they are shown. This part does not sort. */
+  /**
+   * In the order they are shown. This part does not sort. Pass an empty array
+   * when Account did not answer: the list is then Kairos Home alone.
+   */
   apps?: SwitcherApp[] | null;
   /** Kairos Home, shown last. */
   home: { name: string; href: string };
@@ -127,8 +130,9 @@ function RowFace({ name, icon, current }: { name: string; icon: string; current?
  * `Sidebar` and `TopBar` render it from their `appSwitcher` prop; an app that
  * writes its own top bar renders it where `ProductLockup` was.
  *
- * With nowhere to switch to it is `ProductLockup` and nothing else. With
- * somewhere, the lockup is still the same element in the same place: the arrow
+ * With only the current app in `apps` it is `ProductLockup` and nothing else.
+ * With somewhere to go, or with `apps` empty because Account did not answer,
+ * the lockup is still the same element in the same place: the arrow
  * hangs outside its box and the button lies behind it, so neither one can move
  * the logo.
  *
@@ -145,7 +149,7 @@ export default function AppSwitcher({ product, apps, home, currentKey, placement
   const [drop, setDrop] = useState(0);
   const trigger = useRef<HTMLButtonElement>(null);
 
-  if (!apps?.some((app) => app.key !== currentKey)) return <ProductLockup product={product} />;
+  if (!apps || (apps.length > 0 && apps.every((app) => app.key === currentKey))) return <ProductLockup product={product} />;
 
   const isCurrent = (app: SwitcherApp) => app.key === currentKey;
   // Hidden from assistive technology because the button says the name.
@@ -190,7 +194,7 @@ export default function AppSwitcher({ product, apps, home, currentKey, placement
                 )}
               </li>
             ))}
-            <li className="kairos-app-list-home">
+            <li className={apps.length ? 'kairos-app-list-home' : undefined}>
               <a className="kairos-overflow-item kairos-app-item" href={home.href} onClick={close}>
                 <RowFace name={home.name} icon="home" />
               </a>
@@ -239,7 +243,7 @@ export default function AppSwitcher({ product, apps, home, currentKey, placement
                 </DropdownMenu.Item>
               ),
             )}
-            <DropdownMenu.Separator className="kairos-app-menu-rule" />
+            {apps.length ? <DropdownMenu.Separator className="kairos-app-menu-rule" /> : null}
             <DropdownMenu.Item asChild className="kairos-overflow-item kairos-app-item">
               <a href={home.href}>
                 <RowFace name={home.name} icon="home" />

@@ -2004,6 +2004,10 @@ kairos-plans; its D8 fixes the data.
 - **The current app is a row, not a disabled one.** Radix skips a disabled item
   with the arrow keys, so a screen reader would never say which app this is.
   Choosing it closes the list.
+- **An empty list still opens.** One app and no answer are different cases. A
+  person with one app has nowhere to switch to, so the name is plain. When
+  Account does not answer the app passes no apps, and the name opens one line,
+  Kairos Home, so there is still a way out.
 - **Icons are drawn in the package.** Account sends a name and this draws it.
   A name it does not know draws four squares, so an added app needs no release.
 - **The arrow has 24px at the end of the plaque.** A product name at the

@@ -177,6 +177,35 @@ export const OneApp: Story = {
   },
 };
 
+const NO_ANSWER: AppSwitcherList = { ...LIST, apps: [] };
+
+/** Account did not answer: one line, Kairos Home, and no rule above it. */
+export const HomeOnly: Story = {
+  globals: DESK,
+  args: { appSwitcher: NO_ANSWER },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(trigger(canvasElement, '.kairos-sidebar'));
+    const menu = await screen.findByRole('menu');
+    await still(menu);
+    const items = within(menu).getAllByRole('menuitem');
+    await expect(items.map((item) => item.textContent)).toEqual(['Kairos Home']);
+    await expect(items[0]).toHaveAttribute('href', LIST.home.href);
+    await expect(within(menu).queryByRole('separator')).toBeNull();
+  },
+};
+
+export const PhoneHomeOnly: Story = {
+  globals: PHONE,
+  args: { appSwitcher: NO_ANSWER },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(trigger(canvasElement, '.kairos-topbar'));
+    const sheet = await screen.findByRole('dialog', { name: 'Kairos apps' });
+    await still(sheet);
+    await expect(within(sheet).getAllByRole('link').map((link) => link.textContent)).toEqual(['Kairos Home']);
+    await expect(sheet.querySelector('.kairos-app-list-home')).toBeNull();
+  },
+};
+
 const LONG: AppSwitcherList = {
   ...LIST,
   apps: [...APPS, { key: 'app_7', name: 'Ramdial Staff Rostering and Leave Requests', icon: 'roster', href: open('app_7') }],
