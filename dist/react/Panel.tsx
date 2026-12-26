@@ -156,7 +156,7 @@ export function Metric({ label, value }: MetricProps) {
   return (
     <div className="kairos-metric">
       <span className="kairos-metric-label">{label}</span>
-      {/* Tabular numerals and no line break inside the figure: TTD 41,800.
+      {/* Tabular numerals and no line break inside the figure: TT$41,800.
           above 00 reads as two numbers. */}
       <span className="kairos-metric-value kairos-figure">{value}</span>
     </div>

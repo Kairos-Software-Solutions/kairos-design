@@ -271,13 +271,13 @@ export const RelatedSections: Story = {
         <p className="kairos-body kairos-flush">Accounts · accounts@merchden.tt · 868 555 0142</p>
       </Panel>
       <DisclosureGroup label="Related to Merch Den Limited">
-        <DisclosureSection heading="Invoices" summary="3 unpaid · TTD 536.72 outstanding" count={14} level={2}>
+        <DisclosureSection heading="Invoices" summary="3 unpaid · TT$536.72 outstanding" count={14} level={2}>
           <p className="kairos-body kairos-flush">INV-0041, INV-0039 and INV-0036 are unpaid.</p>
         </DisclosureSection>
         <DisclosureSection heading="Quotes" summary="1 waiting for approval" count={6} level={2}>
           <p className="kairos-body kairos-flush">QUO-0042 was sent on 16 October.</p>
         </DisclosureSection>
-        <DisclosureSection id="story.payments" heading="Payments" summary="Last paid 16 Oct 2026 · TTD 1,250.00" count={22} level={2}>
+        <DisclosureSection id="story.payments" heading="Payments" summary="Last paid 16 Oct 2026 · TT$1,250.00" count={22} level={2}>
           <p className="kairos-body kairos-flush">Twenty-two payments since March.</p>
         </DisclosureSection>
       </DisclosureGroup>
@@ -293,7 +293,7 @@ export const RelatedSections: Story = {
     // Closed by default, and the summary says what is inside.
     const invoices = canvasElement.querySelector('.kairos-disclosure') as HTMLDetailsElement;
     await expect(invoices.open).toBe(false);
-    await expect(canvas.getByText('3 unpaid · TTD 536.72 outstanding')).toBeVisible();
+    await expect(canvas.getByText('3 unpaid · TT$536.72 outstanding')).toBeVisible();
     await expect(canvas.getByText(/INV-0041, INV-0039/)).not.toBeVisible();
 
     // Opens on tap, and says so.

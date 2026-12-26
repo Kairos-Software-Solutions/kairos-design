@@ -117,9 +117,9 @@ export const Figures: Story = {
   render: () => (
     <Page title="Metrics" lede="A figure with its label. Not a card: five boxes for five numbers is four borders more than the numbers need.">
       <MetricRow>
-        <Metric label="Outstanding" value="TTD 4,342,550.00" />
-        <Metric label="Overdue" value="TTD 312,000.00" />
-        <Metric label="Paid this month" value="TTD 84,550.00" />
+        <Metric label="Outstanding" value="TT$4,342,550.00" />
+        <Metric label="Overdue" value="TT$312,000.00" />
+        <Metric label="Paid this month" value="TT$84,550.00" />
         <Metric label="Invoices" value="184" />
       </MetricRow>
     </Page>

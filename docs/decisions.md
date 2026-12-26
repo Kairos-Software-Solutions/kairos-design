@@ -2013,3 +2013,39 @@ kairos-plans; its D8 fixes the data.
 - **The arrow has 24px at the end of the plaque.** A product name at the
   documented limit of ten characters leaves about 2px between its last letter
   and the arrow. Eight characters, the longest today, leave the full 8px.
+
+## Money and dates, one style, 0.25.0
+
+A customer paying one invoice read `TTD 1,234.50` in the email, `TT$1,234.50` on
+the pay page and `TTD 1,234.50` again on the receipt (measured 2026-12-26). The
+email and the receipt used this package, which printed the code.
+
+- **The owner's decisions, 2026-12-26.** Local money is `TT$1,234.50`, with no
+  space. Foreign money is written the same way, `US$1,234.50`. A table that
+  mixes currencies, and every export, shows the three-letter code. They are in
+  kairos-plans, `standardize-suite-interactions`, task 2.5.
+- **The coordinator's rule for dates.** `3 Dec 2026` and `3 Dec 2026, 2:58 pm`.
+  Books and Account each stripped the zero already.
+- **One option, not a second function.** `{ style: 'code' }` sits on all three
+  money formatters, so an export and a screen differ by one word.
+- **The minus follows the style.** The checkout's order summary already
+  documented `−TT$10.00` with the true minus, so `symbol` uses it. `code` keeps
+  the hyphen, because it is the only minus a spreadsheet knows. A table on
+  screen that mixes currencies therefore shows a hyphen.
+- **Symbols are a list in the package.** `Intl` gives USD as `US$` in `en-TT`
+  and `$` in `en-US`, so asking it would print a different invoice for a
+  different locale. The list is `en-TT`'s, which Commerce prints today, with TTD
+  as `TT$`. The yen is `JP¥`, since a bare `¥` is also the yuan.
+- **No symbol means the code.** Barbados, Jamaica and Guyana all write `$` at
+  home. `BBD 1,234.50` is clear, and an invented `BD$` would not be. The CFA
+  francs and the Caribbean guilder have symbols made of letters, and print their
+  codes too.
+- **Printing a currency is not computing in it.** `formatMoney` prints KWD with
+  its three decimals. `toMinor` and `formatMinor` still refuse it until it has a
+  row in `MINOR_UNITS`.
+- **Dates are put together here.** `Intl` still says what the clock reads in a
+  zone, and this package writes the words. `en-GB` spells September `Sept`, and
+  the space before `pm` depends on the runtime's version.
+- **A date with no zone is read as UTC and printed as UTC.** It used to go
+  through the machine's own zone. A server in New York has no 2:30 am on the day
+  its clocks go forward, and printed 3:30.

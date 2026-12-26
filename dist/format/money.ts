@@ -1,9 +1,14 @@
 /**
  * One money format for every Kairos app.
  *
- * Money carries its currency code: `TTD 8,500.00`. In Trinidad and Tobago a
- * bare `$` is ambiguous between TTD and USD, and on an invoice that ambiguity
- * is commercial risk rather than a style preference.
+ * On a screen, in an email and on a document, money carries its symbol with no
+ * space: `TT$1,234.50`, `US$1,234.50`. The symbol always says whose dollar it
+ * is. In Trinidad and Tobago a bare `$` is ambiguous between TTD and USD, and
+ * on an invoice that ambiguity is commercial risk rather than a style
+ * preference.
+ *
+ * An export, and a table that mixes currencies, carries the three-letter code
+ * instead: `TTD 1,234.50`, with `{ style: 'code' }`.
  *
  * Exact amounts are held in integer minor units, never in a float. `0.1 + 0.2`
  * is the reason: a total assembled from floats drifts by a cent somewhere past
@@ -30,6 +35,82 @@ const MINOR_UNITS = {
 export type Currency = keyof typeof MINOR_UNITS;
 
 export const DEFAULT_CURRENCY: Currency = 'TTD';
+
+/**
+ * How each currency is written on a screen.
+ *
+ * Written down rather than asked of `Intl`, whose answer moves with the
+ * locale: TTD is `$` in `en-TT` and `TTD` in `en-US`, and USD is `US$` in one
+ * and `$` in the other. These are `en-TT`'s symbols, which Commerce already
+ * prints, with TTD as `TT$`. A currency with no row prints its code, so
+ * nothing ever prints a bare `$`.
+ */
+const SYMBOLS: Readonly<Record<string, string>> = {
+  TTD: 'TT$',
+  USD: 'US$',
+  CAD: 'CA$',
+  EUR: '€',
+  GBP: '£',
+  JPY: 'JP¥',
+  AUD: 'A$',
+  NZD: 'NZ$',
+  HKD: 'HK$',
+  TWD: 'NT$',
+  XCD: 'EC$',
+  BRL: 'R$',
+  MXN: 'MX$',
+  CNY: 'CN¥',
+  INR: '₹',
+  KRW: '₩',
+  PHP: '₱',
+  ILS: '₪',
+  VND: '₫',
+};
+
+/**
+ * Decimal places ISO 4217 gives the currencies that do not have two. Only for
+ * printing: `MINOR_UNITS` stays the list a caller may compute in. Written down
+ * because browsers disagree with ISO, and with each other, on some of them.
+ */
+const NO_DECIMALS = 'BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX UYI VND VUV XAF XOF XPF'.split(' ');
+const THREE_DECIMALS = 'BHD IQD JOD KWD LYD OMR TND'.split(' ');
+
+function decimalsOf(code: string): number {
+  if (NO_DECIMALS.includes(code)) return 0;
+  return THREE_DECIMALS.includes(code) ? 3 : 2;
+}
+
+/** The most decimal places a unit price or a source amount may carry. */
+const MOST_DECIMALS = 6;
+
+export interface MoneyStyleOptions {
+  /**
+   * `symbol`, the default, is for anything a person reads: `TT$1,234.50`.
+   * `code` is for exports and tables that mix currencies: `TTD 1,234.50`, with
+   * a non-breaking space.
+   *
+   * A negative amount takes the true minus in `symbol`, `−TT$1,234.50`, as the
+   * checkout's order summary does. In `code` it takes a plain hyphen,
+   * `-TTD 1,234.50`, which is the only minus a spreadsheet knows.
+   */
+  style?: 'symbol' | 'code';
+}
+
+export interface MoneyOptions extends MoneyStyleOptions {
+  /**
+   * The price of one unit: at least the currency's own decimals, and every
+   * place past them up to six. `TT$0.005` an email, never `TT$0.01`.
+   */
+  unitPrice?: boolean;
+}
+
+/** The sign, the currency and the digits, in the one order they are written. */
+function write(negative: boolean, code: string, digits: string, style: MoneyStyleOptions['style'] = 'symbol'): string {
+  // An amount that rounds to nothing is not a negative one.
+  const signed = negative && /[1-9]/.test(digits);
+  if (style === 'code') return `${signed ? '-' : ''}${code}\u00a0${digits}`;
+  return `${signed ? '\u2212' : ''}${SYMBOLS[code] ?? `${code}\u00a0`}${digits}`;
+}
 
 function normalizeCode(currency: string): string {
   const normalized = currency.trim().toUpperCase();
@@ -145,42 +226,48 @@ export function parseAmountFilter(
 }
 
 /**
- * `TTD 8,500.00`. The one money format.
+ * `TT$8,500.00`. The one money format.
  *
- * The space after the code is a non-breaking space, so the code never sits
- * alone at the end of a line. It does not stop a break inside the digits,
- * which is what `.kairos-figure` is for: `TTD 41,800.` above `00` reads as two
- * numbers.
+ * `formatMoney(8500, 'USD')` is `US$8,500.00`, and
+ * `formatMoney(8500, 'USD', { style: 'code' })` is `USD 8,500.00`.
+ *
+ * The text depends on the arguments alone, never on the machine's language or
+ * region. It does not stop a line breaking inside the digits, which is what
+ * `.kairos-figure` is for: `TT$41,800.` above `00` reads as two numbers.
  */
-export function formatMoney(amount: number | string, currency: string = DEFAULT_CURRENCY): string {
-  const normalized = normalizeCode(currency);
+export function formatMoney(
+  amount: number | string,
+  currency: string = DEFAULT_CURRENCY,
+  options: MoneyOptions = {}
+): string {
+  const code = normalizeCode(currency);
   const numeric = typeof amount === 'string' ? Number(amount) : amount;
   if (!Number.isFinite(numeric)) {
     throw new Error(`Invalid monetary amount '${amount}'.`);
   }
 
-  try {
-    return new Intl.NumberFormat('en-TT', {
-      style: 'currency',
-      currency: normalized,
-      currencyDisplay: 'code',
-    })
-      .format(numeric)
-      // Intl emits a regular space after the code in some runtimes and a
-      // narrow no-break space in others. Normalise to one non-breaking space
-      // so the same amount does not wrap differently across Node versions.
-      .replace(/^([A-Z]{3})[\s  ]*/, '$1 ');
-  } catch {
-    throw new Error(`Currency '${normalized}' is not supported by this runtime.`);
-  }
+  const decimals = decimalsOf(code);
+  // `en-US` for its grouping and its point, not for its currency style. Every
+  // runtime carries it, where a server built with less language data does not
+  // carry `en-TT`.
+  const digits = new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: options.unitPrice ? MOST_DECIMALS : decimals,
+  }).format(Math.abs(numeric));
+  return write(numeric < 0, code, digits, options.style);
 }
 
 /**
  * Format a decimal received from a source such as a statement or payment
  * gateway without converting it through Number. Source values may be larger
- * than a JavaScript safe integer and may carry up to six decimal places.
+ * than a JavaScript safe integer and may carry up to six decimal places, all
+ * of which print.
  */
-export function formatSourceMoney(decimal: string, currency: string = DEFAULT_CURRENCY): string {
+export function formatSourceMoney(
+  decimal: string,
+  currency: string = DEFAULT_CURRENCY,
+  options: MoneyStyleOptions = {}
+): string {
   const validated = validateCurrency(currency);
   if (typeof decimal !== 'string' || decimal.length > 80) {
     throw new Error(`Invalid monetary amount '${decimal}'.`);
@@ -191,13 +278,16 @@ export function formatSourceMoney(decimal: string, currency: string = DEFAULT_CU
 
   const [, sign, wholeDigits, fraction = ''] = match;
   const grouped = wholeDigits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  const minimumFractionDigits = MINOR_UNITS[validated];
-  const shownFraction = fraction.padEnd(minimumFractionDigits, '0');
-  const value = `${validated}\u00a0${grouped}${shownFraction ? `.${shownFraction}` : ''}`;
-  return sign === '-' ? `-${value}` : value;
+  const shownFraction = fraction.padEnd(MINOR_UNITS[validated], '0');
+  const digits = `${grouped}${shownFraction ? `.${shownFraction}` : ''}`;
+  return write(sign === '-', validated, digits, options.style);
 }
 
-/** `TTD 8,500.00` from integer minor units, which is how amounts are stored. */
-export function formatMinor(minor: number, currency: string = DEFAULT_CURRENCY): string {
-  return formatMoney(fromMinor(minor, currency), currency);
+/** `TT$8,500.00` from integer minor units, which is how amounts are stored. */
+export function formatMinor(
+  minor: number,
+  currency: string = DEFAULT_CURRENCY,
+  options: MoneyStyleOptions = {}
+): string {
+  return formatMoney(fromMinor(minor, currency), currency, options);
 }

@@ -70,7 +70,7 @@ export const EveryContext: Story = {
           <div className="kairos-panel kairos-pad">
             <PageHeader
               title={RECORD}
-              description="TTD 42,500.00 · Due 14 October"
+              description="TT$42,500.00 · Due 14 October"
               actions={
                 <ActionSet context="page" label={RECORD} primary={send} secondary={[record]} more={more} />
               }
@@ -255,7 +255,7 @@ export const SameAsHandAssembled: Story = {
         <div className="kairos-panel kairos-pad" data-specimen="hand">
           <PageHeader
             title="Invoices"
-            description="5 open · TTD 4,342,550.00 outstanding."
+            description="5 open · TT$4,342,550.00 outstanding."
             actions={<Button variant="primary">New invoice</Button>}
           />
         </div>
@@ -265,7 +265,7 @@ export const SameAsHandAssembled: Story = {
         <div className="kairos-panel kairos-pad" data-specimen="declared">
           <PageHeader
             title="Invoices"
-            description="5 open · TTD 4,342,550.00 outstanding."
+            description="5 open · TT$4,342,550.00 outstanding."
             actions={
               <ActionSet
                 context="page"

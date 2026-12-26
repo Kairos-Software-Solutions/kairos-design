@@ -18,6 +18,85 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.25.0
+
+**What the formatters print changes, in every app, with no code change.** Money
+carries its symbol where it carried its code, and a date drops the leading zero
+from its day. See "Money and dates, one style, 0.25.0" in
+[decisions.md](decisions.md) and the Formatters section of
+[kairos-ui.md](kairos-ui.md). Minor: under 0.x, `^0.24.0` and earlier ranges
+stop below it, so an app gets it only when it bumps.
+
+| | 0.24.0 | 0.25.0 |
+| --- | --- | --- |
+| `formatMoney(1234.5)` | `TTD 1,234.50` | `TT$1,234.50` |
+| `formatMoney(1234.5, 'USD')` | `USD 1,234.50` | `US$1,234.50` |
+| `formatMoney(-1234.5)` | `-TTD 1,234.50` | `−TT$1,234.50` |
+| `formatMoney(-0.004)` | `-TTD 0.00` | `TT$0.00` |
+| `formatDate('2026-12-03')` | `03 Dec 2026` | `3 Dec 2026` |
+| `formatDateTime('2026-12-03T18:58:00Z')` | `03 Dec 2026, 2:58 pm` | `3 Dec 2026, 2:58 pm` |
+
+`formatMinor` and `formatSourceMoney` change as `formatMoney` does.
+
+**Keep the code in exports and in tables that mix currencies.** Pass
+`{ style: 'code' }` as the third argument:
+
+```ts
+formatMoney(1234.5, 'USD', { style: 'code' }); // USD 1,234.50
+formatMinor(-123450, 'TTD', { style: 'code' }); // -TTD 1,234.50
+```
+
+For the currencies in `MINOR_UNITS` this is 0.24.0's text exactly, with its
+non-breaking space and its hyphen, except that an amount that rounds to zero
+loses its minus. In a spreadsheet, a plain number beside a currency column is
+still better, because a cell that holds a code is text and does not add up.
+
+**Look for these before you bump.**
+
+- Code that reads an amount back out of its text. A pattern that expects `TTD`
+  finds nothing, and one that expects a hyphen reads `−TT$5.00` as positive 5.
+  When one app reads text another app wrote, teach the reader both forms and
+  ship it first.
+- A minus sign put in front of a formatted amount. Pass the negative amount
+  instead. If you keep the sign, use `−`, and check the amount cannot be
+  negative already.
+- A PDF drawn with a built-in font such as Helvetica. Those fonts have no `−`
+  and no `₹`. Embed a font that does, or swap `−` for a hyphen as you draw.
+- Tests and saved text that hold `TTD 1,234.50` or `03 Dec 2026`.
+
+**New, and what each lets an app delete.**
+
+- `formatMoney(0.005, 'TTD', { unitPrice: true })` is `TT$0.005`. It keeps every
+  place past the cent, up to six. Account can delete `ttUnit`. Books can delete
+  the two `rate` helpers that swap digits into `money(0)`.
+- `formatMoney` covers Books' `formatPrice` and Account's `tt`. Books'
+  `priceWords`, which rewrites `TTD` in a finished sentence, has nothing left to
+  rewrite in text written after the bump.
+- The day has no leading zero, so Books' `unpadDay` and Account's `unpad` can go.
+- `formatDateAtTime(value, timeZone)` is `25 Nov 2026 at 11:00 pm`, as in Books.
+- A time with microseconds and no zone, `2026-11-19 14:53:12.345678`, reads as
+  the wall clock it states. Books can delete `wallClock`.
+- The date formatters take `null` and `undefined` and return `null`, so
+  `formatDate(value) ?? ''` needs no guard of its own.
+
+Books keeps the wrapper that makes the business's zone a required argument.
+Mailkit deletes nothing, and its dates lose the leading zero.
+
+**The app list's names follow `--kairos-product-name-nudge`.** That setting
+moves the product name down to suit the typeface, and the names in the app list
+had the same move with no way to change it. An app that does not set it sees no
+difference. Calendar sets it to `0px`, so Calendar can delete its
+`.kairos-app-item-name { top: 0; }`.
+
+**This file ships in the package**, at
+`node_modules/kairos-design/docs/adoption.md`. `decisions.md` does not, so its
+links work only in the repository.
+
+**Two smaller changes.** A zone the runtime does not know falls back to
+`America/Port_of_Spain`, where it used to fall back to the server's own zone.
+Decimal places now follow ISO 4217 for every currency, so an Indonesian or
+Colombian amount prints its two places in every browser.
+
 ## Upgrading to 0.24.0
 
 The product name can list a person's other Kairos apps. See "The app switcher,

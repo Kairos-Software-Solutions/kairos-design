@@ -12,8 +12,8 @@ Tokens      dist/tokens.css        --kairos-*, light and dark
 Base        dist/base.css          element defaults, optional
 Brand       dist/brand.css         the Brand Scale, optional; on with <html data-scale="brand">
 Components  dist/kairos.css        the kairos-* class vocabulary
-Money       dist/format/money.ts   TTD 8,500.00
-Dates       dist/format/dates.ts   24 Aug 2026
+Money       dist/format/money.ts   TT$8,500.00, or TTD 8,500.00 in an export
+Dates       dist/format/dates.ts   3 Dec 2026
 React       dist/react/            components emitting the classes above
 Preview     docs/preview.html      every component, both themes
 Emit        kairos-design emit     writes the CSS into a surface with no bundler
@@ -650,8 +650,26 @@ Claim one by building it. Add its row above in the same change.
 
 | Module | Exports | Use for |
 | --- | --- | --- |
-| `format/money.ts` | `formatMoney`, `formatMinor`, `toMinor`, `fromMinor`, `toMinorOrNull`, `parseAmountFilter` | Every amount a person reads or a form accepts |
-| `format/dates.ts` | `formatDate`, `formatDateTime`, `formatTime`, `formatDateRange`, `dateInputHint`, `fromSeconds` | Every date a person reads |
+| `format/money.ts` | `formatMoney`, `formatMinor`, `formatSourceMoney`, `toMinor`, `fromMinor`, `toMinorOrNull`, `parseAmountFilter` | Every amount a person reads or a form accepts |
+| `format/dates.ts` | `formatDate`, `formatDateTime`, `formatDateAtTime`, `formatTime`, `formatDateRange`, `dateInputHint`, `fromSeconds` | Every date a person reads |
+
+| Call | Prints |
+| --- | --- |
+| `formatMoney(1234.5)` | `TT$1,234.50` |
+| `formatMoney(1234.5, 'USD')` | `US$1,234.50` |
+| `formatMoney(-1234.5)` | `−TT$1,234.50`, with the true minus (U+2212) |
+| `formatMoney(0.005, 'TTD', { unitPrice: true })` | `TT$0.005`, up to six places |
+| `formatMoney(1234.5, 'TTD', { style: 'code' })` | `TTD 1,234.50` |
+| `formatMoney(-1234.5, 'TTD', { style: 'code' })` | `-TTD 1,234.50`, with a hyphen |
+| `formatDate('2026-12-03')` | `3 Dec 2026` |
+| `formatDateTime('2026-12-03T18:58:00Z')` | `3 Dec 2026, 2:58 pm` |
+| `formatDateAtTime('2026-11-26T03:00:00Z')` | `25 Nov 2026 at 11:00 pm` |
+
+Use `{ style: 'code' }` in every export and in any table that mixes currencies.
+`formatMinor` and `formatSourceMoney` take it too. A currency with no symbol of
+its own in `money.ts` prints its code, `BBD 1,234.50`, so a bare `$` never
+appears. The formatters write their own minus sign. Do not put one in front of
+them.
 
 Exact amounts live in integer minor units, never a float. Dates name their
 month, because `08/01/2026` is 8 January to a T&T reader and 1 August to a US
@@ -684,7 +702,7 @@ fails on it.
 | `EmptyState` | Takes a `ReactNode` action, not an href: three of the five surfaces have no router |
 | `SortHeader`, `SortAnnouncer` | `aria-sort` plus the live region, because a redrawn table announces nothing |
 | `AccountMenu` | Who is signed in, in every Kairos app: the person's initials and name (their email when there is no name), opening **Your Kairos account**, **Switch account** (when the app passes `switchHref`) and **Sign out**. `placement="sidebar"` (default) fills the sidebar footer and opens upwards; `placement="topbar"` is the initials alone for the phone's top bar, opening downwards. Items reuse the overflow menu's classes; its own elements are the `kairos-account` block (`kairos-account-trigger`, `kairos-account-avatar`, `kairos-account-name`, `kairos-account-email`, `kairos-account-menu`). **Peer dependency: `radix-ui`.** |
-| `AppSwitcher` | The product name as the button that lists a person's other Kairos apps. Give `Sidebar` and `TopBar` the same `appSwitcher={{ apps, home, currentKey }}`; an app that writes its own top bar renders `AppSwitcher` with `product` and `placement="topbar"` where `ProductLockup` was, and not inside a link. `apps` and `home` are Account's `GET /api/service/apps` answer unchanged: each app is `{ key, name, icon, href }`, drawn in the order given. `currentKey` is this app's own key, whose row is ticked and is not a link. With only this app in `apps`, or without `appSwitcher`, the plain `ProductLockup` is drawn. With `apps` empty, which is what an app passes when Account does not answer, the list is one line, Kairos Home. In the sidebar the list is a menu below the name and beside the sidebar, so it never covers the app's own main action; in the top bar it is a `Sheet`. `icon` is `mail`, `books`, `store`, `calendar`, `meetings`, `home` or `app`, drawn here so no app ships its own; an unknown name draws `app`. Rows reuse the overflow menu's classes; its own are the `kairos-app-switcher` block (`-face`, `-arrow`, `-trigger`, `--topbar`), `kairos-app-menu` with `kairos-app-menu-rule`, `kairos-app-list` with `kairos-app-list-home`, and `kairos-app-item` with `kairos-app-item-icon` and `kairos-app-item-name`. **Peer dependency: `radix-ui`.** |
+| `AppSwitcher` | The product name as the button that lists a person's other Kairos apps. Give `Sidebar` and `TopBar` the same `appSwitcher={{ apps, home, currentKey }}`; an app that writes its own top bar renders `AppSwitcher` with `product` and `placement="topbar"` where `ProductLockup` was, and not inside a link. `apps` and `home` are Account's `GET /api/service/apps` answer unchanged: each app is `{ key, name, icon, href }`, drawn in the order given. `currentKey` is this app's own key, whose row is ticked and is not a link. With only this app in `apps`, or without `appSwitcher`, the plain `ProductLockup` is drawn. With `apps` empty, which is what an app passes when Account does not answer, the list is one line, Kairos Home. In the sidebar the list is a menu below the name and beside the sidebar, so it never covers the app's own main action; in the top bar it is a `Sheet`. `icon` is `mail`, `books`, `store`, `calendar`, `meetings`, `home` or `app`, drawn here so no app ships its own; an unknown name draws `app`. The names in the list sit `0.125em` low to line up with their icons; `--kairos-product-name-nudge` overrides that together with the product name's own offset. Rows reuse the overflow menu's classes; its own are the `kairos-app-switcher` block (`-face`, `-arrow`, `-trigger`, `--topbar`), `kairos-app-menu` with `kairos-app-menu-rule`, `kairos-app-list` with `kairos-app-list-home`, and `kairos-app-item` with `kairos-app-item-icon` and `kairos-app-item-name`. **Peer dependency: `radix-ui`.** |
 | `OverflowMenu` | The only other control a row carries. Behaviour is Radix `DropdownMenu`: typeahead, arrow keys, Escape returning focus, and a menu that is never clipped by the table panel it opens inside. Placement lives on a wrapper Radix owns, so a rule your stylesheet writes about `.kairos-overflow-menu` styles the menu and cannot move it. A disabled item renders unavailable rather than vanishing; every item disabled renders the trigger unavailable. `folded` marks a header's secondary that the menu carries only below `900px`; a menu of nothing but folded items hides its trigger above that. `help` marks the one item that explains the menu instead of acting ("What do these do?"): it is drawn last, after any destructive item, behind its own rule, in smaller muted text after an ⓘ, and it does not keep a menu of folded items visible. `linkAs` takes the router's link for `href` items. **Peer dependency: `radix-ui`.** |
 | `DataTable` | Table on desktop, record cards below 768px. Sorting, paging, row selection, search and column visibility, all off `columns` plus a prop each. A column declares its role once and that drives the table, the card, and the order. Server-backed tables use `pageIndex`/`onPageChange`, `sort`/`onSortChange`, `manualPagination`, `manualSorting`, and `rowCount`; the caller owns fetching and ordering while the table keeps its accessible range and controls. `rowNavigation` opts into whole desktop-row navigation while preserving the identifier anchor, and `collapsibleCards` opts into collapsed detail cards that show every visible column when opened. |
 | `FilterBar` | The row above a record list that narrows it: a debounced search box and any number of segmented filters, collected into one `FilterState` the screen reads. It narrows nothing itself — what `overdue` means is the screen's. Not for sorting; the table header does that. |

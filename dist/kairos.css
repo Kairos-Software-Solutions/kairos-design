@@ -1638,7 +1638,7 @@ button.kairos-step {
   font-weight: 600;
 }
 
-/* What is inside, without opening it: `3 unpaid · TTD 536.72 outstanding`.
+/* What is inside, without opening it: `3 unpaid · TT$536.72 outstanding`.
    It wraps rather than truncating, because a summary cut off mid-word is a
    summary that says less than it was written to. */
 .kairos-disclosure-meta {
@@ -3663,7 +3663,7 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 
 /* A figure, anywhere.
 
-   `TTD 41,800.00` breaking after the decimal point puts `00` on the next line,
+   `TT$41,800.00` breaking after the decimal point puts `00` on the next line,
    and two lines read as two numbers. On an invoice that is commercial risk, so
    a figure holds one line and widens its column instead.
 
@@ -6981,9 +6981,9 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   overflow-wrap: anywhere;
   /* Epilogue's letters sit high in their line, so a centred line leaves them
      about 2px above the icon's middle. `kairos-product-name` has the same
-     correction. */
+     correction and the same override, for an app whose face needs none. */
   position: relative;
-  top: 0.125em;
+  top: var(--kairos-product-name-nudge, 0.125em);
 }
 
 /* Where you are: ticked and heavier, and it does not answer the pointer. */

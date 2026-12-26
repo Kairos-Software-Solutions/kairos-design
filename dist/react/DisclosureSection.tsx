@@ -7,7 +7,7 @@ export interface DisclosureSectionProps {
   /** The section's name: `Invoices`, `Payment link`, `Tax`. */
   heading: ReactNode;
   /**
-   * What is inside, readable without opening it: `3 unpaid · TTD 536.72
+   * What is inside, readable without opening it: `3 unpaid · TT$536.72
    * outstanding`, `No tax`, `Paid · 16 Oct 2026 · Cash`. The line is what
    * lets a closed section stay closed; one that says nothing has to be opened
    * to find out whether it mattered.
