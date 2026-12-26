@@ -99,6 +99,8 @@
 .kairos-overflow-trigger,
 .kairos-overflow-item,
 .kairos-account-trigger,
+.kairos-app-switcher-trigger,
+.kairos-app-item,
 .kairos-combobox-filter,
 .kairos-combobox-item,
 .kairos-sort-header,
@@ -6879,6 +6881,146 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 .kairos-account-email {
   color: var(--kairos-text-muted);
   font-size: var(--kairos-text-sm);
+}
+
+/* ==========================================================================
+   App switcher: the product name as the way to the other Kairos apps
+   (AppSwitcher, 0.24.0).
+
+   The lockup is the only thing here that takes up room, so it sits where it
+   sits without the switcher. The arrow hangs off its end, and the button is
+   laid behind both: across the whole plaque in the sidebar, and 44px tall
+   around the lockup in the top bar.
+   ========================================================================== */
+
+.kairos-app-switcher {
+  display: inline-flex;
+  min-width: 0;
+  /* Keeps the two layers below to themselves without becoming the box the
+     button is placed against: in the sidebar that is the plaque. */
+  isolation: isolate;
+}
+
+.kairos-sidebar-brand:has(.kairos-app-switcher),
+.kairos-app-switcher--topbar {
+  position: relative;
+}
+
+.kairos-app-switcher-face {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  min-width: 0;
+  pointer-events: none;
+}
+
+.kairos-app-switcher-arrow {
+  position: absolute;
+  top: calc(50% - 7px);
+  left: calc(100% + var(--kairos-space-sm));
+}
+
+.kairos-app-switcher-trigger {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The ground it lies on is ink, bone or an app's own, so the tint is made from
+   the name's colour, which is the one that shows on all of them. */
+.kairos-app-switcher-trigger:hover,
+.kairos-app-switcher-trigger[aria-expanded='true'] {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* Inside the box: the plaque is against the corner of the window, where a ring
+   outside it is cut off. */
+.kairos-app-switcher-trigger:focus-visible {
+  outline-color: currentColor;
+  outline-offset: calc(var(--kairos-focus-outline-w) * -1);
+  box-shadow: none;
+}
+
+/* Room for the arrow, so a control beside the name stops short of it. */
+.kairos-topbar-brand:has(.kairos-app-switcher) {
+  margin-right: var(--kairos-space-xl);
+}
+
+.kairos-app-switcher--topbar .kairos-app-switcher-trigger {
+  inset-block: calc((100% - var(--kairos-control-h-touch)) / 2);
+  inset-inline: calc(var(--kairos-space-sm) * -1) calc(var(--kairos-space-2xl) * -1);
+  border-radius: var(--kairos-radius-input);
+}
+
+/* The rows are the overflow menu's, with an icon and a tick. */
+.kairos-app-menu {
+  min-width: 220px;
+}
+
+.kairos-app-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--kairos-space-md);
+}
+
+.kairos-app-item-icon {
+  flex: none;
+}
+
+.kairos-app-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  /* Epilogue's letters sit high in their line, so a centred line leaves them
+     about 2px above the icon's middle. `kairos-product-name` has the same
+     correction. */
+  position: relative;
+  top: 0.125em;
+}
+
+/* Where you are: ticked and heavier, and it does not answer the pointer. */
+.kairos-app-item[aria-current='true'] {
+  cursor: default;
+  font-weight: 700;
+}
+
+.kairos-app-item[aria-current='true']:hover:not([data-disabled]) {
+  background: transparent;
+}
+
+.kairos-app-menu-rule {
+  height: var(--kairos-border-w);
+  margin: var(--kairos-space-2xs) 0;
+  background: var(--kairos-border-subtle);
+}
+
+/* The sheet's rows run out to the sheet's own padding, so their icons line up
+   under its title and the tick under its close. The second class outweighs
+   the dialog body's own cap on its children, which would stop them short. */
+.kairos-dialog-body > .kairos-app-list {
+  max-width: none;
+  margin: 0 calc(var(--kairos-space-md) * -1);
+  padding: 0;
+  list-style: none;
+}
+
+.kairos-app-list .kairos-app-item {
+  min-height: var(--kairos-control-h-touch);
+  font-size: var(--kairos-text-lg);
+}
+
+.kairos-app-list-home {
+  margin-top: var(--kairos-space-sm);
+  border-top: var(--kairos-border-w) solid var(--kairos-border-subtle);
+  padding-top: var(--kairos-space-sm);
 }
 
 /* ==========================================================================

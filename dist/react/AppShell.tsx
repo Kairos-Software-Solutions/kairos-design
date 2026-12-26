@@ -1,6 +1,7 @@
 'use client';
 
 import type { ElementType, ReactNode } from 'react';
+import AppSwitcher, { type AppSwitcherList } from './AppSwitcher';
 import ProductLockup from './ProductLockup';
 import ThemeToggle, { ThemeSetting } from './theme';
 
@@ -104,6 +105,12 @@ export interface SidebarProps {
   /** The product name on the brand plaque, under the Kairos lockup. */
   product: ReactNode;
   /**
+   * The person's other Kairos apps, which makes the product name the button
+   * that lists them. Leave it out, or pass a list with no other app in it, and
+   * the name is drawn as it always was. Pass the same value to `TopBar`.
+   */
+  appSwitcher?: AppSwitcherList | null;
+  /**
    * The accessible name for the navigation region. `Primary` unless the app
    * has a second one — a control plane beside a tenant app — in which case
    * name both, because two regions called `Primary` are two the same.
@@ -126,6 +133,7 @@ export interface SidebarProps {
 
 export function Sidebar({
   product,
+  appSwitcher,
   label = 'Primary',
   themeSetting = true,
   footer,
@@ -137,7 +145,7 @@ export function Sidebar({
           whichever variant the rest of the page is hiding. `BrandLockup`
           renders both and the stylesheet picks. */}
       <div className="kairos-sidebar-brand">
-        <ProductLockup product={product} />
+        {appSwitcher ? <AppSwitcher product={product} {...appSwitcher} /> : <ProductLockup product={product} />}
       </div>
 
       <nav className="kairos-sidebar-nav" aria-label={label}>
@@ -205,6 +213,8 @@ export function NavLink({ href, current, as, icon, children }: NavLinkProps) {
 
 export interface TopBarProps {
   product: ReactNode;
+  /** The same list `Sidebar` takes. Here the name opens it as a sheet. */
+  appSwitcher?: AppSwitcherList | null;
   /**
    * A control in the top bar: a company switcher, an environment selector.
    * Its presence is what applies `--switcher`, so the bar does not reserve
@@ -220,11 +230,15 @@ export interface TopBarProps {
  * gone and this is the only Kairos mark on the screen. A bar that printed the
  * product name alone left a phone with no brand on it at all.
  */
-export function TopBar({ product, switcher }: TopBarProps) {
+export function TopBar({ product, appSwitcher, switcher }: TopBarProps) {
   return (
     <header className={['kairos-topbar', switcher && 'kairos-topbar--switcher'].filter(Boolean).join(' ')}>
       <span className="kairos-topbar-brand">
-        <ProductLockup product={product} />
+        {appSwitcher ? (
+          <AppSwitcher product={product} {...appSwitcher} placement="topbar" />
+        ) : (
+          <ProductLockup product={product} />
+        )}
       </span>
       {switcher}
     </header>

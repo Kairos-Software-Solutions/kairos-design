@@ -78,22 +78,24 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   );
 });
 
-test("the packed files include only the approved components and styles through 0.22", () => {
+test("the packed files include only the approved components and styles through 0.24", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
+  // 0.24.0 adds the app switcher.
   // 0.21.0 adds the side panel, the checkout parts and the visible-viewport hook.
   const expected = [
     ...before,
     'dist/brand.css',
     'dist/react/Accordion.tsx',
     'dist/react/AccountMenu.tsx',
+    'dist/react/AppSwitcher.tsx',
     'dist/react/OrderSummary.tsx',
     'dist/react/Sheet.tsx',
     'dist/react/viewport.ts',
   ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 48);
+  assert.equal(actual.length, 49);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });
@@ -348,4 +350,17 @@ test('the docs describe 0.23.0', () => {
   const manifest = read('docs', 'kairos-ui.md');
   assert.ok(manifest.includes('`--kairos-shadow-press`'), 'the manifest names --kairos-shadow-press');
   assert.ok(!manifest.includes('The stamp is inside the box'), 'the manifest no longer describes the inside band');
+});
+
+test('the docs describe 0.24.0', () => {
+  const adoption = read('docs', 'adoption.md');
+  assert.ok(adoption.includes('Upgrading to 0.24.0'), 'docs/adoption.md has an "Upgrading to 0.24.0" heading');
+  assert.ok(adoption.indexOf('Upgrading to 0.24.0') < adoption.indexOf('Upgrading to 0.23.0'), '0.24.0 sits above 0.23.0');
+  assert.match(read('docs', 'decisions.md'), /^#+ .*0\.24\.0.*$/m, 'docs/decisions.md has a 0.24.0 heading');
+  const row = read('docs', 'kairos-ui.md').split('\n').find((line) => line.startsWith('| `AppSwitcher` |'));
+  for (const needle of ['appSwitcher', 'apps', 'home', 'currentKey', '`app`']) assert.ok(row?.includes(needle), `the AppSwitcher row names ${needle}`);
+  // The icon names are the contract with Account, which sends them.
+  const source = read('dist', 'react', 'AppSwitcher.tsx');
+  const icons = [...source.slice(source.indexOf('const ICONS')).matchAll(/^ {2}(\w+): \(/gm)].map((m) => m[1]);
+  assert.deepEqual(icons, ['mail', 'books', 'store', 'calendar', 'meetings', 'home', 'app']);
 });
