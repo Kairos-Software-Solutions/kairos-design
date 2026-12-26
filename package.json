@@ -23,6 +23,7 @@
   "files": [
     "dist",
     "bin",
+    "docs/adoption.md",
     "docs/kairos-ui.md"
   ],
   "sideEffects": [

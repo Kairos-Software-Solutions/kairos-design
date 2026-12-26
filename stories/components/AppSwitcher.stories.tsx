@@ -177,6 +177,28 @@ export const OneApp: Story = {
   },
 };
 
+/**
+ * An app whose typeface needs no nudge says so once, on the root, and the names
+ * in the list follow it as the product name does. The list is drawn outside the
+ * app's frame, so the setting has to reach it there. In 0.24.0 it did not.
+ */
+export const NoNudge: Story = {
+  globals: DESK,
+  beforeEach: () => {
+    document.documentElement.style.setProperty('--kairos-product-name-nudge', '0px');
+    return () => {
+      document.documentElement.style.removeProperty('--kairos-product-name-nudge');
+    };
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(trigger(canvasElement, '.kairos-sidebar'));
+    const menu = await screen.findByRole('menu');
+    const names = [canvasElement.querySelector('.kairos-sidebar .kairos-product-name')!, ...menu.querySelectorAll('.kairos-app-item-name')];
+    await expect(names).toHaveLength(7);
+    for (const name of names) await expect(getComputedStyle(name).top).toBe('0px');
+  },
+};
+
 const NO_ANSWER: AppSwitcherList = { ...LIST, apps: [] };
 
 /** Account did not answer: one line, Kairos Home, and no rule above it. */

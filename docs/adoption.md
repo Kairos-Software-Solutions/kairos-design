@@ -82,6 +82,16 @@ still better, because a cell that holds a code is text and does not add up.
 Books keeps the wrapper that makes the business's zone a required argument.
 Mailkit deletes nothing, and its dates lose the leading zero.
 
+**The app list's names follow `--kairos-product-name-nudge`.** That setting
+moves the product name down to suit the typeface, and the names in the app list
+had the same move with no way to change it. An app that does not set it sees no
+difference. Calendar sets it to `0px`, so Calendar can delete its
+`.kairos-app-item-name { top: 0; }`.
+
+**This file ships in the package**, at
+`node_modules/kairos-design/docs/adoption.md`. `decisions.md` does not, so its
+links work only in the repository.
+
 **Two smaller changes.** A zone the runtime does not know falls back to
 `America/Port_of_Spain`, where it used to fall back to the server's own zone.
 Decimal places now follow ISO 4217 for every currency, so an Indonesian or

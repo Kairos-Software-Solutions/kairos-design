@@ -6981,9 +6981,9 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   overflow-wrap: anywhere;
   /* Epilogue's letters sit high in their line, so a centred line leaves them
      about 2px above the icon's middle. `kairos-product-name` has the same
-     correction. */
+     correction and the same override, for an app whose face needs none. */
   position: relative;
-  top: 0.125em;
+  top: var(--kairos-product-name-nudge, 0.125em);
 }
 
 /* Where you are: ticked and heavier, and it does not answer the pointer. */
