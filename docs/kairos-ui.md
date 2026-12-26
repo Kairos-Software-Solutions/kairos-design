@@ -12,8 +12,8 @@ Tokens      dist/tokens.css        --kairos-*, light and dark
 Base        dist/base.css          element defaults, optional
 Brand       dist/brand.css         the Brand Scale, optional; on with <html data-scale="brand">
 Components  dist/kairos.css        the kairos-* class vocabulary
-Money       dist/format/money.ts   TTD 8,500.00
-Dates       dist/format/dates.ts   24 Aug 2026
+Money       dist/format/money.ts   TT$8,500.00, or TTD 8,500.00 in an export
+Dates       dist/format/dates.ts   3 Dec 2026
 React       dist/react/            components emitting the classes above
 Preview     docs/preview.html      every component, both themes
 Emit        kairos-design emit     writes the CSS into a surface with no bundler
@@ -650,8 +650,26 @@ Claim one by building it. Add its row above in the same change.
 
 | Module | Exports | Use for |
 | --- | --- | --- |
-| `format/money.ts` | `formatMoney`, `formatMinor`, `toMinor`, `fromMinor`, `toMinorOrNull`, `parseAmountFilter` | Every amount a person reads or a form accepts |
-| `format/dates.ts` | `formatDate`, `formatDateTime`, `formatTime`, `formatDateRange`, `dateInputHint`, `fromSeconds` | Every date a person reads |
+| `format/money.ts` | `formatMoney`, `formatMinor`, `formatSourceMoney`, `toMinor`, `fromMinor`, `toMinorOrNull`, `parseAmountFilter` | Every amount a person reads or a form accepts |
+| `format/dates.ts` | `formatDate`, `formatDateTime`, `formatDateAtTime`, `formatTime`, `formatDateRange`, `dateInputHint`, `fromSeconds` | Every date a person reads |
+
+| Call | Prints |
+| --- | --- |
+| `formatMoney(1234.5)` | `TT$1,234.50` |
+| `formatMoney(1234.5, 'USD')` | `US$1,234.50` |
+| `formatMoney(-1234.5)` | `−TT$1,234.50`, with the true minus (U+2212) |
+| `formatMoney(0.005, 'TTD', { unitPrice: true })` | `TT$0.005`, up to six places |
+| `formatMoney(1234.5, 'TTD', { style: 'code' })` | `TTD 1,234.50` |
+| `formatMoney(-1234.5, 'TTD', { style: 'code' })` | `-TTD 1,234.50`, with a hyphen |
+| `formatDate('2026-12-03')` | `3 Dec 2026` |
+| `formatDateTime('2026-12-03T18:58:00Z')` | `3 Dec 2026, 2:58 pm` |
+| `formatDateAtTime('2026-11-26T03:00:00Z')` | `25 Nov 2026 at 11:00 pm` |
+
+Use `{ style: 'code' }` in every export and in any table that mixes currencies.
+`formatMinor` and `formatSourceMoney` take it too. A currency with no symbol of
+its own in `money.ts` prints its code, `BBD 1,234.50`, so a bare `$` never
+appears. The formatters write their own minus sign. Do not put one in front of
+them.
 
 Exact amounts live in integer minor units, never a float. Dates name their
 month, because `08/01/2026` is 8 January to a T&T reader and 1 August to a US

@@ -78,9 +78,10 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   );
 });
 
-test("the packed files include only the approved components and styles through 0.24", () => {
+test("the packed files include only the approved components and styles through 0.25", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
+  // 0.25.0 adds no file.
   // 0.24.0 adds the app switcher.
   // 0.21.0 adds the side panel, the checkout parts and the visible-viewport hook.
   const expected = [
@@ -363,4 +364,14 @@ test('the docs describe 0.24.0', () => {
   const source = read('dist', 'react', 'AppSwitcher.tsx');
   const icons = [...source.slice(source.indexOf('const ICONS')).matchAll(/^ {2}(\w+): \(/gm)].map((m) => m[1]);
   assert.deepEqual(icons, ['mail', 'books', 'store', 'calendar', 'meetings', 'home', 'app']);
+});
+
+test('the docs describe 0.25.0', () => {
+  const adoption = read('docs', 'adoption.md');
+  assert.ok(adoption.includes('Upgrading to 0.25.0'), 'docs/adoption.md has an "Upgrading to 0.25.0" heading');
+  assert.ok(adoption.indexOf('Upgrading to 0.25.0') < adoption.indexOf('Upgrading to 0.24.0'), '0.25.0 sits above 0.24.0');
+  for (const needle of ["{ style: 'code' }", '{ unitPrice: true }', 'formatDateAtTime', '−TT$1,234.50', 'TTD 1,234.50']) assert.ok(adoption.includes(needle), `the upgrade section names ${needle}`);
+  assert.match(read('docs', 'decisions.md'), /^#+ .*0\.25\.0.*$/m, 'docs/decisions.md has a 0.25.0 heading');
+  const manifest = read('docs', 'kairos-ui.md');
+  for (const needle of ['`formatDateAtTime`', '`TT$1,234.50`', '`3 Dec 2026, 2:58 pm`']) assert.ok(manifest.includes(needle), `the manifest names ${needle}`);
 });

@@ -1,9 +1,11 @@
 /**
  * One date format for every Kairos app.
  *
- * `money.ts` beside it is the model: it centralises `Intl.NumberFormat('en-TT',
- * { currencyDisplay: 'code' })` and is why `TTD 8,800.00` reads the same on
- * every screen. Dates had no equivalent, and drifted to five formats — ISO on
+ * `3 Dec 2026` and `3 Dec 2026, 2:58 pm`: the day as it is said, with no
+ * leading zero, and am or pm in lower case.
+ *
+ * `money.ts` beside it is the model: one module, and `TT$8,800.00` reads the
+ * same on every screen. Dates had no equivalent, and drifted to five formats — ISO on
  * list screens, `24 Aug 2026, 2:03 pm` on exports and notifications,
  * `24/08/2026, 2:14:15 pm` in a report footer, a bare `06:07 PM` on documents,
  * and `08/01/2026` from native date inputs following the browser locale.
@@ -37,14 +39,16 @@ export function fromSeconds(seconds: number): Date {
 
 /**
  * A date or timestamp that names no zone — `2026-08-01` or
- * `2027-02-13 00:00:00`, both of which Invoice Ninja returns. It already
+ * `2027-02-13 00:00:00`, both of which Invoice Ninja returns, and
+ * `2026-11-19 14:53:12.345678`, which Frappe writes. It already
  * states the business's own wall clock, so converting it to a zone moves it:
  * parsed as UTC and shifted to Port of Spain, `2027-02-13 00:00:00` renders as
  * the evening of 12 February, a day earlier than the schedule it describes.
  */
-const NAIVE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/;
+const NAIVE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?$/;
 
-function toDate(value: DateInput): { date: Date; zoned: boolean } | null {
+function toDate(value: DateInput | null | undefined): { date: Date; zoned: boolean } | null {
+  if (value === null || value === undefined) return null;
   if (value instanceof Date) {
     return Number.isNaN(value.getTime()) ? null : { date: value, zoned: true };
   }
@@ -54,21 +58,19 @@ function toDate(value: DateInput): { date: Date; zoned: boolean } | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
 
-  // Built from its own components rather than handed to `new Date`, because
-  // that constructor reads the two naive forms in two different zones: a
-  // date-only `2026-08-01` is parsed as UTC per the spec, while
-  // `2026-08-01 00:00:00` is parsed as local. Formatting then applies the
-  // local zone to both, so west of UTC the date-only form came out a day
-  // early — `01 Aug 2026` printed as `31 Jul 2026`, and a due date on an
-  // invoice was off by one for every reader in Port of Spain. Parsed here as
-  // local, the two forms agree and the conversion genuinely cancels.
+  // Built from its own components, as UTC, and read back as UTC by `partsOf`.
+  // `new Date(text)` reads the two naive forms in two different zones, which
+  // once printed an invoice's due date a day early in Port of Spain. The
+  // machine's own zone is no better: a server in a country that moves its
+  // clocks has an hour each spring that does not exist, and would print
+  // another one for it.
   const naive = NAIVE.exec(trimmed);
   if (naive) {
     const [, y, mo, d, hh = '0', mm = '0', ss = '0'] = naive;
-    const date = new Date(+y, +mo - 1, +d, +hh, +mm, +ss);
-    // `new Date(99, ...)` means 1999. Four-digit years below 100 are not real
-    // here, but the constructor's remapping is silent, so it is closed off.
-    date.setFullYear(+y);
+    const date = new Date(Date.UTC(+y, +mo - 1, +d, +hh, +mm, +ss));
+    // `Date.UTC(99, ...)` means 1999. Four-digit years below 100 are not real
+    // here, but the remapping is silent, so it is closed off.
+    if (+y < 100) date.setUTCFullYear(+y);
     return Number.isNaN(date.getTime()) ? null : { date, zoned: false };
   }
 
@@ -77,45 +79,81 @@ function toDate(value: DateInput): { date: Date; zoned: boolean } | null {
   return { date: parsed, zoned: true };
 }
 
-function format(value: DateInput, options: Intl.DateTimeFormatOptions, timeZone: string): string | null {
+/**
+ * Written down rather than asked of `Intl`: `en-GB` abbreviates September to
+ * four letters where every other month takes three, and which space it puts
+ * before `pm` depends on the runtime's version.
+ */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function clockIn(timeZone: string): Intl.DateTimeFormat {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    calendar: 'gregory',
+    numberingSystem: 'latn',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+}
+
+/** The day and the time a value states on the business's clock, in words. */
+function partsOf(value: DateInput | null | undefined, timeZone: string): { day: string; time: string } | null {
   const parsed = toDate(value);
   if (!parsed) return null;
-  // A naive value is read back in the same zone it was parsed in, so no
-  // conversion is applied and the wall clock it states is what prints.
-  const resolved: Intl.DateTimeFormatOptions = parsed.zoned ? { ...options, timeZone } : options;
+  let clock: Intl.DateTimeFormat;
   try {
-    return tidy(new Intl.DateTimeFormat('en-GB', resolved).format(parsed.date));
+    // A naive value was read as UTC, so read back as UTC it prints the wall
+    // clock it states.
+    clock = clockIn(parsed.zoned ? timeZone : 'UTC');
   } catch {
-    return tidy(new Intl.DateTimeFormat('en-GB', options).format(parsed.date));
+    // A zone this runtime does not know. The default, never the machine's own.
+    clock = clockIn(BUSINESS_TIME_ZONE);
   }
+  const read: Partial<Record<Intl.DateTimeFormatPartTypes, string>> = {};
+  for (const part of clock.formatToParts(parsed.date)) read[part.type] = part.value;
+  const hour = Number(read.hour) % 24;
+  return {
+    day: `${Number(read.day)} ${MONTHS[Number(read.month) - 1]} ${read.year}`,
+    time: `${hour % 12 || 12}:${read.minute} ${hour < 12 ? 'am' : 'pm'}`,
+  };
 }
 
-function tidy(formatted: string): string {
-  return formatted
-    // `en-GB` writes `24 Aug 2026 at 2:03 pm`; the brand's register is plainer.
-    .replace(' at ', ', ')
-    // It also abbreviates September to four letters where every other month
-    // takes three, which shifts the year by a character down a date column.
-    .replace('Sept ', 'Sep ');
-}
-
-/** `24 Aug 2026`. The one date format. */
-export function formatDate(value: DateInput, timeZone: string = BUSINESS_TIME_ZONE): string | null {
-  return format(value, { day: '2-digit', month: 'short', year: 'numeric' }, timeZone);
+/** `24 Aug 2026`, `3 Dec 2026`. The one date format. */
+export function formatDate(
+  value: DateInput | null | undefined,
+  timeZone: string = BUSINESS_TIME_ZONE,
+): string | null {
+  return partsOf(value, timeZone)?.day ?? null;
 }
 
 /** `24 Aug 2026, 2:03 pm`. The one date-and-time format. */
-export function formatDateTime(value: DateInput, timeZone: string = BUSINESS_TIME_ZONE): string | null {
-  return format(
-    value,
-    { day: '2-digit', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true },
-    timeZone,
-  );
+export function formatDateTime(
+  value: DateInput | null | undefined,
+  timeZone: string = BUSINESS_TIME_ZONE,
+): string | null {
+  const parts = partsOf(value, timeZone);
+  return parts && `${parts.day}, ${parts.time}`;
+}
+
+/** `25 Nov 2026 at 11:00 pm`, for a sentence that says when something happens. */
+export function formatDateAtTime(
+  value: DateInput | null | undefined,
+  timeZone: string = BUSINESS_TIME_ZONE,
+): string | null {
+  const parts = partsOf(value, timeZone);
+  return parts && `${parts.day} at ${parts.time}`;
 }
 
 /** `2:03 pm`, for a line that has already said which day it means. */
-export function formatTime(value: DateInput, timeZone: string = BUSINESS_TIME_ZONE): string | null {
-  return format(value, { hour: 'numeric', minute: '2-digit', hour12: true }, timeZone);
+export function formatTime(
+  value: DateInput | null | undefined,
+  timeZone: string = BUSINESS_TIME_ZONE,
+): string | null {
+  return partsOf(value, timeZone)?.time ?? null;
 }
 
 /**
@@ -124,8 +162,8 @@ export function formatTime(value: DateInput, timeZone: string = BUSINESS_TIME_ZO
  * date.
  */
 export function formatDateRange(
-  from: DateInput,
-  to: DateInput,
+  from: DateInput | null | undefined,
+  to: DateInput | null | undefined,
   timeZone: string = BUSINESS_TIME_ZONE,
 ): string | null {
   const start = formatDate(from, timeZone);

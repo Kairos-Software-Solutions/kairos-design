@@ -131,7 +131,7 @@ export const Paykit: Story = {
       <div className="kairos-stack kairos-stack--xl">
         <PageHeader
           title="Invoices"
-          description="5 open · TTD 4,342,550.00 outstanding."
+          description="5 open · TT$4,342,550.00 outstanding."
           actions={<Button variant="primary">New invoice</Button>}
         />
         <DataTable
@@ -195,7 +195,7 @@ export const Filtered: Story = {
             kicker="All customers"
             kickerHref="#"
             title="Invoices"
-            description="5 open · TTD 4,342,550.00 outstanding."
+            description="5 open · TT$4,342,550.00 outstanding."
             actions={<Button variant="primary">New invoice</Button>}
           />
 
