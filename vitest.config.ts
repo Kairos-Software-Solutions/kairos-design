@@ -32,7 +32,9 @@ export default defineConfig({
         // file fails to import before a single test runs. Pre-bundling
         // converts it once. This has to sit on the project rather than the
         // root config, because the project is what serves the browser.
-        optimizeDeps: { include: ['aria-query', 'lz-string', 'dequal', 'pretty-format'] },
+        // `react-dom/server` is the menu's first-paint story. Found halfway
+        // through a cold run, it would be bundled then and reload the page.
+        optimizeDeps: { include: ['aria-query', 'lz-string', 'dequal', 'pretty-format', 'react-dom/server'] },
         test: {
           name: 'stories',
           browser: {

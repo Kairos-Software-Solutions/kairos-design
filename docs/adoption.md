@@ -18,6 +18,77 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.26.0
+
+A menu can have headings that fold, and a phone can have a Menu button that
+opens the same list. See "One menu on a laptop and a phone, 0.26.0" in
+[decisions.md](decisions.md) and the `NavSection`, `NavMenu` and
+`navFoldsScript` rows in [kairos-ui.md](kairos-ui.md). Minor: under 0.x,
+`^0.25.0` and earlier ranges stop below it, so an app gets it only when it
+bumps.
+
+**Nothing changes until an app uses the new parts.** No existing class or
+component moved.
+
+To adopt them:
+
+1. Put the script in `<head>`, beside the theme's, with a storage key of the
+   app's own. `<html>` already has `suppressHydrationWarning` for the theme.
+
+   ```tsx
+   <script dangerouslySetInnerHTML={{ __html: navFoldsScript('shop.menu') }} />
+   ```
+
+2. Write the list once, as a component of the app's:
+
+   ```tsx
+   function MenuList({ path }: { path: string }) {
+     return (
+       <>
+         <NavGroup>
+           <NavLink as={Link} href="/" current={path === '/'}>Home</NavLink>
+         </NavGroup>
+         <NavSection id="catalogue" label="Catalogue" current={path.startsWith('/products')}>
+           <NavLink as={Link} href="/products" current={path === '/products'}>Products</NavLink>
+         </NavSection>
+       </>
+     );
+   }
+   ```
+
+3. Draw it in both places:
+
+   ```tsx
+   <Sidebar product="Shop" footer={foot}><MenuList path={path} /></Sidebar>
+   <TopBar
+     product="Shop"
+     switcher={<NavMenu pathname={path} foot={foot}><MenuList path={path} /></NavMenu>}
+   />
+   ```
+
+- **Give `pathname` the router's path,** `usePathname()` in Next. The menu
+  closes when it changes, so it stays up until the chosen page arrives. Dim the
+  pressed link meanwhile with `useLinkStatus`, as the sidebar does.
+- **An app whose sidebar starts at another width** passes it as `closeFrom` and
+  hides the button there itself. `TopBar` hides a bar that holds only the Menu
+  button from 900px. A bar with more in it is the app's to hide.
+- **A control at the foot that opens a dialog** closes the menu first:
+  `foot={(close) => …}`.
+- **Show only what the person may open.** The parts draw what they are given
+  and check nothing.
+- **If page changes use view transitions,** name the open dialog and its scrim
+  in the app's stylesheet, or the page's cross-fade is drawn over the menu as it
+  closes. Books does this in `globals.css`.
+- **A content security policy** that refuses inline styles stops the rule that
+  folds a section before the page has woken. The section then folds a moment
+  later.
+
+What an app can delete: Books' `NavigationSection`, `useFoldedSections`,
+`sidebar-memory.ts` and `PhoneMenu`'s button and closing rules, with their
+styles. Pass Books' own key, `paykit.sidebar.sections`, and people keep their
+folds, because the stored list is the same. Its headings become 36px high in the
+sidebar, from 44px.
+
 ## Upgrading to 0.25.0
 
 **What the formatters print changes, in every app, with no code change.** Money

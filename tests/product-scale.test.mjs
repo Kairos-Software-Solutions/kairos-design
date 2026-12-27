@@ -267,7 +267,7 @@ const buttonMoved0_23 = (selector, prop) =>
 const EASED_0_23 = new Set([
   ...[
     'theme-toggle', 'wizard-step', 'wizard-step-marker', 'step', 'collapsible-card-summary', 'disclosure-summary',
-    'bottom-nav-link', 'kicker-link', 'auth-link', 'nav-link', 'nav-sheet-row', 'tab', 'subnav-link',
+    'bottom-nav-link', 'kicker-link', 'auth-link', 'nav-link', 'nav-section-header', 'nav-menu-trigger', 'nav-sheet-row', 'tab', 'subnav-link',
     'overflow-trigger', 'overflow-item', 'account-trigger', 'app-switcher-trigger', 'app-item', 'combobox-filter', 'combobox-item', 'sort-header',
     'record-link', 'record-row', 'record-card', 'record-open', 'record-open-label', 'inline-action',
     'segmented-option', 'segmented-link', 'tile', 'select-card', 'order-tag-remove', 'summary-fold-row',

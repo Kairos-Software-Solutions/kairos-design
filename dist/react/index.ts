@@ -133,6 +133,12 @@ export type {
   BottomNavLinkProps,
 } from './AppShell';
 
+export { default as NavSection } from './NavSection';
+export type { NavSectionProps } from './NavSection';
+export { default as NavMenu } from './NavMenu';
+export type { NavMenuProps, NavMenuContent } from './NavMenu';
+export { navFoldsScript } from './navFolds';
+
 export { default as SectionTag } from './SectionTag';
 export type { SectionTagProps } from './SectionTag';
 

@@ -97,6 +97,8 @@ const preview: Preview = {
         desk: { name: '1100 — desk', styles: { width: '1100px', height: '900px' } },
         /* Over 1200: the widest main padding. */
         wide: { name: '1280 — wide', styles: { width: '1280px', height: '900px' } },
+        /* A real laptop window rather than a boundary, for how much of a menu fits. */
+        laptop: { name: '1440 — laptop', styles: { width: '1440px', height: '900px' } },
       },
     },
   },
