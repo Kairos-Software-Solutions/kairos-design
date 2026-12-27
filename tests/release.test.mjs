@@ -78,9 +78,10 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   );
 });
 
-test("the packed files include only the approved components and styles through 0.25", () => {
+test("the packed files include only the approved components and styles through 0.26", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
+  // 0.26.0 adds the menu's folding headings and the phone's Menu button.
   // 0.25.0 adds the upgrade notes, so an app can read them from node_modules.
   // 0.24.0 adds the app switcher.
   // 0.21.0 adds the side panel, the checkout parts and the visible-viewport hook.
@@ -90,14 +91,17 @@ test("the packed files include only the approved components and styles through 0
     'dist/react/Accordion.tsx',
     'dist/react/AccountMenu.tsx',
     'dist/react/AppSwitcher.tsx',
+    'dist/react/NavMenu.tsx',
+    'dist/react/NavSection.tsx',
     'dist/react/OrderSummary.tsx',
     'dist/react/Sheet.tsx',
+    'dist/react/navFolds.ts',
     'dist/react/viewport.ts',
     'docs/adoption.md',
   ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 50);
+  assert.equal(actual.length, 53);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });
@@ -375,4 +379,14 @@ test('the docs describe 0.25.0', () => {
   assert.match(read('docs', 'decisions.md'), /^#+ .*0\.25\.0.*$/m, 'docs/decisions.md has a 0.25.0 heading');
   const manifest = read('docs', 'kairos-ui.md');
   for (const needle of ['`formatDateAtTime`', '`TT$1,234.50`', '`3 Dec 2026, 2:58 pm`']) assert.ok(manifest.includes(needle), `the manifest names ${needle}`);
+});
+
+test('the docs describe 0.26.0', () => {
+  const adoption = read('docs', 'adoption.md');
+  assert.ok(adoption.includes('Upgrading to 0.26.0'), 'docs/adoption.md has an "Upgrading to 0.26.0" heading');
+  assert.ok(adoption.indexOf('Upgrading to 0.26.0') < adoption.indexOf('Upgrading to 0.25.0'), '0.26.0 sits above 0.25.0');
+  for (const needle of ['navFoldsScript(', '<NavSection id=', '<NavMenu pathname=', 'closeFrom', 'foot={(close)', 'suppressHydrationWarning']) assert.ok(adoption.includes(needle), `the upgrade section names ${needle}`);
+  assert.match(read('docs', 'decisions.md'), /^#+ .*0\.26\.0.*$/m, 'docs/decisions.md has a 0.26.0 heading');
+  const manifest = read('docs', 'kairos-ui.md');
+  for (const row of ['`kairos-nav-section`', '`kairos-nav-menu`', '`NavSection`', '`NavMenu`', '`navFoldsScript`']) assert.ok(manifest.includes(`| ${row}`), `the manifest has a ${row} row`);
 });

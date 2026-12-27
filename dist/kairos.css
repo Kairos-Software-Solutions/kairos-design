@@ -93,6 +93,8 @@
 .kairos-kicker-link,
 .kairos-auth-link,
 .kairos-nav-link,
+.kairos-nav-section-header,
+.kairos-nav-menu-trigger,
 .kairos-nav-sheet-row,
 .kairos-tab,
 .kairos-subnav-link,
@@ -2878,6 +2880,129 @@ textarea.kairos-input-field {
   font-weight: 700;
 }
 
+/* Menu headings that fold (NavSection), and the phone's Menu button with the
+   sheet it opens (NavMenu), 0.26.0.
+
+   A heading is a whole row, so the press is the row and not the chevron. In the
+   sidebar it is as high as a link, which is what lets sixteen links under three
+   headings fit a 900px window; a finger gets the taller row below. The rule
+   that folds a section before the page has woken is written by `NavSection`,
+   beside the section, because only the app knows its ids. */
+.kairos-nav-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.kairos-nav-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kairos-space-sm);
+  width: 100%;
+  min-height: var(--kairos-nav-row-h);
+  margin: 0;
+  padding: 0 var(--kairos-space-md);
+  border: var(--kairos-border-w) solid transparent;
+  border-radius: var(--kairos-radius-button);
+  background: transparent;
+  color: var(--kairos-text-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* The row has the padding, so the words start where a link's icon does. The
+   typed face sits high in its line, so the words are centred by their capitals:
+   in an app's 12px they were 1.7px above the chevron. */
+.kairos-nav-section-header > .kairos-nav-group {
+  min-width: 0;
+  padding: 0;
+  text-box: trim-both cap alphabetic;
+  color: inherit;
+}
+
+.kairos-nav-section-header:hover:not([aria-disabled='true']) {
+  background: var(--kairos-elevated);
+  border-color: var(--kairos-border);
+  color: var(--kairos-text);
+}
+
+.kairos-nav-section-header[aria-disabled='true'] {
+  cursor: default;
+}
+
+.kairos-nav-section-chevron {
+  flex: none;
+  transition-property: var(--kairos-state-properties), transform, opacity;
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
+}
+
+.kairos-nav-section-header[aria-expanded='false'] .kairos-nav-section-chevron {
+  transform: rotate(-90deg);
+}
+
+.kairos-nav-section-header[aria-disabled='true'] .kairos-nav-section-chevron {
+  opacity: 0.35;
+}
+
+.kairos-nav-section-links {
+  display: flex;
+  flex-direction: column;
+}
+
+.kairos-nav-section-links[hidden] {
+  display: none;
+}
+
+.kairos-nav-menu-trigger {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--kairos-control-h-touch);
+  height: var(--kairos-control-h-touch);
+  padding: 0;
+  border: var(--kairos-border-w) solid var(--kairos-border);
+  border-radius: var(--kairos-radius-button);
+  background: var(--kairos-surface);
+  color: var(--kairos-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.kairos-nav-menu-trigger:hover,
+.kairos-nav-menu-trigger[aria-expanded='true'] {
+  background: var(--kairos-elevated);
+}
+
+/* The sidebar's list at a thumb's size, whatever the pointer is. The rows reach
+   past the body by their own padding on both sides, so their icons, and not
+   their boxes, line up under the title. The parent is named to outweigh the
+   body's rule that keeps its children inside it. */
+.kairos-dialog-body > .kairos-nav-menu {
+  max-width: none;
+  margin-inline: calc(var(--kairos-space-md) * -1);
+}
+
+.kairos-nav-menu :is(.kairos-nav-link, .kairos-nav-section-header) {
+  min-height: var(--kairos-control-h-touch);
+}
+
+.kairos-nav-menu .kairos-nav-link {
+  font-size: var(--kairos-text-body);
+}
+
+.kairos-nav-menu-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kairos-space-sm);
+  margin-top: var(--kairos-space-md);
+  padding-top: var(--kairos-space-md);
+  border-top: var(--kairos-border-w) solid var(--kairos-rule-frame);
+}
+
 /* Tabs (Radix) — used in the company settings form */
 .kairos-tabs-list {
   display: flex;
@@ -4613,6 +4738,10 @@ th[aria-sort='descending'] .kairos-sort-header::after {
       min-height: var(--kairos-row-h);
     }
   
+  .kairos-nav-section-header {
+      min-height: var(--kairos-row-h);
+    }
+
   .kairos-icon-action,
     .kairos-overflow-trigger {
       min-width: 44px;
@@ -4740,6 +4869,11 @@ th[aria-sort='descending'] .kairos-sort-header::after {
     }
 
   .kairos-app-shell:has(.kairos-sidebar) .kairos-topbar:not(:has(> :not(.kairos-topbar-brand, .kairos-account-trigger--compact))) {
+      display: none;
+    }
+
+  /* The same for a bar whose only control is the phone's Menu button. */
+  .kairos-app-shell:has(.kairos-sidebar) .kairos-topbar:has(> .kairos-topbar-brand + .kairos-nav-menu-trigger:last-child) {
       display: none;
     }
 }

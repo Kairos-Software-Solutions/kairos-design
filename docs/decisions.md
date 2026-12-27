@@ -2049,3 +2049,38 @@ email and the receipt used this package, which printed the code.
 - **A date with no zone is read as UTC and printed as UTC.** It used to go
   through the machine's own zone. A server in New York has no 2:30 am on the day
   its clocks go forward, and printed 3:30.
+
+## One menu on a laptop and a phone, 0.26.0
+
+The owner, 2026-12-27: Account's side menu hides most of its pages behind other
+pages, and a phone should have an openable menu with headings that fold, as
+Books has. Account would have been the second copy of Books' code, with the
+Commerce shop app and Mailkit after it. The plan is `screens-and-journeys` in
+kairos-plans. The behaviour is Books' ADR 0023, moved here.
+
+- **The heading with the current page cannot fold.** The marked link is then
+  always in view. It is `aria-disabled` and not `disabled`, so a keyboard still
+  reaches it. A fold stored for it is kept, and applies again on another page.
+- **The folds are on `<html>`, not on the app's frame.** Books puts them on a
+  wrapper that lives as long as the app. Account draws its frame again for each
+  page, which would lose them, and a sheet is outside the frame in any app.
+  `<html>` serves all three, and the script sits in `<head>` with the theme's.
+- **Each section writes its own fold rule.** Before the page has woken only CSS
+  can fold a section, and a stylesheet cannot match one attribute's value
+  against another's. Books listed its three ids by hand. Here the app gives the
+  id, so the rule is written beside the section, in a `<style>` element.
+- **The storage key is given once, to the script.** It is kept on `<html>` with
+  the folds, so the headings cannot be given a different one. Ids are lower-case
+  letters, digits and hyphens, because they go into that rule. Another id throws.
+- **A heading is as high as a link in the sidebar.** Books' are 44px. At 36px,
+  Account's sixteen links and three headings fit a 900px window with nothing to
+  scroll, and at 44px they do not. The phone's menu and a touch screen have 44px.
+- **The menu is a `Sheet`.** It comes from the bottom to 640px and from the
+  right above that, like every other sheet. The owner said "side tray". If one is
+  wanted, change it here for every app at once.
+- **The menu stays until the page arrives.** It is open on the path it was
+  opened on, compared while rendering, so the next page is never drawn with the
+  menu over it. A link to the page already on screen closes it at once.
+- **The button is its own class.** Books borrows the account button's, which
+  came with an amber square behind the lines. This one is the outline button's
+  ink edge on a 44px box.
