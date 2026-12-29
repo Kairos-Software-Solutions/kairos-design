@@ -21,6 +21,13 @@ export interface AddressProps {
 /** A piece longer than this can be wider than a narrow column by itself, so it alone may break inside, and only there. */
 const LONG = 12;
 
+/** Where a long piece's end starts: after its last "+" when that leaves a short word, else its last four letters. */
+function endOf(piece: string): number {
+  const plus = piece.lastIndexOf('+') + 1;
+  const rest = piece.length - plus;
+  return plus > 0 && rest >= 4 && rest <= LONG + 1 ? plus : piece.length - 4;
+}
+
 export default function Address({ children: address, after, className }: AddressProps) {
   // The last @, since a quoted name before it may hold one. A leading @ ("@breadfruit-mail.test") stays with its domain.
   const at = address.lastIndexOf('@');
@@ -37,15 +44,23 @@ export default function Address({ children: address, after, className }: Address
           {/* Each half is a box, so the domain moves to the next line whole
               before it breaks: "nadia@localdevco." / "tt" can't happen. */}
           <span className="kairos-address-half">
-            {half.split(/(?<=\.)/).map((piece, place, pieces) => (
-              <Fragment key={place}>
-                {place > 0 ? <wbr /> : null}
-                <span className={piece.length > LONG ? 'kairos-address-long' : undefined}>
-                  {piece}
-                  {index === halves.length - 1 && place === pieces.length - 1 ? after : null}
-                </span>
-              </Fragment>
-            ))}
+            {half.split(/(?<=\.)/).map((piece, place, pieces) => {
+              const end = index === halves.length - 1 && place === pieces.length - 1 ? after : null;
+              return (
+                <Fragment key={place}>
+                  {place > 0 ? <wbr /> : null}
+                  {piece.length > LONG ? (
+                    <span className="kairos-address-long">
+                      {piece.slice(0, endOf(piece))}
+                      {/* Its end stays together, so an "@" never sits alone on a line. */}
+                      <span className="kairos-address-end">{piece.slice(endOf(piece))}{end}</span>
+                    </span>
+                  ) : (
+                    <span>{piece}{end}</span>
+                  )}
+                </Fragment>
+              );
+            })}
           </span>
         </Fragment>
       ))}

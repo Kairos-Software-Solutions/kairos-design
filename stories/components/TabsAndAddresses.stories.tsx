@@ -77,7 +77,8 @@ export const Addresses: Story = {
     await expect(first!.getBoundingClientRect().height, 'one line where it fits').toBeLessThan(30);
     await expect(second!.textContent).toBe(LONG);
     for (const piece of canvasElement.querySelectorAll('.kairos-address-half > span:not(.kairos-address-long)')) {
-      await expect(piece.getClientRects().length, `"${piece.textContent}" is whole`).toBe(1);
+      const lines = new Set([...piece.getClientRects()].map((box) => Math.round(box.top)));
+      await expect(lines.size, `"${piece.textContent}" is whole`).toBe(1);
     }
     for (const address of canvasElement.querySelectorAll('.kairos-address')) {
       const room = address.closest('.kairos-stack')!.getBoundingClientRect();

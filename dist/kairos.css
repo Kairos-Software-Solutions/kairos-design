@@ -4295,6 +4295,12 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   word-break: break-all;
 }
 
+/* The end of a piece that breaks moves down whole: "tabspubguest@", never a
+   lone "@". */
+.kairos-address-end {
+  white-space: nowrap;
+}
+
 /* What follows a first piece that broke stays on its last line. */
 .kairos-address-half > .kairos-address-long:first-child {
   display: inline;
