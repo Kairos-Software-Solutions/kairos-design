@@ -21,6 +21,9 @@ import { Select as RadixSelect } from 'radix-ui';
  */
 export const FILTER_THRESHOLD = 10;
 
+/** Radix keeps `''` for nothing chosen, so the row that clears the choice needs a value of its own. */
+const NONE = '\u0000none';
+
 /** Letters alone: "st anns" finds "St Ann's", and "dabadie" finds "D'Abadie". */
 const plain = (text: string) =>
   text
@@ -63,6 +66,12 @@ export interface SelectProps {
    * truth, such as customers.
    */
   allowTyped?: boolean;
+  /**
+   * Lets a choice be taken back: once something is chosen, the list starts with
+   * this, such as "No town", and choosing it answers `''`. Leave it out where
+   * there has to be an answer.
+   */
+  noneLabel?: string;
   /** What the filter box asks for. */
   filterPlaceholder?: string;
   /** The ids of the hint and error `Field` hands its control. */
@@ -105,6 +114,7 @@ export default function Select({
   disabled,
   emptyMessage = 'Nothing matches.',
   allowTyped = false,
+  noneLabel,
   filterPlaceholder = 'Type to narrow',
   describedBy,
   invalid,
@@ -168,7 +178,7 @@ export default function Select({
       value={value ?? ''}
       open={open}
       required={required}
-      onValueChange={onValueChange}
+      onValueChange={(next) => onValueChange(next === NONE ? '' : next)}
       disabled={disabled}
       name={name}
       // Reset the filter on the way in as well as when the list has gone
@@ -225,6 +235,12 @@ export default function Select({
           ) : null}
 
           <RadixSelect.Viewport className="kairos-combobox-list">
+            {noneLabel && value && typed === '' ? (
+              <RadixSelect.Item key="none" value={NONE} className="kairos-combobox-item">
+                <span className="kairos-combobox-tick" aria-hidden="true" />
+                <RadixSelect.ItemText>{noneLabel}</RadixSelect.ItemText>
+              </RadixSelect.Item>
+            ) : null}
             {drawn.map((option) => (
               <RadixSelect.Item
                 key={option.value}

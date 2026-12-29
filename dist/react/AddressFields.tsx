@@ -63,7 +63,7 @@ export default function AddressFields({ value, onChange, errors = {}, hints = {}
           {({ id, describedBy }) => (
             <Select
               id={id} describedBy={describedBy} invalid={Boolean(errors.town)} required={needs('town')} disabled={disabled}
-              label="Town or city" placeholder="Choose a town" filterPlaceholder="Type a town" allowTyped
+              label="Town or city" placeholder="Choose a town" filterPlaceholder="Type a town" allowTyped noneLabel={needs('town') ? undefined : 'No town'}
               value={value.town} onValueChange={(town) => onChange({ town })}
               options={towns.map((town) => ({ value: town, label: town }))}
             />

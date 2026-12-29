@@ -18,6 +18,10 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.29.1
+
+A town that has been chosen can be taken back: the list starts with "No town" unless the town is required. `Select` takes `noneLabel` for the same in other lists.
+
 ## Upgrading to 0.29.0
 
 `AddressFields` is every address a person types: two lines, the town chosen from the country's towns, the postal code and the country. Replace hand-built address inputs and any address text box with it.

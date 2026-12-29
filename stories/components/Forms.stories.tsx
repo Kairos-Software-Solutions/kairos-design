@@ -124,6 +124,31 @@ export const Choices: Story = {
   ),
 };
 
+/** A customer's or supplier's address is never required, so its town can be taken off again. */
+export const AddressCleared: Story = {
+  render: function AddressClearedStory() {
+    const [value, setValue] = useState<AddressValue>({ line1: '', line2: '', town: 'Balandra', postalCode: '', country: 'TT' });
+    return (
+      <Page title="Address of a customer" lede="Nothing here has to be filled in.">
+        <AddressFields value={value} onChange={(change) => setValue({ ...value, ...change })} />
+      </Page>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const town = within(canvasElement).getByRole('combobox', { name: 'Town or city' });
+    await expect(town).toHaveTextContent('Balandra');
+    await userEvent.click(town);
+    await userEvent.click(await screen.findByRole('option', { name: 'No town' }));
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    await expect(town).toHaveTextContent('Choose a town');
+    await userEvent.click(town);
+    await userEvent.click(await screen.findByRole('textbox', { name: 'Type a town' }));
+    await expect(screen.queryByRole('option', { name: 'No town' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+  },
+};
+
 /** An address, the same in every app. The town comes from the country's list, and one it leaves out can be typed. */
 export const Addresses: Story = {
   render: function AddressesStory() {
@@ -167,6 +192,13 @@ export const Addresses: Story = {
     await userEvent.click(await screen.findByRole('option', { name: 'Use “Balandra”' }));
     await closed();
     await expect(town()).toHaveTextContent(/^Balandra$/);
+
+    // A town that has to be there can't be taken off.
+    await userEvent.click(town());
+    await userEvent.click(await screen.findByRole('textbox', { name: 'Type a town' }));
+    await expect(screen.queryByRole('option', { name: 'No town' })).toBeNull();
+    await userEvent.keyboard('{Escape}');
+    await closed();
 
     // One country, so nothing to choose. Another country is kept and its town typed.
     const [ours, theirs] = canvas.getAllByRole('combobox', { name: 'Country' }) as HTMLSelectElement[];
