@@ -18,6 +18,10 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.28.1
+
+Take it with 0.28.0. The menu no longer closes by itself when a page finishes loading.
+
 ## Upgrading to 0.28.0
 
 One menu for every Kairos app. See "One menu for six apps, 0.28.0" in

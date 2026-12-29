@@ -362,10 +362,14 @@ export default function KairosMenu(props: KairosMenuProps) {
   const name = person.name?.trim() || answer?.menu?.person.name?.trim() || null;
   const under = business?.trim() || null;
 
-  // Back to a page the browser kept: a menu that was open when the person left it is closed.
+  // Back to a page the browser kept: a menu that was open when the person left it is closed. The first showing isn't that: it comes
+  // when the page has finished loading, and by then someone may have opened the menu.
   useEffect(() => {
-    window.addEventListener('pageshow', close);
-    return () => window.removeEventListener('pageshow', close);
+    const shown = (event: PageTransitionEvent) => {
+      if (event.persisted) setOpen(false);
+    };
+    window.addEventListener('pageshow', shown);
+    return () => window.removeEventListener('pageshow', shown);
   }, []);
 
   const first = (event: Event | SyntheticEvent) => {

@@ -291,6 +291,19 @@ export const OneBusiness: Story = {
   },
 };
 
+/** Opened while the page is still loading: it stays open when the page is done, and closes only on a page the browser kept. */
+export const OpenWhileLoading: Story = {
+  globals: DESK,
+  play: async ({ canvasElement }) => {
+    const panel = await openMenu(canvasElement);
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false }));
+    await new Promise((done) => setTimeout(done, 100));
+    await expect(panel).toBeVisible();
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    await waitFor(() => expect(panel).not.toBeInTheDocument());
+  },
+};
+
 /** One business and no way to add another: a row that would open an empty list isn't there. */
 export const OnlyBusiness: Story = {
   globals: DESK,
