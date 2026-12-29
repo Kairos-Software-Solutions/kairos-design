@@ -244,10 +244,11 @@
   flex-direction: column;
 }
 
+/* Every line of the panel starts where a row's words do. */
 .kairos-menu-who,
 .kairos-menu-top {
   flex: none;
-  padding: var(--kairos-space-md) var(--kairos-space-lg);
+  padding: var(--kairos-space-md) calc(var(--kairos-space-xs) + var(--kairos-space-md));
   border-bottom: var(--kairos-border-w) solid var(--kairos-border-subtle);
 }
 
@@ -272,7 +273,7 @@
 }
 
 .kairos-menu-title {
-  margin: var(--kairos-space-2xs) var(--kairos-space-md) 0;
+  margin: var(--kairos-space-sm) var(--kairos-space-md) 0;
   font-size: var(--kairos-text-lg);
   font-weight: 700;
 }
@@ -397,15 +398,21 @@
 
 .kairos-menu-message {
   margin: 0;
-  padding: var(--kairos-space-md) var(--kairos-space-lg);
+  padding: var(--kairos-space-md) calc(var(--kairos-space-xs) + var(--kairos-space-md));
   color: var(--kairos-text-2);
+  text-wrap: pretty;
+}
+
+.kairos-menu-group .kairos-menu-message {
+  padding-inline: var(--kairos-space-md);
 }
 
 .kairos-menu-close {
   position: absolute;
   z-index: 1;
-  top: var(--kairos-space-sm);
-  right: var(--kairos-space-sm);
+  /* Level with Back, its cross over the rows' ticks. */
+  top: var(--kairos-space-xs);
+  right: calc(var(--kairos-space-xs) + var(--kairos-space-md) - (var(--kairos-control-h-touch) - 16px) / 2);
   display: grid;
   place-items: center;
   width: var(--kairos-control-h-touch);
@@ -492,8 +499,12 @@
     font-size: var(--kairos-text-body);
   }
 
-  /* Clear of the close button. */
+  /* Clear of the close button, and level with it when it is one line. */
   .kairos-menu-who {
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    min-height: calc(var(--kairos-control-h-touch) + 2 * var(--kairos-space-xs));
     padding-right: calc(var(--kairos-control-h-touch) + var(--kairos-space-lg));
   }
 }

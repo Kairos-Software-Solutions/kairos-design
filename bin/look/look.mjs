@@ -91,8 +91,15 @@ function find({ mark, word }) {
     if (!under.matches('.kairos-menu-under--name') && letters(under).bottom > room.bottom + 0.5) wrong.push('the address is cut');
     if (!near(b.left, c.left) || !near(b.right, c.right)) wrong.push('the initials are not as wide as the icon over them');
     if (rule && !near(a.left, rule.getBoundingClientRect().left)) wrong.push(`the line under the name starts ${(a.left - rule.getBoundingClientRect().left).toFixed(1)}px from the rule over it`);
+    // As wide as it could be on one line, and no more than the screen gives it.
+    const free = under.cloneNode(true);
+    free.style.cssText = 'position:absolute;display:block;width:max-content';
+    under.parentElement.append(free);
+    const [wanted, bar] = [free.getBoundingClientRect().width, button.closest('.kairos-topbar')?.getBoundingClientRect().width];
+    free.remove();
+    if (bar && lines > 1 && wanted + a.left - room.left < bar - 32) wrong.push('the line under the name wraps although there is room');
     if (room.height < 44) wrong.push(`it is ${room.height.toFixed(0)}px tall, less than a finger`);
-    if (room.right > button.parentElement.getBoundingClientRect().right + 0.5) wrong.push('it runs out of its bar');
+    if (room.right > button.parentElement.getBoundingClientRect().right + 0.5 || room.right > innerWidth + 0.5) wrong.push('it runs out of its bar');
     return { text: under.textContent.trim(), lines, height: room.height, wrong };
   });
   const fields = [...document.querySelectorAll('[data-look="field"]')].map((el) => ({ kind: el.tagName.toLowerCase(), box: box(el.getBoundingClientRect()) }));

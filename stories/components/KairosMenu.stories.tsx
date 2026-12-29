@@ -291,14 +291,13 @@ export const OneBusiness: Story = {
   },
 };
 
-/** Someone with no business yet: their address under the name, and the way to add one. */
+/** Someone with no business yet: their address under the name, and a row that goes straight to adding one. */
 export const NoBusiness: Story = {
   globals: DESK,
   args: { product: 'Account', current: 'account', business: null, answer: { ...withMenu({ businesses: [] }), apps: [] } },
   play: async (context) => {
     await expect(button(context.canvasElement).querySelector('.kairos-menu-under')).toHaveTextContent('anisa@breadfruitandsons.com');
-    await openList('Add a business')(context);
-    await expect(rows(screen.getByRole('dialog'))).toEqual(['Add a business']);
+    await expect(row(await openMenu(context.canvasElement), 'Add a business')).toHaveAttribute('href', ANSWER.menu!.addBusiness!.href);
   },
 };
 

@@ -7414,10 +7414,11 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   flex-direction: column;
 }
 
+/* Every line of the panel starts where a row's words do. */
 .kairos-menu-who,
 .kairos-menu-top {
   flex: none;
-  padding: var(--kairos-space-md) var(--kairos-space-lg);
+  padding: var(--kairos-space-md) calc(var(--kairos-space-xs) + var(--kairos-space-md));
   border-bottom: var(--kairos-border-w) solid var(--kairos-border-subtle);
 }
 
@@ -7442,7 +7443,7 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 }
 
 .kairos-menu-title {
-  margin: var(--kairos-space-2xs) var(--kairos-space-md) 0;
+  margin: var(--kairos-space-sm) var(--kairos-space-md) 0;
   font-size: var(--kairos-text-lg);
   font-weight: 700;
 }
@@ -7567,15 +7568,21 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 
 .kairos-menu-message {
   margin: 0;
-  padding: var(--kairos-space-md) var(--kairos-space-lg);
+  padding: var(--kairos-space-md) calc(var(--kairos-space-xs) + var(--kairos-space-md));
   color: var(--kairos-text-2);
+  text-wrap: pretty;
+}
+
+.kairos-menu-group .kairos-menu-message {
+  padding-inline: var(--kairos-space-md);
 }
 
 .kairos-menu-close {
   position: absolute;
   z-index: 1;
-  top: var(--kairos-space-sm);
-  right: var(--kairos-space-sm);
+  /* Level with Back, its cross over the rows' ticks. */
+  top: var(--kairos-space-xs);
+  right: calc(var(--kairos-space-xs) + var(--kairos-space-md) - (var(--kairos-control-h-touch) - 16px) / 2);
   display: grid;
   place-items: center;
   width: var(--kairos-control-h-touch);
@@ -7662,8 +7669,12 @@ th[aria-sort='descending'] .kairos-sort-header::after {
     font-size: var(--kairos-text-body);
   }
 
-  /* Clear of the close button. */
+  /* Clear of the close button, and level with it when it is one line. */
   .kairos-menu-who {
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    min-height: calc(var(--kairos-control-h-touch) + 2 * var(--kairos-space-xs));
     padding-right: calc(var(--kairos-control-h-touch) + var(--kairos-space-lg));
   }
 }
@@ -7708,14 +7719,25 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 
 .kairos-sidebar-brand > .kairos-menu-button {
   width: 100%;
-  padding: var(--kairos-space-md) var(--kairos-space-xl);
+  /* Narrower at the end, so an ordinary address isn't left with ".com" on a
+     line of its own. */
+  padding: var(--kairos-space-md) var(--kairos-space-sm) var(--kairos-space-md) var(--kairos-space-xl);
   border-radius: 0;
 }
 
 /* In the phone's bar it reaches out to the bar's own padding, so the mark stays
-   on the page's left edge. */
+   on the page's left edge, and is as much wider than the space it is given. */
 .kairos-topbar-brand > .kairos-menu-button {
+  max-width: calc(100% + var(--kairos-space-sm));
   margin: calc(var(--kairos-space-sm) * -1) 0 calc(var(--kairos-space-sm) * -1) calc(var(--kairos-space-sm) * -1);
+}
+
+/* A laptop's bar has the room for a larger line. On a phone the body is 16px,
+   and an ordinary address would wrap beside the Menu button. */
+@media (min-width: 641px) {
+  .kairos-topbar-brand .kairos-menu-under {
+    font-size: var(--kairos-text-body);
+  }
 }
 
 /* ==========================================================================

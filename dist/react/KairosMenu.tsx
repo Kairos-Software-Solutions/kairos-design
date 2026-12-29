@@ -221,7 +221,12 @@ function Panel({ close, phone, ...props }: KairosMenuProps & { close: () => void
                   </li>
                 );
               }
-              const href = key === 'account' ? (suite?.account.href ?? `${accountUrl}/you`) : key === 'switchAccount' ? switchAccountHref : undefined;
+              const href =
+                key === 'account' ? (suite?.account.href ?? `${accountUrl}/you`)
+                : key === 'switchAccount' ? switchAccountHref
+                // With no business yet there is nothing to list, so the row goes straight there.
+                : key === 'businesses' && !businesses.length ? add?.href
+                : undefined;
               return (
                 <li key={key}>
                   {href ? (
