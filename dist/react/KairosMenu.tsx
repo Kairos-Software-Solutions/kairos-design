@@ -213,6 +213,8 @@ function Panel({ close, phone, ...props }: KairosMenuProps & { close: () => void
           <ul key={index} className="kairos-menu-group">
             {rows.map(({ key }) => {
               if (key === 'switchAccount' && !switchAccountHref) return null;
+              // Nothing to switch to and nothing to add: the row would open an empty list.
+              if (key === 'businesses' && suite && !add && businesses.every((one) => one.current)) return null;
               if (key === 'signOut') {
                 return (
                   <li key={key}>

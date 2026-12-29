@@ -291,6 +291,15 @@ export const OneBusiness: Story = {
   },
 };
 
+/** One business and no way to add another: a row that would open an empty list isn't there. */
+export const OnlyBusiness: Story = {
+  globals: DESK,
+  args: { answer: withMenu({ businesses: [business('b1', 'Breadfruit and Sons', { current: true })], addBusiness: null }) },
+  play: async ({ canvasElement }) => {
+    await expect(rows(await openMenu(canvasElement)).some((name) => /business/i.test(name ?? ''))).toBe(false);
+  },
+};
+
 /** Someone with no business yet: their address under the name, and a row that goes straight to adding one. */
 export const NoBusiness: Story = {
   globals: DESK,
