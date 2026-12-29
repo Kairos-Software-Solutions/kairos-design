@@ -33,8 +33,8 @@
     "noApps": "We couldn’t load your apps. Try again in a minute.",
     "noBusinesses": "We couldn’t load your businesses. Try again in a minute.",
     "noMailbox": "You have no mailbox here",
-    "noApp": "You don’t have {app} here",
-    "otherAccount": "Is your mailbox there under another account? Go back and press Switch account.",
+    "noApp": "You don’t have {app} here. Opens Kairos Home.",
+    "otherAccount": "If you use another address there, go back and press Switch account.",
     "signingOut": "Signing out…",
     "notSignedOut": "We couldn’t sign you out. Check your connection and try again.",
     "signOutAnyway": "Sign out anyway"

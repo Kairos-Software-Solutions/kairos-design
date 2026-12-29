@@ -186,7 +186,7 @@ export const Businesses: Story = {
     await expect(rows(panel)).toEqual(['Breadfruit and Sons', 'Maraval Bakery', LONG, 'Add a business']);
     await expect(row(panel, 'Breadfruit and Sons')).toHaveAttribute('aria-current', 'true');
     await expect(row(panel, 'Maraval Bakery')).toHaveAttribute('href', open('books', 'b2'));
-    await expect(row(panel, LONG)).toHaveTextContent('You don’t have Books here');
+    await expect(row(panel, LONG)).toHaveTextContent('You don’t have Books here. Opens Kairos Home.');
     await expect(panel.scrollWidth).toBe(panel.clientWidth);
   },
 };
