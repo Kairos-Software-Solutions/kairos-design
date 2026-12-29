@@ -4284,11 +4284,20 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   white-space: nowrap;
 }
 
+/* It fills its line before it breaks. Left to a browser it would break after
+   its first hyphen: "qa-" / "signup+tickets@". */
 .kairos-address-half > .kairos-address-long {
   display: inline-block;
   max-width: 100%;
   white-space: normal;
-  overflow-wrap: break-word;
+  word-break: break-all;
+}
+
+/* A title that is an address is set as large as its longest piece allows on a
+   phone, down to two thirds. --kairos-address-longest is that piece's letters;
+   a letter of the title is about 0.62 of its size. */
+.kairos-page-title > .kairos-address {
+  font-size: clamp(0.66em, calc((100vw - 32px) / var(--kairos-address-longest, 1) / 0.62), 1em);
 }
 
 /* A navigation tile: a destination, its count, and one line saying what is

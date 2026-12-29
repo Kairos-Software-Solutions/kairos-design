@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 
 /**
  * An email address or a domain, wrapped where a person can still read it.
@@ -23,8 +23,12 @@ export default function Address({ children: address, className }: AddressProps) 
   // The last @, since a quoted name before it may hold one. A leading @ ("@breadfruit-mail.test") stays with its domain.
   const at = address.lastIndexOf('@');
   const halves = at > 0 ? [address.slice(0, at + 1), address.slice(at + 1)] : [address];
+  const longest = Math.max(...address.split(/(?<=[@.])/).map((piece) => piece.length));
   return (
-    <span className={className ? `kairos-address ${className}` : 'kairos-address'}>
+    <span
+      className={className ? `kairos-address ${className}` : 'kairos-address'}
+      style={longest > LONG ? ({ '--kairos-address-longest': longest } as CSSProperties) : undefined}
+    >
       {halves.map((half, index) => (
         <Fragment key={index}>
           {index > 0 ? <wbr /> : null}
