@@ -100,6 +100,7 @@ export const Palette: Story = {
 
       <Section title="Rows" lede="Hover and selection, both within a hair of the surface under them. There is no zebra stripe: the row separator already answers that question, and after it lifted to clear 3:1 it answers it more strongly than a stripe would.">
         <Swatches tokens={group(themed, '--kairos-row-')} />
+        <Swatches tokens={group(themed, '--kairos-item-')} />
       </Section>
 
       <Section title="Focus, loading, and overlay">

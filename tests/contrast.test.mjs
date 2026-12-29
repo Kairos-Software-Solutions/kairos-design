@@ -214,6 +214,26 @@ test('a filled control reads against its own fill', () => {
   assert.deepEqual(failures, [], `label below 4.5:1 on its own fill:\n${failures.join('\n')}`);
 });
 
+test('a line in a list reads on its fills, and the three fills tell apart', () => {
+  const FILLS = ['--kairos-item-highlight', '--kairos-item-chosen', '--kairos-item-chosen-highlight'];
+  const failures = [];
+  for (const theme of THEMES) {
+    for (const fill of FILLS) {
+      for (const ink of ['--kairos-text', '--kairos-text-2']) {
+        const value = pair(theme, ink, fill);
+        if (value < TEXT_FLOOR) failures.push(`${theme}: ${ink} on ${fill} is ${value.toFixed(2)}`);
+      }
+    }
+    // Seen at a glance on the panel. `row-hover` was 1.02 and nobody saw it.
+    for (const [a, b] of [['--kairos-surface', FILLS[0]], ['--kairos-surface', FILLS[1]], [FILLS[1], FILLS[2]]]) {
+      const value = pair(theme, a, b);
+      if (value < 1.15) failures.push(`${theme}: ${b} beside ${a} is ${value.toFixed(2)}`);
+    }
+  }
+  assert.equal(quoted('light', '--kairos-item-highlight', '--kairos-surface'), 1.22);
+  assert.deepEqual(failures, [], failures.join('\n'));
+});
+
 test('amber text reads on every ground a card can set', () => {
   // `.kairos-button--tertiary` takes `--kairos-accent-on-light` for its label
   // and `.kairos-card` sets an elevated ground, so a tertiary button in a card

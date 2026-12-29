@@ -38,6 +38,8 @@ const SIDE_OFFSET = 6;
 const VIEWPORT_PADDING = 8;
 
 /**
+ * @deprecated `KairosMenu` replaces it. It stays until every app has moved.
+ *
  * Who is signed in, in every Kairos app, and the three things a person does
  * with that: open their Kairos account, switch to another account signed in
  * on this browser, or sign out. One component so the menu reads and behaves

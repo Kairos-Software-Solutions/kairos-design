@@ -103,6 +103,9 @@
 .kairos-account-trigger,
 .kairos-app-switcher-trigger,
 .kairos-app-item,
+.kairos-menu-button,
+.kairos-menu-row,
+.kairos-menu-close,
 .kairos-combobox-filter,
 .kairos-combobox-item,
 .kairos-sort-header,
@@ -288,6 +291,7 @@ h6 {
   display: none;
 }
 
+/* menu.css: from here */
 /* Product lockup ----------------------------------------------------------
    The Kairos mark, a 2px ink rule, and the product name. One object, used at
    the sign-in, on the sidebar plaque and in the mobile top bar, so the three
@@ -365,6 +369,8 @@ h6 {
     top: var(--kairos-product-name-nudge, 0.091em);
   }
 }
+
+/* menu.css: to here */
 
 /* Theme toggle -----------------------------------------------------------
    Fixed bottom-right on every screen, because not every screen has a header
@@ -3235,7 +3241,12 @@ textarea.kairos-input-field {
 }
 
 .kairos-overflow-item:hover:not([data-disabled]) {
-  background: var(--kairos-row-hover);
+  background: var(--kairos-item-highlight);
+}
+
+/* The keyboard leaves the mark the pointer does. */
+.kairos-overflow-item[data-highlighted]:not([data-disabled]) {
+  background: var(--kairos-item-highlight);
 }
 
 /* The two signals `.kairos-button:disabled` and `.kairos-input-field:disabled`
@@ -3266,6 +3277,10 @@ textarea.kairos-input-field {
 }
 
 .kairos-overflow-item--destructive:hover:not([data-disabled]) {
+  background: var(--kairos-state-overdue-tint);
+}
+
+.kairos-overflow-item--destructive[data-highlighted]:not([data-disabled]) {
   background: var(--kairos-state-overdue-tint);
 }
 
@@ -3568,19 +3583,17 @@ textarea.kairos-input-field {
 /* `[data-highlighted]` and not `:hover`, because the keyboard and the pointer
    have to leave the same mark. Radix sets it for both.
 
-   The tint cannot be the mark on its own. `--kairos-row-hover` against
-   `--kairos-surface` is 1.02:1 on the light theme — fine as a pointer hint,
-   where the pointer is already telling you the position, and not a keyboard
-   position a person can see. This is the one menu with that problem:
+   The fill is not the mark on its own. It is 1.22:1 on the light theme's white
+   (0.28.0; it was 1.02), which shows at a glance and is still under the 3:1 a
+   keyboard position owes. This is the one menu with that problem:
    Radix's `DropdownMenu` moves DOM focus onto the item, so an overflow item
    picks up the global `:focus-visible` ring, while `Select` keeps focus on the
    filter and publishes the position as an attribute only.
 
    So the attribute draws the ring the focus it stands for would have drawn,
-   inset for the same clipping reason as the filter above. The tint stays for
-   the pointer. */
+   inset for the same clipping reason as the filter above. */
 .kairos-combobox-item[data-highlighted] {
-  background: var(--kairos-row-hover);
+  background: var(--kairos-item-highlight);
   box-shadow:
     inset 0 0 0 var(--kairos-border-w-strong) var(--kairos-focus),
     inset 0 0 0 calc(var(--kairos-border-w-strong) + var(--kairos-focus-w)) var(--kairos-focus-inner);
@@ -3594,10 +3607,16 @@ textarea.kairos-input-field {
   cursor: not-allowed;
 }
 
-/* The chosen option is marked by a tick and by weight, not by colour alone
-   (WCAG 1.4.1) — and the tick is what survives a screenshot in greyscale. */
+/* The chosen option is marked by a fill, a tick and weight, not by colour alone
+   (WCAG 1.4.1) — and the tick is what survives a screenshot in greyscale.
+   Under the pointer its fill deepens, so it still answers. */
 .kairos-combobox-item[data-state='checked'] {
+  background: var(--kairos-item-chosen);
   font-weight: 600;
+}
+
+.kairos-combobox-item[data-state='checked'][data-highlighted] {
+  background: var(--kairos-item-chosen-highlight);
 }
 
 .kairos-combobox-tick {
@@ -4267,6 +4286,7 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   opacity: 0.7;
 }
 
+/* menu.css: from here */
 /* An email address or a domain. One line when it fits, then a break after the
    @, then after a dot, and never "…". `Address` writes the pieces and says why.
    A piece is never broken, whatever the text around it allows. Only a long one
@@ -4305,6 +4325,8 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 .kairos-address-half > .kairos-address-long:first-child {
   display: inline;
 }
+
+/* menu.css: to here */
 
 /* A title that is an address is set as large as its longest piece allows on a
    phone, down to two thirds. --kairos-address-longest is that piece's letters;
@@ -7226,14 +7248,15 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   top: 0.25px;
 }
 
-/* Where you are: ticked and heavier, and it does not answer the pointer. */
+/* Where you are: filled, ticked and heavier. */
 .kairos-app-item[aria-current='true'] {
+  background: var(--kairos-item-chosen);
   cursor: default;
   font-weight: 700;
 }
 
-.kairos-app-item[aria-current='true']:hover:not([data-disabled]) {
-  background: transparent;
+.kairos-app-item[aria-current='true']:is(:hover, [data-highlighted]):not([data-disabled]) {
+  background: var(--kairos-item-chosen-highlight);
 }
 
 .kairos-app-menu-rule {
@@ -7261,6 +7284,460 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   margin-top: var(--kairos-space-sm);
   border-top: var(--kairos-border-w) solid var(--kairos-border-subtle);
   padding-top: var(--kairos-space-sm);
+}
+
+/* ==========================================================================
+   The Kairos menu (KairosMenu, 0.28.0): one button at the top left of every
+   app, and the one panel it opens.
+
+   Webmail draws the same markup from its own script. What it needs of this
+   file is in `menu.css`, which `scripts/menu-css.mjs` cuts out between the
+   `menu.css` marks. A rule the menu needs goes between them.
+   ========================================================================== */
+
+/* menu.css: from here */
+.kairos-menu-button {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--kairos-space-sm);
+  border: 0;
+  border-radius: var(--kairos-radius-input);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+/* The ground is ink, bone or an app's own, so the tint is made from the name's
+   colour, which is the one that shows on all of them. */
+.kairos-menu-button:hover,
+.kairos-menu-button[aria-expanded='true'] {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* Inside the box: the button is against the corner of the window, where a ring
+   outside it is cut off. */
+.kairos-menu-button:focus-visible {
+  outline: var(--kairos-focus-outline-w) solid currentColor;
+  outline-offset: calc(var(--kairos-focus-outline-w) * -1);
+  box-shadow: none;
+}
+
+.kairos-menu-face {
+  display: grid;
+  gap: var(--kairos-space-sm);
+  min-width: 0;
+}
+
+.kairos-menu-product {
+  display: flex;
+  align-items: center;
+  gap: var(--kairos-space-sm);
+}
+
+.kairos-menu-arrow {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* The initials stand under the mark and are as wide as it is, so the business
+   starts where the lockup's rule does. */
+.kairos-menu-line {
+  display: grid;
+  grid-template-columns: var(--kairos-menu-mark, 28px) minmax(0, 1fr);
+  gap: var(--kairos-space-md);
+  align-items: start;
+}
+
+.kairos-menu-initials {
+  display: grid;
+  place-items: center;
+  height: var(--kairos-menu-line-h, 20px);
+  border-radius: var(--kairos-radius-chip);
+  background: var(--kairos-accent);
+  color: var(--kairos-accent-text);
+  font-size: var(--kairos-text-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kairos-menu-under {
+  font-size: var(--kairos-text-md);
+  font-weight: 600;
+  line-height: var(--kairos-menu-line-h, 20px);
+}
+
+/* A business: two lines, then "…". An address is never cut, because its end is
+   what tells two of them apart. */
+.kairos-menu-under--name {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.kairos-menu-panel {
+  box-sizing: border-box;
+  z-index: 1000;
+  width: min(320px, calc(100vw - 16px));
+  max-height: var(--radix-popover-content-available-height, calc(100vh - 16px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--kairos-border-w) solid var(--kairos-border);
+  border-radius: var(--kairos-radius-panel);
+  background: var(--kairos-surface);
+  color: var(--kairos-text);
+  box-shadow: var(--kairos-shadow-lg);
+  font-family: var(--kairos-body);
+  font-size: var(--kairos-text-md);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.kairos-menu-panel:focus {
+  outline: none;
+}
+
+.kairos-menu-body,
+.kairos-menu-view {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* Every line of the panel starts where a row's words do. */
+.kairos-menu-who,
+.kairos-menu-top {
+  flex: none;
+  padding: var(--kairos-space-md) calc(var(--kairos-space-xs) + var(--kairos-space-md));
+  border-bottom: var(--kairos-border-w) solid var(--kairos-border-subtle);
+}
+
+.kairos-menu-top {
+  padding: var(--kairos-space-xs) var(--kairos-space-xs) var(--kairos-space-md);
+}
+
+.kairos-menu-name,
+.kairos-menu-address {
+  display: block;
+  min-width: 0;
+}
+
+.kairos-menu-name {
+  overflow-wrap: anywhere;
+  font-size: var(--kairos-text-lg);
+  font-weight: 700;
+}
+
+.kairos-menu-address {
+  color: var(--kairos-text-2);
+}
+
+.kairos-menu-title {
+  margin: var(--kairos-space-sm) var(--kairos-space-md) 0;
+  font-size: var(--kairos-text-lg);
+  font-weight: 700;
+}
+
+.kairos-menu-rows {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.kairos-menu-group {
+  margin: 0;
+  padding: var(--kairos-space-xs);
+  list-style: none;
+}
+
+.kairos-menu-group + .kairos-menu-group,
+.kairos-menu-message + .kairos-menu-group {
+  border-top: var(--kairos-border-w) solid var(--kairos-border-subtle);
+}
+
+.kairos-menu-row {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--kairos-space-md);
+  width: 100%;
+  min-height: var(--kairos-control-h);
+  margin: 0;
+  padding: var(--kairos-space-sm) var(--kairos-space-md);
+  border: 0;
+  border-radius: var(--kairos-radius-chip);
+  background: transparent;
+  color: var(--kairos-text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.kairos-menu-row:hover,
+.kairos-menu-row:focus-visible {
+  background: var(--kairos-item-highlight);
+}
+
+/* Where you are, and what you picked. Deeper under the pointer, so it still
+   answers. */
+.kairos-menu-row[aria-current='true'],
+.kairos-menu-row[aria-pressed='true'] {
+  background: var(--kairos-item-chosen);
+  font-weight: 700;
+}
+
+.kairos-menu-row:is([aria-current='true'], [aria-pressed='true']):is(:hover, :focus-visible) {
+  background: var(--kairos-item-chosen-highlight);
+}
+
+.kairos-menu-row[aria-disabled='true'] {
+  background: transparent;
+  color: var(--kairos-text-muted);
+  cursor: default;
+}
+
+/* The ring sits inside, where the panel's scrolling edge can't cut it. */
+.kairos-menu-row:focus-visible,
+.kairos-menu-close:focus-visible {
+  outline: var(--kairos-focus-outline-w) solid var(--kairos-focus);
+  outline-offset: calc(var(--kairos-focus-outline-w) * -1);
+  box-shadow: none;
+}
+
+.kairos-menu-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.kairos-menu-row-label,
+.kairos-menu-row-note {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.kairos-menu-row-note,
+.kairos-menu-row-value {
+  color: var(--kairos-text-2);
+  font-weight: 400;
+}
+
+.kairos-menu-row-note {
+  font-size: var(--kairos-text-sm);
+}
+
+.kairos-menu-row[aria-disabled='true'] .kairos-menu-row-note {
+  color: inherit;
+}
+
+.kairos-menu-icon,
+.kairos-menu-arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.kairos-menu-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.kairos-menu-tick,
+.kairos-menu-arrow {
+  stroke-width: 2;
+}
+
+.kairos-menu-back {
+  width: auto;
+  font-weight: 600;
+}
+
+.kairos-menu-message {
+  margin: 0;
+  padding: var(--kairos-space-md) calc(var(--kairos-space-xs) + var(--kairos-space-md));
+  color: var(--kairos-text-2);
+  text-wrap: pretty;
+}
+
+.kairos-menu-group .kairos-menu-message {
+  padding-inline: var(--kairos-space-md);
+}
+
+.kairos-menu-close {
+  position: absolute;
+  z-index: 1;
+  /* Level with Back, its cross over the rows' ticks. */
+  top: var(--kairos-space-xs);
+  right: calc(var(--kairos-space-xs) + var(--kairos-space-md) - (var(--kairos-control-h-touch) - 16px) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--kairos-control-h-touch);
+  height: var(--kairos-control-h-touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--kairos-radius-chip);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kairos-menu-close:hover {
+  background: var(--kairos-item-highlight);
+}
+
+@keyframes kairos-menu-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--menu-from-x, 0), var(--menu-from-y, 0));
+  }
+}
+
+@keyframes kairos-menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--menu-to-y, 0));
+  }
+}
+
+.kairos-menu-panel[data-state='open'] {
+  --menu-from-y: calc(var(--kairos-motion-settle) * -1);
+  animation: kairos-menu-in var(--kairos-duration-fast) var(--kairos-ease);
+}
+
+.kairos-menu-panel[data-state='closed'] {
+  animation: kairos-menu-out var(--kairos-duration-fast) var(--kairos-ease) forwards;
+  pointer-events: none;
+}
+
+/* A list settles in from the right, and the first one from the left on the way
+   back. The panel itself stays where it is. */
+.kairos-menu-view[data-moved] {
+  --menu-from-x: calc(var(--kairos-motion-settle) * -1);
+  --menu-from-y: 0;
+  animation: kairos-menu-in var(--kairos-duration-fast) var(--kairos-ease);
+}
+
+.kairos-menu-view--deeper[data-moved] {
+  --menu-from-x: var(--kairos-motion-settle);
+}
+
+/* A phone: the full width, from the bottom, under a thumb. */
+@media (max-width: 640px) {
+  .kairos-menu-panel {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - var(--kairos-overlay-strip) - env(safe-area-inset-top, 0px));
+    margin: 0;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    border-width: var(--kairos-border-w) 0 0;
+    border-radius: var(--kairos-radius-panel) var(--kairos-radius-panel) 0 0;
+    font-size: var(--kairos-text-lg);
+  }
+
+  .kairos-menu-panel[data-state='open'] {
+    --menu-from-y: 100%;
+    animation-duration: var(--kairos-duration);
+  }
+
+  .kairos-menu-panel[data-state='closed'] {
+    --menu-to-y: 100%;
+    animation-duration: var(--kairos-duration);
+  }
+
+  .kairos-menu-row {
+    min-height: var(--kairos-control-h-touch);
+  }
+
+  .kairos-menu-row-note,
+  .kairos-menu-address {
+    font-size: var(--kairos-text-body);
+  }
+
+  /* Clear of the close button, and level with it when it is one line. */
+  .kairos-menu-who {
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    min-height: calc(var(--kairos-control-h-touch) + 2 * var(--kairos-space-xs));
+    padding-right: calc(var(--kairos-control-h-touch) + var(--kairos-space-lg));
+  }
+}
+
+/* A person who asks for more contrast gets an edge as well as a fill. Where the
+   system picks the colours, fills are taken away and the edge is all there is. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .kairos-menu-row:hover {
+    outline: var(--kairos-border-w) solid currentColor;
+    outline-offset: calc(var(--kairos-border-w) * -1);
+  }
+
+  .kairos-menu-row:is([aria-current='true'], [aria-pressed='true']) {
+    outline: var(--kairos-border-w-strong) solid currentColor;
+    outline-offset: calc(var(--kairos-border-w-strong) * -1);
+  }
+
+  .kairos-menu-initials {
+    border: var(--kairos-border-w) solid currentColor;
+  }
+}
+/* menu.css: to here */
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .kairos-overflow-item:is(:hover, [data-highlighted]):not([data-disabled]) {
+    outline: var(--kairos-border-w) solid currentColor;
+    outline-offset: calc(var(--kairos-border-w) * -1);
+  }
+
+  .kairos-app-item[aria-current='true'],
+  .kairos-combobox-item[data-state='checked'] {
+    outline: var(--kairos-border-w-strong) solid currentColor;
+    outline-offset: calc(var(--kairos-border-w-strong) * -1);
+  }
+}
+
+/* In the sidebar the button is the whole plaque, and its first line starts
+   where the links under it do. */
+.kairos-sidebar-brand:has(> .kairos-menu-button) {
+  padding: 0;
+}
+
+.kairos-sidebar-brand > .kairos-menu-button {
+  width: 100%;
+  /* Narrower at the end, so an ordinary address isn't left with ".com" on a
+     line of its own. */
+  padding: var(--kairos-space-md) var(--kairos-space-sm) var(--kairos-space-md) var(--kairos-space-xl);
+  border-radius: 0;
+}
+
+/* In the phone's bar it reaches out to the bar's own padding, so the mark stays
+   on the page's left edge, and is as much wider than the space it is given. */
+.kairos-topbar-brand > .kairos-menu-button {
+  max-width: calc(100% + var(--kairos-space-sm));
+  margin: calc(var(--kairos-space-sm) * -1) 0 calc(var(--kairos-space-sm) * -1) calc(var(--kairos-space-sm) * -1);
+}
+
+/* A laptop's bar has the room for a larger line. On a phone the body is 16px,
+   and an ordinary address would wrap beside the Menu button. */
+@media (min-width: 641px) {
+  .kairos-topbar-brand .kairos-menu-under {
+    font-size: var(--kairos-text-body);
+  }
 }
 
 /* ==========================================================================

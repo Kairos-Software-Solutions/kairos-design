@@ -117,6 +117,13 @@
   /* --- Rows ------------------------------------------------------------- */
   --kairos-row-hover: #fffcf3;
   --kairos-row-selected: #f8ebd2;
+  /* A line in a list that opens (a menu, a select, the Kairos menu): the one
+     under the pointer or the keyboard, the chosen one, and the chosen one
+     under either. Fills you can see at a glance, where `row-hover` is 1.02:1
+     on white. Ink and `ink-2` read on all three. */
+  --kairos-item-highlight: #f5e7c9;
+  --kairos-item-chosen: #ffe5ad;
+  --kairos-item-chosen-highlight: #ffd278;
 
   /* --- Loading and overlay ---------------------------------------------- */
   --kairos-skeleton-bg: #f1e5cf;
@@ -292,6 +299,9 @@
 
     --kairos-row-hover: #2a231c;
     --kairos-row-selected: #3a2f1e;
+    --kairos-item-highlight: #3d352b;
+    --kairos-item-chosen: #54411c;
+    --kairos-item-chosen-highlight: #6b5220;
 
     --kairos-skeleton-bg: #2e2720;
     --kairos-skeleton-fg: #3a322a;

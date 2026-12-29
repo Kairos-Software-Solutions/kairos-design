@@ -73,14 +73,15 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   }
   assert.deepEqual(
     Object.keys(pkg.exports).sort(),
-    [...Object.keys(EXPORTS_0_14), './brand.css'].sort(),
-    'the exports are 0.14\'s plus ./brand.css'
+    [...Object.keys(EXPORTS_0_14), './brand.css', './menu.css', './menu.json'].sort(),
+    'the exports are 0.14\'s plus ./brand.css and the menu for an app without React'
   );
 });
 
-test("the packed files include only the approved components, styles and tools through 0.27", () => {
+test("the packed files include only the approved components, styles and tools through 0.28", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
+  // 0.28.0 adds the one menu, and its words and styles for webmail.
   // 0.27.0 adds the picture test, the address and the tabs' widths.
   // 0.26.0 adds the menu's folding headings and the phone's Menu button.
   // 0.25.0 adds the upgrade notes, so an app can read them from node_modules.
@@ -93,10 +94,13 @@ test("the packed files include only the approved components, styles and tools th
     'bin/look/png.mjs',
     'bin/look/specimen.mjs',
     'dist/brand.css',
+    'dist/menu.css',
+    'dist/menu.json',
     'dist/react/Accordion.tsx',
     'dist/react/AccountMenu.tsx',
     'dist/react/Address.tsx',
     'dist/react/AppSwitcher.tsx',
+    'dist/react/KairosMenu.tsx',
     'dist/react/NavMenu.tsx',
     'dist/react/NavSection.tsx',
     'dist/react/OrderSummary.tsx',
@@ -108,7 +112,7 @@ test("the packed files include only the approved components, styles and tools th
   ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 59);
+  assert.equal(actual.length, 62);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });
@@ -373,9 +377,8 @@ test('the docs describe 0.24.0', () => {
   const row = read('docs', 'kairos-ui.md').split('\n').find((line) => line.startsWith('| `AppSwitcher` |'));
   for (const needle of ['appSwitcher', 'apps', 'home', 'currentKey', '`app`']) assert.ok(row?.includes(needle), `the AppSwitcher row names ${needle}`);
   // The icon names are the contract with Account, which sends them.
-  const source = read('dist', 'react', 'AppSwitcher.tsx');
-  const icons = [...source.slice(source.indexOf('const ICONS')).matchAll(/^ {2}(\w+): \(/gm)].map((m) => m[1]);
-  assert.deepEqual(icons, ['mail', 'books', 'store', 'calendar', 'meetings', 'home', 'app']);
+  const icons = Object.keys(JSON.parse(read('dist', 'menu.json')).icons);
+  for (const name of ['mail', 'books', 'store', 'calendar', 'meetings', 'home', 'app']) assert.ok(icons.includes(name), `${name} has a drawing`);
 });
 
 test('the docs describe 0.25.0', () => {
@@ -396,4 +399,12 @@ test('the docs describe 0.26.0', () => {
   assert.match(read('docs', 'decisions.md'), /^#+ .*0\.26\.0.*$/m, 'docs/decisions.md has a 0.26.0 heading');
   const manifest = read('docs', 'kairos-ui.md');
   for (const row of ['`kairos-nav-section`', '`kairos-nav-menu`', '`NavSection`', '`NavMenu`', '`navFoldsScript`']) assert.ok(manifest.includes(`| ${row}`), `the manifest has a ${row} row`);
+});
+
+test('the docs describe 0.28.0', () => {
+  const adoption = read('docs', 'adoption.md');
+  assert.ok(adoption.indexOf('Upgrading to 0.28.0') > 0 && adoption.indexOf('Upgrading to 0.28.0') < adoption.indexOf('Upgrading to 0.27.0'), '0.28.0 sits above 0.27.0');
+  for (const needle of ['<KairosMenu', 'menu=1', 'unsaved', 'switchAccountHref', 'dist/menu.css', 'dist/menu.json']) assert.ok(adoption.includes(needle), `the upgrade section names ${needle}`);
+  assert.match(read('docs', 'decisions.md'), /^#+ .*0\.28\.0.*$/m, 'docs/decisions.md has a 0.28.0 heading');
+  assert.ok(read('docs', 'kairos-ui.md').includes('| `KairosMenu` |'), 'the manifest has a KairosMenu row');
 });

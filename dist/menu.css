@@ -1,0 +1,535 @@
+/* The Kairos menu alone, for an app without kairos.css (webmail). It needs tokens.css first, and `data-theme` on the page or around the menu.
+   Made from kairos.css by scripts/menu-css.mjs. Don't edit it. */
+
+.kairos-menu-button,
+.kairos-menu-row,
+.kairos-menu-close {
+  transition-property: var(--kairos-state-properties);
+  transition-duration: var(--kairos-duration);
+  transition-timing-function: var(--kairos-ease);
+}
+
+/* Product lockup ----------------------------------------------------------
+   The Kairos mark, a 2px ink rule, and the product name. One object, used at
+   the sign-in, on the sidebar plaque and in the mobile top bar, so the three
+   places a Kairos app names itself name it the same way.
+
+   The mark is always the icon. `ICON + WORDMARK` carries the word KAIROS
+   already, and setting the product name in Bebas underneath it puts two
+   display wordmarks on one screen. The full lockup is a Brand Scale asset.
+
+   Size comes from the context, through the three custom properties below,
+   which is the rule `.kairos-lockup` follows for the same reason. The values
+   here are the shell size; `.kairos-auth-header` raises them.
+
+   The rule takes `currentColor` deliberately. It is the one part of the
+   object whose colour is not a token, so it follows the name onto the
+   inverted sidebar plaque with nothing said there about it. */
+
+.kairos-product-lockup {
+  --kairos-product-mark: 28px;
+  --kairos-product-rule: 20px;
+  --kairos-product-name: 22px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kairos-space-md);
+  min-width: 0;
+}
+
+/* Sizing only, never `display`: this selector is (0,2,0) against the lockup's
+   own (0,1,0), so a `display` here would outrank the hide and paint both
+   variants at once. The `.kairos-sidebar-brand img` bug in 0.2.2, again. */
+.kairos-product-lockup .kairos-lockup {
+  flex: none;
+  width: var(--kairos-product-mark);
+  height: var(--kairos-product-mark);
+  margin: 0;
+  object-fit: contain;
+}
+
+.kairos-product-lockup-rule {
+  flex: none;
+  width: var(--kairos-border-w-strong);
+  height: var(--kairos-product-rule);
+  background: currentColor;
+}
+
+.kairos-product-name {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--kairos-display);
+  font-size: var(--kairos-product-name);
+  line-height: 0.9;
+  /* The box is trimmed to the capitals, so the line that centres the box
+     centres the letters, whatever the font measures and however a browser
+     rounds it. Flex on its own centres the line box, and Epilogue's capitals
+     sit above the middle of theirs. A push downwards can't be right
+     everywhere: at 22px the 0.15 there was until 0.27.0 is low in Safari and
+     level in Chrome, which rounds a font's height to whole pixels. The quarter
+     pixel is for Safari, which rounds a line of letters upwards. Measured in
+     both by `kairos-design look`, at every size used here. */
+  text-box: trim-both cap alphabetic;
+  position: relative;
+  top: 0.25px;
+  letter-spacing: var(--kairos-track-display);
+  text-transform: uppercase;
+  color: inherit;
+}
+
+/* A browser that can't trim (Firefox) gets the push: Epilogue's capitals are
+   0.091 of the type size too high. An app that corrects the font's own
+   measurements sets this to 0. */
+@supports not (text-box: trim-both cap alphabetic) {
+  :root .kairos-product-name,
+  :root .kairos-app-item-name {
+    top: var(--kairos-product-name-nudge, 0.091em);
+  }
+}
+
+/* An email address or a domain. One line when it fits, then a break after the
+   @, then after a dot, and never "…". `Address` writes the pieces and says why.
+   A piece is never broken, whatever the text around it allows. Only a long one
+   may, and only where it is wider than its line. */
+.kairos-address,
+.kairos-address-half {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  /* A label beside it lines up with its first line, not its last. */
+  baseline-source: first;
+  /* A link's underline doesn't cross into a box by itself. */
+  text-decoration: inherit;
+}
+
+.kairos-address-half > span {
+  white-space: nowrap;
+}
+
+/* It fills its line before it breaks. Left to a browser it would break after
+   its first hyphen: "qa-" / "signup+tickets@". */
+.kairos-address-half > .kairos-address-long {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-all;
+}
+
+/* The end of a piece that breaks moves down whole: "tabspubguest@", never a
+   lone "@". */
+.kairos-address-end {
+  white-space: nowrap;
+}
+
+/* What follows a first piece that broke stays on its last line. */
+.kairos-address-half > .kairos-address-long:first-child {
+  display: inline;
+}
+
+.kairos-menu-button {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--kairos-space-sm);
+  border: 0;
+  border-radius: var(--kairos-radius-input);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  touch-action: manipulation;
+}
+
+/* The ground is ink, bone or an app's own, so the tint is made from the name's
+   colour, which is the one that shows on all of them. */
+.kairos-menu-button:hover,
+.kairos-menu-button[aria-expanded='true'] {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+/* Inside the box: the button is against the corner of the window, where a ring
+   outside it is cut off. */
+.kairos-menu-button:focus-visible {
+  outline: var(--kairos-focus-outline-w) solid currentColor;
+  outline-offset: calc(var(--kairos-focus-outline-w) * -1);
+  box-shadow: none;
+}
+
+.kairos-menu-face {
+  display: grid;
+  gap: var(--kairos-space-sm);
+  min-width: 0;
+}
+
+.kairos-menu-product {
+  display: flex;
+  align-items: center;
+  gap: var(--kairos-space-sm);
+}
+
+.kairos-menu-arrow {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* The initials stand under the mark and are as wide as it is, so the business
+   starts where the lockup's rule does. */
+.kairos-menu-line {
+  display: grid;
+  grid-template-columns: var(--kairos-menu-mark, 28px) minmax(0, 1fr);
+  gap: var(--kairos-space-md);
+  align-items: start;
+}
+
+.kairos-menu-initials {
+  display: grid;
+  place-items: center;
+  height: var(--kairos-menu-line-h, 20px);
+  border-radius: var(--kairos-radius-chip);
+  background: var(--kairos-accent);
+  color: var(--kairos-accent-text);
+  font-size: var(--kairos-text-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kairos-menu-under {
+  font-size: var(--kairos-text-md);
+  font-weight: 600;
+  line-height: var(--kairos-menu-line-h, 20px);
+}
+
+/* A business: two lines, then "…". An address is never cut, because its end is
+   what tells two of them apart. */
+.kairos-menu-under--name {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.kairos-menu-panel {
+  box-sizing: border-box;
+  z-index: 1000;
+  width: min(320px, calc(100vw - 16px));
+  max-height: var(--radix-popover-content-available-height, calc(100vh - 16px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--kairos-border-w) solid var(--kairos-border);
+  border-radius: var(--kairos-radius-panel);
+  background: var(--kairos-surface);
+  color: var(--kairos-text);
+  box-shadow: var(--kairos-shadow-lg);
+  font-family: var(--kairos-body);
+  font-size: var(--kairos-text-md);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.kairos-menu-panel:focus {
+  outline: none;
+}
+
+.kairos-menu-body,
+.kairos-menu-view {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* Every line of the panel starts where a row's words do. */
+.kairos-menu-who,
+.kairos-menu-top {
+  flex: none;
+  padding: var(--kairos-space-md) calc(var(--kairos-space-xs) + var(--kairos-space-md));
+  border-bottom: var(--kairos-border-w) solid var(--kairos-border-subtle);
+}
+
+.kairos-menu-top {
+  padding: var(--kairos-space-xs) var(--kairos-space-xs) var(--kairos-space-md);
+}
+
+.kairos-menu-name,
+.kairos-menu-address {
+  display: block;
+  min-width: 0;
+}
+
+.kairos-menu-name {
+  overflow-wrap: anywhere;
+  font-size: var(--kairos-text-lg);
+  font-weight: 700;
+}
+
+.kairos-menu-address {
+  color: var(--kairos-text-2);
+}
+
+.kairos-menu-title {
+  margin: var(--kairos-space-sm) var(--kairos-space-md) 0;
+  font-size: var(--kairos-text-lg);
+  font-weight: 700;
+}
+
+.kairos-menu-rows {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.kairos-menu-group {
+  margin: 0;
+  padding: var(--kairos-space-xs);
+  list-style: none;
+}
+
+.kairos-menu-group + .kairos-menu-group,
+.kairos-menu-message + .kairos-menu-group {
+  border-top: var(--kairos-border-w) solid var(--kairos-border-subtle);
+}
+
+.kairos-menu-row {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--kairos-space-md);
+  width: 100%;
+  min-height: var(--kairos-control-h);
+  margin: 0;
+  padding: var(--kairos-space-sm) var(--kairos-space-md);
+  border: 0;
+  border-radius: var(--kairos-radius-chip);
+  background: transparent;
+  color: var(--kairos-text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.kairos-menu-row:hover,
+.kairos-menu-row:focus-visible {
+  background: var(--kairos-item-highlight);
+}
+
+/* Where you are, and what you picked. Deeper under the pointer, so it still
+   answers. */
+.kairos-menu-row[aria-current='true'],
+.kairos-menu-row[aria-pressed='true'] {
+  background: var(--kairos-item-chosen);
+  font-weight: 700;
+}
+
+.kairos-menu-row:is([aria-current='true'], [aria-pressed='true']):is(:hover, :focus-visible) {
+  background: var(--kairos-item-chosen-highlight);
+}
+
+.kairos-menu-row[aria-disabled='true'] {
+  background: transparent;
+  color: var(--kairos-text-muted);
+  cursor: default;
+}
+
+/* The ring sits inside, where the panel's scrolling edge can't cut it. */
+.kairos-menu-row:focus-visible,
+.kairos-menu-close:focus-visible {
+  outline: var(--kairos-focus-outline-w) solid var(--kairos-focus);
+  outline-offset: calc(var(--kairos-focus-outline-w) * -1);
+  box-shadow: none;
+}
+
+.kairos-menu-row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.kairos-menu-row-label,
+.kairos-menu-row-note {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.kairos-menu-row-note,
+.kairos-menu-row-value {
+  color: var(--kairos-text-2);
+  font-weight: 400;
+}
+
+.kairos-menu-row-note {
+  font-size: var(--kairos-text-sm);
+}
+
+.kairos-menu-row[aria-disabled='true'] .kairos-menu-row-note {
+  color: inherit;
+}
+
+.kairos-menu-icon,
+.kairos-menu-arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.kairos-menu-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.kairos-menu-tick,
+.kairos-menu-arrow {
+  stroke-width: 2;
+}
+
+.kairos-menu-back {
+  width: auto;
+  font-weight: 600;
+}
+
+.kairos-menu-message {
+  margin: 0;
+  padding: var(--kairos-space-md) calc(var(--kairos-space-xs) + var(--kairos-space-md));
+  color: var(--kairos-text-2);
+  text-wrap: pretty;
+}
+
+.kairos-menu-group .kairos-menu-message {
+  padding-inline: var(--kairos-space-md);
+}
+
+.kairos-menu-close {
+  position: absolute;
+  z-index: 1;
+  /* Level with Back, its cross over the rows' ticks. */
+  top: var(--kairos-space-xs);
+  right: calc(var(--kairos-space-xs) + var(--kairos-space-md) - (var(--kairos-control-h-touch) - 16px) / 2);
+  display: grid;
+  place-items: center;
+  width: var(--kairos-control-h-touch);
+  height: var(--kairos-control-h-touch);
+  padding: 0;
+  border: 0;
+  border-radius: var(--kairos-radius-chip);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.kairos-menu-close:hover {
+  background: var(--kairos-item-highlight);
+}
+
+@keyframes kairos-menu-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--menu-from-x, 0), var(--menu-from-y, 0));
+  }
+}
+
+@keyframes kairos-menu-out {
+  to {
+    opacity: 0;
+    transform: translateY(var(--menu-to-y, 0));
+  }
+}
+
+.kairos-menu-panel[data-state='open'] {
+  --menu-from-y: calc(var(--kairos-motion-settle) * -1);
+  animation: kairos-menu-in var(--kairos-duration-fast) var(--kairos-ease);
+}
+
+.kairos-menu-panel[data-state='closed'] {
+  animation: kairos-menu-out var(--kairos-duration-fast) var(--kairos-ease) forwards;
+  pointer-events: none;
+}
+
+/* A list settles in from the right, and the first one from the left on the way
+   back. The panel itself stays where it is. */
+.kairos-menu-view[data-moved] {
+  --menu-from-x: calc(var(--kairos-motion-settle) * -1);
+  --menu-from-y: 0;
+  animation: kairos-menu-in var(--kairos-duration-fast) var(--kairos-ease);
+}
+
+.kairos-menu-view--deeper[data-moved] {
+  --menu-from-x: var(--kairos-motion-settle);
+}
+
+/* A phone: the full width, from the bottom, under a thumb. */
+@media (max-width: 640px) {
+  .kairos-menu-panel {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - var(--kairos-overlay-strip) - env(safe-area-inset-top, 0px));
+    margin: 0;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    border-width: var(--kairos-border-w) 0 0;
+    border-radius: var(--kairos-radius-panel) var(--kairos-radius-panel) 0 0;
+    font-size: var(--kairos-text-lg);
+  }
+
+  .kairos-menu-panel[data-state='open'] {
+    --menu-from-y: 100%;
+    animation-duration: var(--kairos-duration);
+  }
+
+  .kairos-menu-panel[data-state='closed'] {
+    --menu-to-y: 100%;
+    animation-duration: var(--kairos-duration);
+  }
+
+  .kairos-menu-row {
+    min-height: var(--kairos-control-h-touch);
+  }
+
+  .kairos-menu-row-note,
+  .kairos-menu-address {
+    font-size: var(--kairos-text-body);
+  }
+
+  /* Clear of the close button, and level with it when it is one line. */
+  .kairos-menu-who {
+    display: grid;
+    align-content: center;
+    box-sizing: border-box;
+    min-height: calc(var(--kairos-control-h-touch) + 2 * var(--kairos-space-xs));
+    padding-right: calc(var(--kairos-control-h-touch) + var(--kairos-space-lg));
+  }
+}
+
+/* A person who asks for more contrast gets an edge as well as a fill. Where the
+   system picks the colours, fills are taken away and the edge is all there is. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .kairos-menu-row:hover {
+    outline: var(--kairos-border-w) solid currentColor;
+    outline-offset: calc(var(--kairos-border-w) * -1);
+  }
+
+  .kairos-menu-row:is([aria-current='true'], [aria-pressed='true']) {
+    outline: var(--kairos-border-w-strong) solid currentColor;
+    outline-offset: calc(var(--kairos-border-w-strong) * -1);
+  }
+
+  .kairos-menu-initials {
+    border: var(--kairos-border-w) solid currentColor;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='kairos-menu-'] {
+    animation-duration: var(--kairos-duration-none) !important;
+    transition-duration: var(--kairos-duration-none) !important;
+  }
+}

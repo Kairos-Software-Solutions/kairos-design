@@ -33,6 +33,11 @@ function find({ mark, word }) {
     range.selectNodeContents(el);
     return range.getBoundingClientRect();
   };
+  // In the menu button a line of its own stands under the name. The picture of the name stops before it.
+  const clear = (el) => {
+    const line = el.closest('.kairos-menu-button')?.querySelector('.kairos-menu-line');
+    return line ? { until: line.getBoundingClientRect().top + scrollY } : {};
+  };
   const names = [];
   for (const el of document.querySelectorAll(word)) {
     if (!seen(el)) continue;
@@ -43,7 +48,7 @@ function find({ mark, word }) {
       near = near.parentElement;
     }
     // A name under its icon (webmail's rail) isn't meant to be level with it.
-    if (icon && letters(el).top < icon.getBoundingClientRect().bottom) names.push({ text: `${el.textContent.trim()} at ${parseFloat(getComputedStyle(el).fontSize)}px`, icon: box(icon.getBoundingClientRect()), word: box(letters(el)) });
+    if (icon && letters(el).top < icon.getBoundingClientRect().bottom) names.push({ text: `${el.textContent.trim()} at ${parseFloat(getComputedStyle(el).fontSize)}px`, icon: box(icon.getBoundingClientRect()), word: box(letters(el)), ...clear(el) });
   }
   const tabs = [...document.querySelectorAll('.kairos-segmented')].filter(seen).map((group) => {
     const outer = group.getBoundingClientRect();
@@ -74,8 +79,31 @@ function find({ mark, word }) {
       out: letters(el).right > room.right + 0.5,
     };
   });
+  const menus = [...document.querySelectorAll('.kairos-menu-button')].filter(seen).map((button) => {
+    const [under, initials, icon, rule] = ['.kairos-menu-under', '.kairos-menu-initials', mark, '.kairos-product-lockup-rule'].map((one) => [...button.querySelectorAll(one)].find(seen));
+    const room = button.getBoundingClientRect();
+    const [a, b, c] = [under, initials, icon].map((el) => el.getBoundingClientRect());
+    const lines = Math.round(a.height / parseFloat(getComputedStyle(under).lineHeight));
+    const wrong = [];
+    const near = (x, y) => Math.abs(x - y) <= 0.5;
+    if (under.matches('.kairos-menu-under--name') && lines > 2) wrong.push(`the business takes ${lines} lines`);
+    if (under.scrollWidth > under.clientWidth + 1 || a.right > room.right + 0.5) wrong.push('the line under the name is cut at the side');
+    if (!under.matches('.kairos-menu-under--name') && letters(under).bottom > room.bottom + 0.5) wrong.push('the address is cut');
+    if (!near(b.left, c.left) || !near(b.right, c.right)) wrong.push('the initials are not as wide as the icon over them');
+    if (rule && !near(a.left, rule.getBoundingClientRect().left)) wrong.push(`the line under the name starts ${(a.left - rule.getBoundingClientRect().left).toFixed(1)}px from the rule over it`);
+    // As wide as it could be on one line, and no more than the screen gives it.
+    const free = under.cloneNode(true);
+    free.style.cssText = 'position:absolute;display:block;width:max-content';
+    under.parentElement.append(free);
+    const [wanted, bar] = [free.getBoundingClientRect().width, button.closest('.kairos-topbar')?.getBoundingClientRect().width];
+    free.remove();
+    if (bar && lines > 1 && wanted + a.left - room.left < bar - 32) wrong.push('the line under the name wraps although there is room');
+    if (room.height < 44) wrong.push(`it is ${room.height.toFixed(0)}px tall, less than a finger`);
+    if (room.right > button.parentElement.getBoundingClientRect().right + 0.5 || room.right > innerWidth + 0.5) wrong.push('it runs out of its bar');
+    return { text: under.textContent.trim(), lines, height: room.height, wrong };
+  });
   const fields = [...document.querySelectorAll('[data-look="field"]')].map((el) => ({ kind: el.tagName.toLowerCase(), box: box(el.getBoundingClientRect()) }));
-  return { names, tabs, addresses, fields };
+  return { names, menus, tabs, addresses, fields };
 }
 
 /** The same word, in the same type, in a box that can't cut it. Drawn over the field, so the ground is the same. */
@@ -107,14 +135,14 @@ export async function look(address, { name = 'Kairos', out, mark = '.kairos-lock
       const page = await chrome.page();
       const { tell, run } = page;
       const metrics = (scale) => tell('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: scale, mobile: size.name === 'phone' });
-      const shot = async ({ x, y, width, height }, grow = 0) => {
+      const shot = async ({ x, y, width, height }, grow = 0, until = Infinity) => {
         const [left, top] = [Math.floor(x), Math.floor(y - grow)];
-        const clip = { x: left, y: top, width: Math.ceil(x + width) - left, height: Math.ceil(y + height + grow) - top, scale: 1 };
+        const clip = { x: left, y: top, width: Math.ceil(x + width) - left, height: Math.min(Math.ceil(y + height + grow), Math.floor(until)) - top, scale: 1 };
         const { data } = await tell('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: true });
         return { file: Buffer.from(data, 'base64'), top };
       };
-      const edges = async (rect, scale, grow) => {
-        const { file, top } = await shot(rect, grow);
+      const edges = async (rect, scale, grow, until) => {
+        const { file, top } = await shot(rect, grow, until);
         const found = ink(readPng(file));
         return found && { top: top + found.top / scale, bottom: top + found.bottom / scale, amount: found.amount / scale ** 2 };
       };
@@ -147,8 +175,8 @@ export async function look(address, { name = 'Kairos', out, mark = '.kairos-lock
           await run(ready);
           for (const one of (await run(`(${find})(${JSON.stringify({ mark, word })})`)).names) {
             const where = `${size.name} ${theme} ${scale}x`;
-            const icon = await edges(one.icon, scale, 2);
-            const letters = await edges(one.word, scale, 4);
+            const icon = await edges(one.icon, scale, 2, one.until);
+            const letters = await edges(one.word, scale, 4, one.until);
             if (!icon || !letters) {
               say(false, where, `${one.text}: ${icon ? 'the name' : 'the icon'} isn't in the picture (${part})`);
               continue;
@@ -195,6 +223,7 @@ export async function look(address, { name = 'Kairos', out, mark = '.kairos-lock
         const drawn = inside.amount / free.amount;
         say(Math.abs(a - b) <= 0.34 && Math.abs(drawn - 1) < 0.03, where, `"${WORDS}" is ${a.toFixed(2)}px tall in a ${field.kind} and ${b.toFixed(2)}px outside it, ${Math.round(drawn * 100)}% of it drawn`);
       }
+      for (const one of found.menus) say(!one.wrong.length, where, `The menu button with ${one.text}: ${one.wrong.join(', ') || `${one.lines} ${one.lines === 1 ? 'line' : 'lines'} under the name, ${one.height.toFixed(0)}px tall`}`);
       for (const group of found.tabs) {
         const [least, most] = [Math.min(...group.widths), Math.max(...group.widths)];
         say(most - least <= HALF_PIXEL, where, `Tabs ${group.text}: ${least === most ? `all ${most.toFixed(1)}px` : `${least.toFixed(1)}px to ${most.toFixed(1)}px`} wide`);
@@ -222,8 +251,9 @@ const HELP = `kairos-design look <address> [options]
 
   Opens an app's page in real Chrome, on a laptop and a phone, light and dark,
   and measures a picture of it: the product name against the icon, "gjpqy" in
-  a field, the widths of tabs, and how an address wraps. Any page will do that
-  needs no sign-in, such as the app's signed-out page.
+  a field, the widths of tabs, how an address wraps, and the menu button with
+  a second line under the name. Any page will do that needs no sign-in, such as
+  the app's signed-out page.
 
   --name <word>      the app's product name (Books)
   --out <folder>     keep the pictures here

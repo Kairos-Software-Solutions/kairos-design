@@ -18,6 +18,114 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.28.0
+
+One menu for every Kairos app. See "One menu for six apps, 0.28.0" in
+[decisions.md](decisions.md). Minor: under 0.x, `^0.27.0` stops below it, so an
+app gets it only when it bumps.
+
+**Nothing moves until an app passes `menu`.** `AppSwitcher` and `AccountMenu`
+work as before. They go once the last app has moved.
+
+**The chosen line and the line under the pointer are filled**, in the overflow
+menu, `Select`'s list and the app list. The tokens are
+`--kairos-item-highlight`, `--kairos-item-chosen` and
+`--kairos-item-chosen-highlight`. A list of the app's own takes the same three.
+
+To move an app over:
+
+```tsx
+const menu = (
+  <KairosMenu
+    product="Books"
+    current="books"
+    person={{ name: me.name, address: me.email }}
+    business={tenant.name}
+    answer={menuAnswer}
+    accountUrl={accountUrl}
+    switchAccountHref="/auth/account/switch"
+    signOut={signOut}
+  />
+);
+
+<Sidebar product="Books" menu={menu} themeSetting={false}>…</Sidebar>
+<TopBar product="Books" menu={menu} switcher={…} />
+```
+
+1. Ask Account for `GET /api/service/apps?menu=1&subject=&business=` on the
+   server, as the app asks for its list today, and pass the whole answer on.
+   Let the new `menu` field through whatever reads the answer. Every link in it
+   must start with Account's address, `menu.account`, `menu.addBusiness` and each
+   business's `href` included.
+2. Three states of `answer` are three different things. `undefined`: on its way.
+   Null: Account didn't answer. An app that uses null for both would say "We
+   couldn't load your apps" while it is still loading.
+3. Give `person` and `business` from the app's own session, so the button is
+   right on the first paint. Where the app has no name for the person, the
+   answer's is used when it arrives.
+4. Leave `business` out in Calendar and Meetings. The person's address is there
+   instead.
+5. `signOut` ends the app's session and leaves the page. Let it throw when it
+   fails and delete the app's own message. For an unsent email or an offline
+   draft, pass `unsaved`:
+
+   ```tsx
+   unsaved={() => (drafts.length ? 'You have a draft that isn’t saved yet. Signing out deletes it.' : null)}
+   ```
+
+   An app that has a dialog for this keeps it: open it from `signOut`, and leave
+   `unsaved` out.
+6. Commerce passes `shop`, for "Switch shop".
+7. Theme is this package's own `useThemePreference`. An app that tells Account
+   about the choice needs no change, since it watches the same store.
+8. Take out what the menu replaces: `AppSwitcher`, `AccountMenu`, the theme
+   setting, "Signed in as" and any business switcher.
+
+**Webmail** has no React and no `kairos.css`. It copies three files out of this
+package: `dist/tokens.css`, `dist/menu.css` and `dist/menu.json`. Its script
+draws the markup below from the JSON. `data-theme="light"` or `"dark"` goes on
+the page or on an element around the menu, and the panel is a `<dialog>` with
+the same classes and `data-state="open"`.
+
+```html
+<button type="button" class="kairos-menu-button" aria-haspopup="dialog" aria-expanded="false"
+        aria-label="Webmail, signed in as Ana Mohammed">
+  <span class="kairos-menu-face" aria-hidden="true">
+    <span class="kairos-menu-product">
+      <span class="kairos-product-lockup">…the mark…<span class="kairos-product-lockup-rule"></span>
+        <span class="kairos-product-name">Webmail</span></span>
+      <svg class="kairos-menu-arrow" viewBox="0 0 16 16">icons.down</svg>
+    </span>
+    <span class="kairos-menu-line">
+      <span class="kairos-menu-initials">AM</span>
+      <span class="kairos-menu-under">the address, as `Address` writes it</span>
+    </span>
+  </span>
+</button>
+
+<dialog class="kairos-menu-panel" aria-label="Kairos menu" data-state="open">
+  <div class="kairos-menu-body"><div class="kairos-menu-view">
+    <div class="kairos-menu-who"><span class="kairos-menu-name">…</span><span class="kairos-menu-address">…</span></div>
+    <div class="kairos-menu-rows">
+      <ul class="kairos-menu-group">
+        <li><button type="button" class="kairos-menu-row">
+          <span class="kairos-menu-row-text"><span class="kairos-menu-row-label">Switch app</span></span>
+          <svg class="kairos-menu-icon" viewBox="0 0 16 16">icons.opens</svg></button></li>
+      </ul>
+    </div>
+  </div></div>
+</dialog>
+```
+
+A list opened from a row replaces `kairos-menu-view`. It starts with
+`kairos-menu-top`, which holds Back (`kairos-menu-row kairos-menu-back`, and the
+keyboard goes there) and an `h2` with `kairos-menu-title`. The row for where the
+person is has `aria-current="true"`, the chosen theme `aria-pressed="true"`, and
+a business with no mailbox `aria-disabled="true"`.
+
+**Run the picture test before releasing**, as for 0.27.0. It draws the new
+button and measures it too.
+
 ## Upgrading to 0.27.0
 
 The owner's review of 28 December 2026. See "Measured, not read, 0.27.0" in
