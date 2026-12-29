@@ -24,6 +24,8 @@ export { default as Address, withAddresses } from './Address';
 export type { AddressProps } from './Address';
 
 export { default as InputField, Field, Textarea, SelectField } from './Field';
+export { default as AddressFields } from './AddressFields';
+export type { AddressFieldsProps, AddressValue } from './AddressFields';
 export { default as FilterBar } from './FilterBar';
 export type { InputFieldProps, FieldProps, TextareaProps, SelectFieldProps } from './Field';
 export type { FilterBarProps, FilterState, FilterSegment } from './FilterBar';

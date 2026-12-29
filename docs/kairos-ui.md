@@ -14,6 +14,7 @@ Brand       dist/brand.css         the Brand Scale, optional; on with <html data
 Components  dist/kairos.css        the kairos-* class vocabulary
 Money       dist/format/money.ts   TT$8,500.00, or TTD 8,500.00 in an export
 Dates       dist/format/dates.ts   3 Dec 2026
+Places      dist/format/places.ts  the countries Kairos works in, and their towns
 React       dist/react/            components emitting the classes above
 Preview     docs/preview.html      every component, both themes
 Emit        kairos-design emit     writes the CSS into a surface with no bundler
@@ -591,6 +592,7 @@ often enough that writing them again is the likely mistake.
 | --- | --- | --- | --- |
 | `kairos-stack` | A vertical stack with one gap | Two blocks that want different gaps; nest instead | `--xs` `--sm` `--md` `--lg` `--xl`, and `--start` `--end` for where the items sit across its width |
 | `kairos-split` | Two groups pushed to opposite ends of a row, wrapping | A grid of equal columns | `--sm` `--md` `--lg` `--baseline` `--top` `--end` |
+| `kairos-address-fields` | The layout `AddressFields` draws: each line across, then town, postal code and country side by side | Any other form | — |
 | `kairos-form-stack` | The fields inside one form section | Spacing between panels | `--one-message` |
 | `kairos-grow` | The flex child that takes the remaining width and can still shrink | A fixed column | — |
 | `kairos-measure` | Prose at a readable width | A table | `-sm` `-lg` |
@@ -657,6 +659,7 @@ Claim one by building it. Add its row above in the same change.
 | --- | --- | --- |
 | `format/money.ts` | `formatMoney`, `formatMinor`, `formatSourceMoney`, `toMinor`, `fromMinor`, `toMinorOrNull`, `parseAmountFilter` | Every amount a person reads or a form accepts |
 | `format/dates.ts` | `formatDate`, `formatDateTime`, `formatDateAtTime`, `formatTime`, `formatDateRange`, `dateInputHint`, `fromSeconds` | Every date a person reads |
+| `format/places.ts` | `COUNTRIES`, `findCountry`, `townsOf` | The country and town of an address. `AddressFields` reads it for you |
 
 | Call | Prints |
 | --- | --- |
@@ -705,6 +708,7 @@ fails on it.
 | `segmentStyle` | The `style` a hand-drawn `kairos-segmented` needs, from its labels and their numbers: `segmentStyle([['All', 12], ['Bills', 3], 'Recurring'])` |
 | `Address`, `withAddresses` | **Every email address or domain a person reads.** One line when it fits, then a break after the @, then after a dot, never inside a word and never cut with "…". `<Address>{email}</Address>` for one alone, `withAddresses(sentence)` for one inside words, which page headers, panel headings, banners, dialogs, empty states and toasts already do for plain text. Not for a field's value, a `title`, or an address drawn as a button's name |
 | `InputField`, `Field`, `Textarea`, `SelectField` | Label, control, hint, and error as one unit, with the empty rows held. `suffix` puts a unit in the same box as the control — a select needs its own `aria-label`. `SelectField` is the short chooser — ten options or fewer, the native control, and it writes the `kairos-select-wrap` that the caret needs and that hand-assembly leaves out |
+| `AddressFields` | **Every address a person types.** Two lines, the town chosen from the country's towns (or typed when it isn't listed), the postal code, the country. Never a text box, never a hand-built set of inputs. `autoFill` for the person's own address only. **Peer dependency: `radix-ui`.** |
 | `Banner` | `alert` for a failure, `status` otherwise |
 | `EmptyState` | Takes a `ReactNode` action, not an href: three of the five surfaces have no router |
 | `SortHeader`, `SortAnnouncer` | `aria-sort` plus the live region, because a redrawn table announces nothing |

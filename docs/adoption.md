@@ -18,6 +18,18 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.29.0
+
+`AddressFields` is every address a person types: two lines, the town chosen from the country's towns, the postal code and the country. Replace hand-built address inputs and any address text box with it.
+
+```tsx
+<AddressFields autoFill value={{ line1, line2, town, postalCode, country }} onChange={(change) => set(change)} required={['line1', 'town']} errors={errors} />
+```
+
+`country` can be the code or the name, whichever the app stores; what comes back is the code. Where an app kept a region or state, leave the stored one alone and stop asking for it.
+
+`Select` takes `allowTyped`, for a list that can't be complete, and Enter in its filter box now takes the first match.
+
 ## Upgrading to 0.28.2
 
 The Kairos menu's dividers and row height no longer change with the app's own tokens, so it looks the same in all of them. Webmail copies `menu.css` again.
