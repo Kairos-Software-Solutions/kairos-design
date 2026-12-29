@@ -1,5 +1,7 @@
 'use client';
 
+import { segmentStyle } from './segments';
+
 export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
@@ -21,6 +23,9 @@ export interface SegmentedProps<T extends string> {
  * one carries the amber active-navigation treatment rather than the primary
  * button's border or hover shadow.
  *
+ * The segments are all one width, whatever their words, and a row that does not
+ * fit becomes even rows.
+ *
  * The active segment is also stated in `aria-pressed` and marked by weight, so
  * it survives greyscale and colour blindness.
  */
@@ -31,7 +36,7 @@ export default function Segmented<T extends string>({
   onChange,
 }: SegmentedProps<T>) {
   return (
-    <div className="kairos-segmented" role="group" aria-label={label}>
+    <div className="kairos-segmented" role="group" aria-label={label} style={segmentStyle(options.map((option) => option.label))}>
       {options.map((option) => (
         <button
           key={option.value}

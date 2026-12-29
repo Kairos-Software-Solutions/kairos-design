@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { withAddresses } from './Address';
 
 export interface EmptyStateProps {
   /** One plain sentence. Not a heading and a paragraph. */
@@ -20,7 +21,7 @@ export interface EmptyStateProps {
 export default function EmptyState({ message, action }: EmptyStateProps) {
   return (
     <div className="kairos-empty-state">
-      <p>{message}</p>
+      <p>{withAddresses(message)}</p>
       {action}
     </div>
   );

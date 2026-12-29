@@ -23,6 +23,11 @@
  * package. There is nothing left to verify.
  *
  *   kairos-design emit [--app <dir>] [--from <dir>] [--dry-run]
+ *
+ * The other command is the picture test every app runs before a release. It
+ * opens a page in real Chrome and measures what you can see: `look/look.mjs`.
+ *
+ *   kairos-design look <address> [--name <product>] [--out <folder>]
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -241,7 +246,7 @@ function emit(appDir, root, dryRun) {
   return 0;
 }
 
-function main() {
+async function main() {
   const args = parseArgs(process.argv.slice(2));
   const command = args._[0];
 
@@ -260,6 +265,8 @@ function main() {
         'A bundled app does not need this. Import the package instead:',
         '',
         '  @import "kairos-design/tokens.css";',
+        '',
+        'Before a release, measure what the app looks like: `kairos-design look`.',
       ].join('\n')
     );
     return 0;
@@ -278,6 +285,12 @@ function main() {
     );
   }
 
+  if (command === 'look') {
+    // Loaded only here: emit runs on older Node versions than a browser's socket needs.
+    const { lookCommand } = await import('./look/look.mjs');
+    return lookCommand(args);
+  }
+
   const appDir = resolve(args.app ?? process.cwd());
   const root = findSource(args.from);
 
@@ -293,7 +306,7 @@ function main() {
 }
 
 try {
-  process.exit(main());
+  process.exit(await main());
 } catch (e) {
   if (e instanceof Fail) {
     console.error(`\n${e.message}\n`);

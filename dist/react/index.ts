@@ -18,6 +18,10 @@ export type { StateChipProps, StateVariant } from './StateChip';
 
 export { default as Segmented } from './Segmented';
 export type { SegmentedProps, SegmentedOption } from './Segmented';
+export { segmentStyle } from './segments';
+
+export { default as Address, withAddresses } from './Address';
+export type { AddressProps } from './Address';
 
 export { default as InputField, Field, Textarea, SelectField } from './Field';
 export { default as FilterBar } from './FilterBar';

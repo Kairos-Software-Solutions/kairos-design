@@ -2084,3 +2084,35 @@ kairos-plans. The behaviour is Books' ADR 0023, moved here.
 - **The button is its own class.** Books borrows the account button's, which
   came with an amber square behind the lines. This one is the outline button's
   ink edge on a 44px box.
+
+## Measured, not read, 0.27.0
+
+The owner, 2026-12-28, in a recording of every app: the product name sits low
+beside its icon, for the third time; tabs have uneven widths; g and p are cut in
+fields; an address left "m" from ".com" on a line of its own. The plan is
+`reports/2026-12-28-owner-ui-review` in kairos-plans. The first two had tests,
+and those tests read the stylesheet.
+
+- **The name's box is trimmed to its capitals** (`text-box: trim-both cap
+  alphabetic`), and the push is gone. The review asked for a push of 0.091 in
+  place of 0.15, which is the font's own number. Measured, no push is right in
+  both browsers. Chrome rounds a font's ascent and descent to whole pixels and
+  Safari doesn't, so at 22px the 0.15 was low in Safari and level in Chrome,
+  and 0.091 would have been 1.2px high in Chrome. The quarter pixel left is for
+  Safari, which rounds a line of letters upwards.
+- **21px where the name was 20px.** A letter is drawn on a whole pixel. A 20px
+  capital is 14.75px tall, so beside a 28px mark it is half a pixel off
+  whichever way it goes.
+- **A segmented control is a grid of equals.** CSS can't ask how wide the
+  longest label is and also choose how many fit, so `segmentStyle` works the
+  width out from the letters. It only decides when the row wraps. The widths are
+  equal whatever it says. Measuring in the browser would have moved the tabs
+  after they were drawn.
+- **An address is `Address`.** It was Account's `DomainName`, with one change:
+  the part before the @ breaks after its own dots too, when it has to.
+- **`kairos-design look` opens a page in Chrome and measures a picture of it.**
+  It needs nothing installed but Chrome, because apps install this package and
+  no browser tool. A page that needs no sign-in has few of an app's parts, so
+  the script draws them on it, under the app's own rules. Twice the package was
+  right and an app's rule over it was not. It replaces the test that read the
+  push from the stylesheet.

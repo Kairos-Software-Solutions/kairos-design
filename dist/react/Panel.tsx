@@ -1,4 +1,5 @@
 import type { ElementType, ReactNode } from 'react';
+import { withAddresses } from './Address';
 
 export interface PanelProps {
   heading?: ReactNode;
@@ -27,7 +28,7 @@ export interface PanelProps {
 export default function Panel({ heading, help, flush = false, children }: PanelProps) {
   // Epilogue 600, not Bebas. Bebas is the page title and nothing else in a
   // tool, and a panel heading in it reads as a second page title.
-  const title = heading ? <h2 className="kairos-panel-heading">{heading}</h2> : null;
+  const title = heading ? <h2 className="kairos-panel-heading">{withAddresses(heading)}</h2> : null;
   return (
     <section className={['kairos-panel', 'kairos-panel--flow', !flush && 'kairos-pad'].filter(Boolean).join(' ')}>
       {title && help ? (
@@ -118,7 +119,7 @@ export function PageHeader({
   actions,
 }: PageHeaderProps) {
   const KickerLink: ElementType = kickerAs ?? 'a';
-  const heading = <h1 className="kairos-page-title">{title}</h1>;
+  const heading = <h1 className="kairos-page-title">{withAddresses(title)}</h1>;
 
   return (
     <header className="kairos-page-header">
@@ -138,7 +139,7 @@ export function PageHeader({
             {help}
           </div>
         ) : heading}
-        {description ? <p className="kairos-page-header-description">{description}</p> : null}
+        {description ? <p className="kairos-page-header-description">{withAddresses(description)}</p> : null}
       </div>
       {actions ? <div className="kairos-page-header-actions">{actions}</div> : null}
     </header>

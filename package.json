@@ -1,6 +1,6 @@
 {
   "name": "kairos-design",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "The shared Kairos design system: tokens, component vocabulary, and formatters.",
   "type": "module",
   "license": "UNLICENSED",
@@ -50,7 +50,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "typecheck": "tsc --noEmit",
-    "test-stories": "vitest run --project stories"
+    "test-stories": "vitest run --project stories",
+    "look": "node bin/kairos-design.mjs look file://$PWD/tests/look/page.html"
   },
   "repository": {
     "type": "git",

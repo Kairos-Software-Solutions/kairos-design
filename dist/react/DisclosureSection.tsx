@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useId } from 'react';
+import { withAddresses } from './Address';
 import { useRememberedOpen } from './remember';
 
 export interface DisclosureSectionProps {
@@ -84,7 +85,7 @@ export default function DisclosureSection({
         </svg>
         <span className="kairos-disclosure-heading">
           <Heading className="kairos-disclosure-title">{heading}</Heading>
-          {summary ? <span className="kairos-disclosure-meta">{summary}</span> : null}
+          {summary ? <span className="kairos-disclosure-meta">{withAddresses(summary)}</span> : null}
         </span>
         {count !== undefined && count !== null ? (
           <span className="kairos-disclosure-count">{count}</span>

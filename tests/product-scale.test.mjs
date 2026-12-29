@@ -288,7 +288,19 @@ const moved0_23 = (selector, prop) => {
   // A page title breaks a word too long for its line (an email address). A title that fits is set as before.
   return selector === '.kairos-page-title' && prop === 'overflow-wrap';
 };
-const moved = (selector, prop) => moved0_21(selector, prop) || moved0_23(selector, prop) || buttonMoved0_23(selector, prop);
+/**
+ * 0.27.0 answers the owner's review of 28 December 2026: the product name is
+ * centred by trimming its box to its capitals, a segmented control's options
+ * are one width, and an address in the account menu wraps. What they look like
+ * is measured in Chrome by `npm run look`.
+ */
+const moved0_27 = (selector, prop) =>
+  /\.kairos-segmented\b/.test(selector) ||
+  (/\.kairos-(product|app-item)-name\b/.test(selector) && (prop === 'text-box' || prop === 'top')) ||
+  (selector === '.kairos-topbar-brand .kairos-product-lockup' && prop === '--kairos-product-name') ||
+  (/\.kairos-account-(name|email)\b/.test(selector) && /^(overflow|text-overflow|white-space)$/.test(prop));
+const moved = (selector, prop) =>
+  moved0_21(selector, prop) || moved0_23(selector, prop) || buttonMoved0_23(selector, prop) || moved0_27(selector, prop);
 
 const valueFor = (entry, theme) => (typeof entry.value === 'string' ? entry.value : entry.value[theme]);
 

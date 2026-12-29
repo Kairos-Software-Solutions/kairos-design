@@ -523,7 +523,7 @@ test('every class has a manifest row, or a documented block', () => {
 test('a confirmation message is a string paragraph or a node in a block', () => {
   const source = readFileSync(join(ROOT, 'dist', 'react', 'ConfirmDialog.tsx'), 'utf8');
   assert.match(source, /message: ReactNode;/, 'message accepts a node');
-  assert.match(source, /typeof message === 'string' \? <p className="kairos-body">\{message\}<\/p> : <div className="kairos-body">\{message\}<\/div>/, 'a string stays one paragraph and a node gets a block');
+  assert.match(source, /typeof message === 'string' \? <p className="kairos-body">\{withAddresses\(message\)\}<\/p> : <div className="kairos-body">\{message\}<\/div>/, 'a string stays one paragraph and a node gets a block');
 });
 
 /**
