@@ -5,6 +5,7 @@ import Button from './Button';
 import Dialog from './Dialog';
 import InputField, { Field } from './Field';
 import { confirmGateOpen } from './confirm';
+import { withAddresses } from './Address';
 
 /** What the gate collected, handed to the action it was standing in front of. */
 export interface ConfirmDetails {
@@ -152,7 +153,7 @@ export default function ConfirmDialog({
 
   return (
     <Dialog open={open} onClose={close} title={title} restoreFocusTo={restoreFocusTo}>
-      {typeof message === 'string' ? <p className="kairos-body">{message}</p> : <div className="kairos-body">{message}</div>}
+      {typeof message === 'string' ? <p className="kairos-body">{withAddresses(message)}</p> : <div className="kairos-body">{message}</div>}
 
       {/* The gate's own fields, in the order the person works through them:
           name the record, then say why. Both are ordinary fields, so each

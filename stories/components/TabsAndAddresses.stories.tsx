@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { expect } from 'storybook/test';
+import Banner from '../../dist/react/Banner';
 import Address, { withAddresses } from '../../dist/react/Address';
 import Segmented from '../../dist/react/Segmented';
 import { segmentStyle } from '../../dist/react/segments';
@@ -64,6 +65,7 @@ export const Addresses: Story = {
             <p className="kairos-body"><Address>ricardo.felix@kairossolutionstt.com</Address></p>
             <p className="kairos-body"><Address>{LONG}</Address></p>
             <p className="kairos-body">{withAddresses('The invitation goes to ana@breadfruit-mail.test. They have a week.')}</p>
+            <Banner tone="success">{`We emailed the invitation to ${LONG}. They have a week.`}</Banner>
             <p className="kairos-body"><a href="mailto:ana@kairos.tt"><Address>ana@kairos.tt</Address></a></p>
           </div>
         </Section>

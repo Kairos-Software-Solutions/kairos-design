@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { withAddresses } from './Address';
 
 /**
  * A page-level notice. One per screen.
@@ -30,7 +31,7 @@ export default function Banner({ tone = 'neutral', inline = false, children }: B
     // act on earns the interruption; a success confirming what they just did
     // does not.
     <div className={classes} role={tone === 'danger' ? 'alert' : 'status'}>
-      {children}
+      {withAddresses(children)}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { Dialog as RadixDialog } from 'radix-ui';
 import { useActionsClearance, useVisibleViewport } from './viewport';
+import { withAddresses } from './Address';
 
 export interface DialogProps {
   open: boolean;
@@ -129,7 +130,7 @@ export function DialogFrame({
           {/* A grid rather than `kairos-split`, which wraps: a two-line title
               used to push the close control onto a line of its own. */}
           <div className="kairos-dialog-head">
-            <RadixDialog.Title className="kairos-dialog-title">{title}</RadixDialog.Title>
+            <RadixDialog.Title className="kairos-dialog-title">{withAddresses(title)}</RadixDialog.Title>
             <RadixDialog.Close asChild>
               <button type="button" onClick={onClose} className="kairos-icon-action" aria-label="Close">
                 {/* An inline glyph rather than an icon package: this is the one
@@ -147,7 +148,7 @@ export function DialogFrame({
               </button>
             </RadixDialog.Close>
             {description ? (
-              <RadixDialog.Description className="kairos-dialog-description">{description}</RadixDialog.Description>
+              <RadixDialog.Description className="kairos-dialog-description">{withAddresses(description)}</RadixDialog.Description>
             ) : null}
           </div>
           <div className="kairos-dialog-body">{children}</div>

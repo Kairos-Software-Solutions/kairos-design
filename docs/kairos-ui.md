@@ -701,7 +701,7 @@ fails on it.
 | `StateChip` | The four states, plus every app's old spelling as a deprecated alias so adoption is not one enormous commit |
 | `Segmented` | Filters, wizard steps, the theme choice |
 | `segmentStyle` | The `style` a hand-drawn `kairos-segmented` needs, from its labels and their numbers: `segmentStyle([['All', 12], ['Bills', 3], 'Recurring'])` |
-| `Address`, `withAddresses` | **Every email address or domain a person reads.** One line when it fits, then a break after the @, then after a dot, never inside a word and never cut with "…". `<Address>{email}</Address>` for one alone, `withAddresses(sentence)` for one inside words. Not for a field's value, a `title`, or an address drawn as a button's name |
+| `Address`, `withAddresses` | **Every email address or domain a person reads.** One line when it fits, then a break after the @, then after a dot, never inside a word and never cut with "…". `<Address>{email}</Address>` for one alone, `withAddresses(sentence)` for one inside words, which page headers, panel headings, banners, dialogs, empty states and toasts already do for plain text. Not for a field's value, a `title`, or an address drawn as a button's name |
 | `InputField`, `Field`, `Textarea`, `SelectField` | Label, control, hint, and error as one unit, with the empty rows held. `suffix` puts a unit in the same box as the control — a select needs its own `aria-label`. `SelectField` is the short chooser — ten options or fewer, the native control, and it writes the `kairos-select-wrap` that the caret needs and that hand-assembly leaves out |
 | `Banner` | `alert` for a failure, `status` otherwise |
 | `EmptyState` | Takes a `ReactNode` action, not an href: three of the five surfaces have no router |

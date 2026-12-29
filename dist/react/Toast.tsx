@@ -2,6 +2,7 @@
 
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { Toast as RadixToast } from 'radix-ui';
+import { withAddresses } from './Address';
 
 export interface ToastProps {
   children: ReactNode;
@@ -107,7 +108,7 @@ export function ToastProvider({ children, label = 'Notifications' }: ToastProvid
             if (!open) close(item.id);
           }}
         >
-          <RadixToast.Description>{item.message}</RadixToast.Description>
+          <RadixToast.Description>{withAddresses(item.message)}</RadixToast.Description>
         </RadixToast.Root>
       ))}
       <RadixToast.Viewport className="kairos-toast-region" />

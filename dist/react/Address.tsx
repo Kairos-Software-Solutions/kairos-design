@@ -47,16 +47,24 @@ export default function Address({ children: address, className }: AddressProps) 
 /** Any address, and a domain with a hyphen, which a browser would split there. */
 const FOUND = /[A-Za-z0-9._%+-]*@?[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?:\.[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)+/g;
 
-/** A sentence with every address in it drawn as an `Address`. One without any comes back as the same string. */
-export function withAddresses(text: string): ReactNode {
+/** The same shape as a domain, and not one: "kairos-logo.png". */
+const FILE = /\.(?:png|jpe?g|webp|gif|svg|heic|avif|pdf|csv|xlsx?|docx?|txt|html?|zip|json|mp3|wav|m4a|flac|mp4|mov)$/i;
+
+/**
+ * A sentence with every address in it drawn as an `Address`. One without any comes back as the same string, and
+ * anything that isn't a string as it is. The sentence is one element, so it stays one line of words inside a grid.
+ */
+export function withAddresses(text: ReactNode): ReactNode {
+  if (typeof text !== 'string') return text;
   const out: ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(FOUND)) {
-    if (!match[0].includes('-') && !/[^@\s]@/.test(match[0])) continue;
+    if (!/[^@\s]@/.test(match[0]) && (!match[0].includes('-') || FILE.test(match[0]))) continue;
     out.push(text.slice(last, match.index), <Address key={match.index}>{match[0]}</Address>);
     last = match.index + match[0].length;
   }
   if (out.length === 0) return text;
+  if (out.length === 2 && text.length === last && out[0] === '') return out[1];
   out.push(text.slice(last));
-  return <>{out}</>;
+  return <span>{out}</span>;
 }

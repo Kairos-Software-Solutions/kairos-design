@@ -42,7 +42,10 @@ the control or its options. Set the type size on the control, not on the
 options, and the dividers' colour with `--kairos-segment-rule`.
 
 **Addresses.** Draw every email address and domain a person reads with
-`Address`, or `withAddresses` for a sentence that holds one.
+`Address`, or `withAddresses` for a sentence that holds one. `PageHeader`,
+`Panel`, `Banner`, `Dialog`, `ConfirmDialog`, `EmptyState` and `toast()` do it by
+themselves for plain text. A banner is a grid, so give it the
+whole sentence as one string, not words with an `Address` between them.
 
 **Before each release, run the picture test** on a page of the app that needs no
 sign-in, in a local build or on QA:
