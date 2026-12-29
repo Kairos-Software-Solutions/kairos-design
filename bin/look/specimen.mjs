@@ -27,6 +27,9 @@ export const ADDRESSES = [
 
 const NAME = 'Kairos Software Solutions and Caribbean Holdings Trinidad and Tobago Limited';
 
+/** What stands under the product name in the menu button: a business, one longer than its two lines, and an address. */
+export const UNDER = ['Kairos', 'Ramdial and Sons Agricultural Supplies, Hardware and Services Company Limited', ['nadia.ali.k@', 'breadfruitandsons.com']];
+
 export function specimen(word, words) {
   const icon = 'https://cdn.kairossolutionstt.com/ICON%20ONLY';
   const text = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -42,11 +45,21 @@ export function specimen(word, words) {
       <img class="kairos-lockup kairos-lockup--light" src="${icon}.svg" alt=""><img class="kairos-lockup kairos-lockup--dark" src="${icon}%20-%20DARK.svg" alt="">
       <span class="kairos-product-lockup-rule"></span><span class="kairos-product-name">${text(word)}</span>
     </span>`;
+  const button = (under) => `<button type="button" data-look="menu" class="kairos-menu-button"><span class="kairos-menu-face">
+      <span class="kairos-menu-product">${lockup}<svg class="kairos-menu-arrow" viewBox="0 0 16 16"><path d="M3 5.5l5 5 5-5"/></svg></span>
+      <span class="kairos-menu-line"><span class="kairos-menu-initials">NA</span>${
+        typeof under === 'string' ? `<span class="kairos-menu-under kairos-menu-under--name">${text(under)}</span>` : `<span class="kairos-menu-under">${address(under)}</span>`
+      }</span></span></button>`;
+  // The menu button in the side menu and in a phone's top bar.
+  const menus = UNDER.map((under) => `
+    <div class="kairos-sidebar-brand" style="width:244px;box-sizing:border-box;margin-bottom:8px">${button(under)}</div>
+    <div class="kairos-topbar kairos-topbar--switcher" style="position:static;margin-bottom:8px"><span class="kairos-topbar-brand">${button(under)}</span></div>`).join('');
   // The three places an app names itself, which are three sizes: the side menu, a phone's top bar and the sign-in.
   return `
     <div class="kairos-sidebar-brand" style="width:220px">${lockup}</div>
     <div class="kairos-topbar-brand" style="display:flex;height:56px;align-items:center">${lockup}</div>
     <div class="kairos-auth-header" style="margin:0;padding:8px 0">${lockup}</div>
+    ${menus}
     <span class="kairos-overflow-item kairos-app-item" style="max-width:220px"><svg class="kairos-app-item-icon" width="18" height="18" viewBox="0 0 18 18"><path d="M1 1h16v16H1z" fill="currentColor"/></svg><span class="kairos-app-item-name">Kairos Home</span></span>
     <p style="margin:12px 0"><strong>${text(NAME)}</strong></p>
     <div style="display:grid;gap:12px;max-width:340px;margin-bottom:12px">

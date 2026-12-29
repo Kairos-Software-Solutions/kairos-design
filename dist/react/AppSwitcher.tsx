@@ -2,6 +2,7 @@
 
 import { type ReactNode, useRef, useState } from 'react';
 import { DropdownMenu } from 'radix-ui';
+import list from '../menu.json';
 import ProductLockup from './ProductLockup';
 import Sheet from './Sheet';
 
@@ -46,56 +47,6 @@ const LIST_NAME = 'Kairos apps';
 const SIDE_OFFSET = 6;
 const VIEWPORT_PADDING = 8;
 
-/* The one icon set for the list. Drawn here so that five apps cannot ship five
-   different envelopes. */
-const ICONS: Record<string, ReactNode> = {
-  mail: (
-    <>
-      <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1" />
-      <path d="M2 4.25l6 4.5 6-4.5" />
-    </>
-  ),
-  books: (
-    <>
-      <path d="M8 4v9.5" />
-      <path d="M8 4C6.75 3 4.75 2.75 1.75 2.75v9.5c3 0 5 .25 6.25 1.25 1.25-1 3.25-1.25 6.25-1.25v-9.5C11.25 2.75 9.25 3 8 4z" />
-    </>
-  ),
-  store: (
-    <>
-      <path d="M2.75 7.5v6.25h10.5V7.5" />
-      <path d="M3 2.25h10l1.25 3.5a2.08 2.08 0 0 1-4.17 0 2.08 2.08 0 0 1-4.16 0 2.08 2.08 0 0 1-4.17 0z" />
-      <path d="M6.5 13.5v-3.25h3v3.25" />
-    </>
-  ),
-  calendar: (
-    <>
-      <rect x="2.25" y="3.25" width="11.5" height="10.5" rx="1" />
-      <path d="M2.25 6.75h11.5M5.25 1.75v3M10.75 1.75v3" />
-    </>
-  ),
-  meetings: (
-    <>
-      <rect x="1.75" y="4.25" width="8.5" height="7.5" rx="1" />
-      <path d="M10.25 7.25l4-2.25v6l-4-2.25" />
-    </>
-  ),
-  home: (
-    <>
-      <path d="M2.25 7.25L8 2.25l5.75 5v6.5H2.25z" />
-      <path d="M6.25 13.5V9.25h3.5v4.25" />
-    </>
-  ),
-  app: (
-    <>
-      <rect x="2.25" y="2.25" width="4.5" height="4.5" rx="0.5" />
-      <rect x="9.25" y="2.25" width="4.5" height="4.5" rx="0.5" />
-      <rect x="2.25" y="9.25" width="4.5" height="4.5" rx="0.5" />
-      <rect x="9.25" y="9.25" width="4.5" height="4.5" rx="0.5" />
-    </>
-  ),
-};
-
 function RowFace({ name, icon, current }: { name: string; icon: string; current?: boolean }) {
   return (
     <>
@@ -111,9 +62,9 @@ function RowFace({ name, icon, current }: { name: string; icon: string; current?
         strokeLinejoin="round"
         aria-hidden="true"
         focusable="false"
-      >
-        {Object.hasOwn(ICONS, icon) ? ICONS[icon] : ICONS.app}
-      </svg>
+        // One icon set for the list, in `menu.json`, so that six apps can't ship six envelopes.
+        dangerouslySetInnerHTML={{ __html: Object.hasOwn(list.icons, icon) ? list.icons[icon as keyof typeof list.icons] : list.icons.app }}
+      />
       <span className="kairos-app-item-name">{name}</span>
       {current ? (
         <svg className="kairos-app-item-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -126,6 +77,8 @@ function RowFace({ name, icon, current }: { name: string; icon: string; current?
 
 /**
  * The product name as the way to a person's other Kairos apps.
+ *
+ * @deprecated `KairosMenu` replaces it. It stays until every app has moved.
  *
  * `Sidebar` and `TopBar` render it from their `appSwitcher` prop; an app that
  * writes its own top bar renders it where `ProductLockup` was.

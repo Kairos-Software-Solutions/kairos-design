@@ -2116,3 +2116,38 @@ and those tests read the stylesheet.
   the script draws them on it, under the app's own rules. Twice the package was
   right and an app's rule over it was not. It replaces the test that read the
   push from the stylesheet.
+
+## One menu for six apps, 0.28.0
+
+The owner, 2026-12-28: the account menu is somewhere else in every app and says
+something else in each. The design is "The shared menu" in the same review.
+
+- **A new part, not a bigger `AppSwitcher`.** The switcher is a list and the
+  account menu another, in two places, and Kairos's own staff tool still uses
+  both. A prop that turned one into the other would have changed five apps on
+  the day they bumped. `KairosMenu` is new, and the two old parts go when
+  nothing draws them.
+- **A dialog, not `role="menu"`.** A menu may hold only its items. This panel
+  says who is signed in, that something is loading, and what didn't work. So its
+  rows are links and buttons. Arrow keys, Home and End move between them, Right
+  opens a list, Left goes back, and Tab works as well.
+- **It opens under the button, over the side menu.** The app switcher opened
+  beside it, to leave the app's main button free. This panel is wider than the
+  side menu, and it is the same place in an app that has no side menu.
+- **The initials are under the mark, not at the end of the first line.** Beside
+  the name there is no room for them: "COMMERCE" with its arrow already fills
+  the side menu. Under the mark they are as wide as it is, and the business
+  starts where the lockup's rule does.
+- **A business is cut after two lines and an address never is.** The end of an
+  address is what tells two of them apart.
+- **A business the person can't open here is listed and says why.** Left out, it
+  looks lost. Linked, it opens a page that says no.
+- **Asking before signing out is the menu's job, with the app's sentence.** Each
+  app knows what would be lost. None of them needs a dialog for it.
+- **Webmail gets the word list and a stylesheet, not a script.** A script shared
+  with React would have to be the drawing for both, and React would then own
+  nothing inside its own button. `menu.json` has every word, row and icon.
+  `menu.css` is cut out of `kairos.css`, and a test fails when it is behind.
+- **The fill is a token of its own.** `--kairos-row-hover` is 1.02:1 on white. It
+  is right for a table, where the whole row answers, and it can't be seen in a
+  list. Making it darker would have changed every table.

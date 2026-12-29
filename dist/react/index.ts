@@ -46,6 +46,9 @@ export type { EmptyStateProps } from './EmptyState';
 export { default as SortHeader, SortAnnouncer } from './SortHeader';
 export type { SortHeaderProps, SortDirection } from './SortHeader';
 
+export { default as KairosMenu } from './KairosMenu';
+export type { KairosMenuAnswer, KairosMenuProps, MenuBusiness } from './KairosMenu';
+
 export { default as AccountMenu, accountInitials } from './AccountMenu';
 export type { AccountMenuProps } from './AccountMenu';
 

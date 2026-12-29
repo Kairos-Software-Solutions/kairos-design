@@ -1,0 +1,57 @@
+{
+  "name": "Kairos menu",
+  "sheetUpTo": 640,
+  "groups": [
+    [
+      { "key": "apps", "label": "Switch app", "opens": true },
+      { "key": "businesses", "label": "Switch business", "opens": true },
+      { "key": "theme", "label": "Theme", "opens": true }
+    ],
+    [
+      { "key": "account", "label": "Your Kairos account" },
+      { "key": "switchAccount", "label": "Switch account" },
+      { "key": "signOut", "label": "Sign out" }
+    ]
+  ],
+  "businesses": {
+    "one": "Switch or add a business",
+    "none": "Add a business",
+    "shop": "Switch shop",
+    "add": "Add a business"
+  },
+  "themes": [
+    { "key": "system", "label": "Same as my device" },
+    { "key": "light", "label": "Light" },
+    { "key": "dark", "label": "Dark" }
+  ],
+  "say": {
+    "signedInAs": "signed in as",
+    "back": "Back",
+    "close": "Close",
+    "loadingApps": "Loading your apps…",
+    "loadingBusinesses": "Loading your businesses…",
+    "noApps": "We couldn’t load your apps. Try again in a minute.",
+    "noBusinesses": "We couldn’t load your businesses. Try again in a minute.",
+    "noMailbox": "You have no mailbox here",
+    "noApp": "You don’t have {app} here",
+    "otherAccount": "Is your mailbox there under another account? Go back and press Switch account.",
+    "signingOut": "Signing out…",
+    "notSignedOut": "We couldn’t sign you out. Check your connection and try again.",
+    "signOutAnyway": "Sign out anyway"
+  },
+  "icons": {
+    "mail": "<rect x=\"1.75\" y=\"3.25\" width=\"12.5\" height=\"9.5\" rx=\"1\"/><path d=\"M2 4.25l6 4.5 6-4.5\"/>",
+    "books": "<path d=\"M8 4v9.5\"/><path d=\"M8 4C6.75 3 4.75 2.75 1.75 2.75v9.5c3 0 5 .25 6.25 1.25 1.25-1 3.25-1.25 6.25-1.25v-9.5C11.25 2.75 9.25 3 8 4z\"/>",
+    "store": "<path d=\"M2.75 7.5v6.25h10.5V7.5\"/><path d=\"M3 2.25h10l1.25 3.5a2.08 2.08 0 0 1-4.17 0 2.08 2.08 0 0 1-4.16 0 2.08 2.08 0 0 1-4.17 0z\"/><path d=\"M6.5 13.5v-3.25h3v3.25\"/>",
+    "calendar": "<rect x=\"2.25\" y=\"3.25\" width=\"11.5\" height=\"10.5\" rx=\"1\"/><path d=\"M2.25 6.75h11.5M5.25 1.75v3M10.75 1.75v3\"/>",
+    "meetings": "<rect x=\"1.75\" y=\"4.25\" width=\"8.5\" height=\"7.5\" rx=\"1\"/><path d=\"M10.25 7.25l4-2.25v6l-4-2.25\"/>",
+    "home": "<path d=\"M2.25 7.25L8 2.25l5.75 5v6.5H2.25z\"/><path d=\"M6.25 13.5V9.25h3.5v4.25\"/>",
+    "app": "<rect x=\"2.25\" y=\"2.25\" width=\"4.5\" height=\"4.5\" rx=\"0.5\"/><rect x=\"9.25\" y=\"2.25\" width=\"4.5\" height=\"4.5\" rx=\"0.5\"/><rect x=\"2.25\" y=\"9.25\" width=\"4.5\" height=\"4.5\" rx=\"0.5\"/><rect x=\"9.25\" y=\"9.25\" width=\"4.5\" height=\"4.5\" rx=\"0.5\"/>",
+    "add": "<path d=\"M8 3v10M3 8h10\"/>",
+    "down": "<path d=\"M3 5.5l5 5 5-5\"/>",
+    "opens": "<path d=\"M6 3l5 5-5 5\"/>",
+    "back": "<path d=\"M10 3L5 8l5 5\"/>",
+    "tick": "<path d=\"M3 8.5l3.2 3.2L13 5\"/>",
+    "close": "<path d=\"M3 3l10 10M13 3L3 13\"/>"
+  }
+}
