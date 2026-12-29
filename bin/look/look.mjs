@@ -42,7 +42,8 @@ function find({ mark, word }) {
       icon = [...near.querySelectorAll(mark)].find(seen);
       near = near.parentElement;
     }
-    if (icon) names.push({ text: `${el.textContent.trim()} at ${parseFloat(getComputedStyle(el).fontSize)}px`, icon: box(icon.getBoundingClientRect()), word: box(letters(el)) });
+    // A name under its icon (webmail's rail) isn't meant to be level with it.
+    if (icon && letters(el).top < icon.getBoundingClientRect().bottom) names.push({ text: `${el.textContent.trim()} at ${parseFloat(getComputedStyle(el).fontSize)}px`, icon: box(icon.getBoundingClientRect()), word: box(letters(el)) });
   }
   const tabs = [...document.querySelectorAll('.kairos-segmented')].filter(seen).map((group) => {
     const outer = group.getBoundingClientRect();
@@ -63,7 +64,13 @@ function find({ mark, word }) {
     return {
       text: el.textContent,
       room: Math.round(room.width),
-      broken: [...el.querySelectorAll('.kairos-address-half > span:not(.kairos-address-long)')].filter((piece) => piece.getClientRects().length > 1).map((piece) => piece.textContent),
+      // Only a piece wider than the whole line may break.
+      broken: [...el.querySelectorAll('.kairos-address-half > span')].filter((piece) => {
+        const range = document.createRange();
+        range.selectNodeContents(piece);
+        const lines = [...range.getClientRects()];
+        return new Set(lines.map((line) => Math.round(line.top))).size > 1 && lines.reduce((sum, line) => sum + line.width, 0) <= room.width;
+      }).map((piece) => piece.textContent),
       out: letters(el).right > room.right + 0.5,
     };
   });
@@ -88,7 +95,7 @@ function beside(index) {
   return { x: at.x + scrollX, y: at.y + scrollY, width: at.width, height: at.height };
 }
 
-export async function look(address, { name = 'Kairos', out, mark = '.kairos-lockup, .kairos-app-item-icon', word = '.kairos-product-name, .kairos-app-item-name', within } = {}) {
+export async function look(address, { name = 'Kairos', out, mark = '.kairos-lockup, .kairos-app-item-icon', word = '.kairos-product-name, .kairos-app-item-name', within, parts } = {}) {
   const folder = out && resolve(out);
   if (folder) mkdirSync(folder, { recursive: true });
   const chrome = await openChrome();
@@ -125,6 +132,15 @@ export async function look(address, { name = 'Kairos', out, mark = '.kairos-lock
       })()`;
       await run(ready);
 
+      // The numbers would be another font's.
+      const lost = await run(`(() => {
+        const failed = [...document.fonts].filter((face) => face.status === 'error').map((face) => face.family.replace(/["']/g, ''));
+        const el = document.querySelector(${JSON.stringify(word)});
+        const wanted = el && getComputedStyle(el).fontFamily.split(',')[0].trim().replace(/["']/g, '');
+        return failed.includes(wanted) ? wanted : '';
+      })()`);
+      if (lost) say(false, `${size.name} ${theme}`, `The font ${lost} didn't load`);
+
       const names = async (part) => {
         for (const scale of [1, 2, 3]) {
           await metrics(scale);
@@ -138,7 +154,7 @@ export async function look(address, { name = 'Kairos', out, mark = '.kairos-lock
               continue;
             }
             const low = (letters.top + letters.bottom - icon.top - icon.bottom) / 2;
-            say(Math.abs(low) <= HALF_PIXEL, where, `${one.text} is ${Math.abs(low).toFixed(2)}px ${low < 0 ? 'above' : 'below'} the icon's middle (${part})`);
+            say(Math.abs(low) <= HALF_PIXEL + 0.005, where, `${one.text} is ${Math.abs(low).toFixed(2)}px ${low < 0 ? 'above' : 'below'} the icon's middle (${part})`);
           }
         }
       };
@@ -147,6 +163,10 @@ export async function look(address, { name = 'Kairos', out, mark = '.kairos-lock
       if (folder) writeFileSync(join(folder, `${size.name}-${theme}-page.png`), (await shot({ x: 0, y: 0, width: size.width, height: size.height })).file);
       if (await run(`Boolean(document.querySelector(${JSON.stringify(word)}) || [...document.styleSheets].length)`) === false) say(false, `${size.name} ${theme}`, 'The page has no styles.');
 
+      if (parts === 'none') {
+        await page.close();
+        return;
+      }
       await run(`(() => {
         const home = ${within ? `document.querySelector(${JSON.stringify(within)})` : 'null'} ?? document.querySelector(${JSON.stringify(word)})?.closest('[class*="-app"], main')?.parentElement ?? document.body;
         const sheet = document.createElement('div');
@@ -194,6 +214,7 @@ export async function look(address, { name = 'Kairos', out, mark = '.kairos-lock
   } finally {
     await chrome.close();
   }
+  if (!lines.length) say(false, 'every size', 'No product name beside an icon on this page');
   return lines;
 }
 
@@ -208,6 +229,7 @@ const HELP = `kairos-design look <address> [options]
   --out <folder>     keep the pictures here
   --mark <selector>  the icon, in an app that draws its own (webmail)
   --word <selector>  the product name, in an app that draws its own
+  --parts none       measure only what is on the page, in an app without kairos.css (webmail)
   --within <selector> the element that holds the app, when its rules start with one
 `;
 

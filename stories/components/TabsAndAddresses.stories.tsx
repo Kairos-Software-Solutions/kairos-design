@@ -62,7 +62,7 @@ export const Addresses: Story = {
       {[420, 240, 160].map((width) => (
         <Section key={width} title={`${width}px`}>
           <div style={{ width }} className="kairos-stack">
-            <p className="kairos-body"><Address>ricardo.felix@kairossolutionstt.com</Address></p>
+            <p className="kairos-body"><Address>nadia.ali.k@breadfruitandsons.com</Address></p>
             <p className="kairos-body"><Address>{LONG}</Address></p>
             <p className="kairos-body">{withAddresses('The invitation goes to ana@breadfruit-mail.test. They have a week.')}</p>
             <Banner tone="success">{`We emailed the invitation to ${LONG}. They have a week.`}</Banner>

@@ -21,7 +21,7 @@ export const TABS = [
 /** One that fits a phone, one whose domain needs its own line, and one longer than any line it gets. */
 export const ADDRESSES = [
   ['ana@', 'kairos.tt'],
-  ['ricardo.felix@', 'kairossolutionstt.com'],
+  ['nadia.ali.k@', 'breadfruitandsons.com'],
   ['accounts.receivable.trinidad@', 'breadfruit-mail.caribbean-holdings.example.com'],
 ];
 
@@ -30,7 +30,7 @@ const NAME = 'Kairos Software Solutions and Caribbean Holdings Trinidad and Toba
 export function specimen(word, words) {
   const icon = 'https://cdn.kairossolutionstt.com/ICON%20ONLY';
   const text = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const pieces = (half) => half.split(/(?<=\.)/).map((piece) => `<span class="${piece.length > 18 ? 'kairos-address-long' : ''}">${piece}</span>`).join('<wbr>');
+  const pieces = (half) => half.split(/(?<=\.)/).map((piece) => `<span class="${piece.length > 12 ? 'kairos-address-long' : ''}">${piece}</span>`).join('<wbr>');
   const address = (halves) => `<span class="kairos-address">${halves.map((half) => `<span class="kairos-address-half">${pieces(half)}</span>`).join('<wbr>')}</span>`;
   const tabs = ({ labels, room, links }) => {
     const [tag, kind, chosen] = links ? ['a', 'link', 'aria-current="page"'] : ['button', 'option', 'aria-pressed="true"'];

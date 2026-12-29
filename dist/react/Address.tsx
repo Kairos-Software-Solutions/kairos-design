@@ -4,7 +4,7 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react';
  * An email address or a domain, wrapped where a person can still read it.
  *
  * It stays on one line when it fits. When it doesn't, it breaks after the @,
- * then after a dot: "ricardo@" / "kairossolutionstt.com". A browser left to
+ * then after a dot: "nadia@" / "breadfruitandsons.com". A browser left to
  * itself breaks after any hyphen ("breadfruit-" / "mail.test"), and inside a
  * word wherever the text around it may break anywhere, which left "m" from
  * ".com" alone on the next line. It is never cut with "…", because the end is
@@ -17,7 +17,7 @@ export interface AddressProps {
 }
 
 /** A piece longer than this can be wider than a narrow column by itself, so it alone may break inside, and only there. */
-const LONG = 18;
+const LONG = 12;
 
 export default function Address({ children: address, className }: AddressProps) {
   // The last @, since a quoted name before it may hold one. A leading @ ("@breadfruit-mail.test") stays with its domain.

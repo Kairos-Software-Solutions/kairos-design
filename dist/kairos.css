@@ -4293,6 +4293,11 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   word-break: break-all;
 }
 
+/* What follows a first piece that broke stays on its last line. */
+.kairos-address-half > .kairos-address-long:first-child {
+  display: inline;
+}
+
 /* A title that is an address is set as large as its longest piece allows on a
    phone, down to two thirds. --kairos-address-longest is that piece's letters;
    a letter of the title is about 0.62 of its size. */
