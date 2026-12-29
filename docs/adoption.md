@@ -18,6 +18,10 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.28.2
+
+The Kairos menu's dividers and row height no longer change with the app's own tokens, so it looks the same in all of them. Webmail copies `menu.css` again.
+
 ## Upgrading to 0.28.1
 
 Take it with 0.28.0. The menu no longer closes by itself when a page finishes loading.

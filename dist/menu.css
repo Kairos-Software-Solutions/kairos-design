@@ -230,6 +230,9 @@
   font-size: var(--kairos-text-md);
   line-height: 1.4;
   text-align: left;
+  /* The same lines and row height in every app, whatever else the app has changed. */
+  --kairos-border-subtle: color-mix(in srgb, var(--kairos-ink-3) 40%, transparent);
+  --kairos-control-h: 40px;
 }
 
 .kairos-menu-panel:focus {
