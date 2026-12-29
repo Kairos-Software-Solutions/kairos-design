@@ -4276,6 +4276,8 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   display: inline-block;
   max-width: 100%;
   white-space: normal;
+  /* A label beside it lines up with its first line, not its last. */
+  baseline-source: first;
   /* A link's underline doesn't cross into a box by itself. */
   text-decoration: inherit;
 }
