@@ -74,6 +74,9 @@ const FOUND = /[A-Za-z0-9._%+-]*@?[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*(?:\.[A-Za-z0-9]
 /** What stays on the address's line: the end of a sentence, or the dot before the next fact. */
 const AFTER = /^(?:[.,;:!?)\]’”]+| ·)/;
 
+/** The dot between two facts stays on the first one's line. Left to a browser it could sit on a line alone, between two addresses that each need their own. */
+const tieDots = (words: string): string => words.replaceAll(' · ', '\u00a0· ');
+
 /** The same shape as a domain, and not one: "kairos-logo.png". */
 const FILE = /\.(?:png|jpe?g|webp|gif|svg|heic|avif|pdf|csv|xlsx?|docx?|txt|html?|zip|json|mp3|wav|m4a|flac|mp4|mov)$/i;
 
@@ -89,11 +92,11 @@ export function withAddresses(text: ReactNode): ReactNode {
     if (!/[^@\s]@/.test(match[0]) && (!match[0].includes('-') || FILE.test(match[0]))) continue;
     const end = match.index + match[0].length;
     const after = AFTER.exec(text.slice(end))?.[0];
-    out.push(text.slice(last, match.index), <Address key={match.index} after={after}>{match[0]}</Address>);
+    out.push(tieDots(text.slice(last, match.index)), <Address key={match.index} after={after}>{match[0]}</Address>);
     last = end + (after?.length ?? 0);
   }
   if (out.length === 0) return text;
   if (out.length === 2 && text.length === last && out[0] === '') return out[1];
-  out.push(text.slice(last));
+  out.push(tieDots(text.slice(last)));
   return <span>{out}</span>;
 }

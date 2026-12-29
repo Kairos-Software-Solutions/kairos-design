@@ -66,6 +66,7 @@ export const Addresses: Story = {
             <p className="kairos-body"><Address>{LONG}</Address></p>
             <p className="kairos-body">{withAddresses('The invitation goes to ana@breadfruit-mail.test. They have a week.')}</p>
             <Banner tone="success">{`We emailed the invitation to ${LONG}. They have a week.`}</Banner>
+            <p className="kairos-body" data-facts>{withAddresses(`Caribbean Holdings Trinidad · Owner · ${LONG}`)}</p>
             <p className="kairos-body"><a href="mailto:ana@kairos.tt"><Address>ana@kairos.tt</Address></a></p>
           </div>
         </Section>
@@ -86,6 +87,21 @@ export const Addresses: Story = {
       range.selectNodeContents(address);
       await expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(room.right + 1);
     }
+    // At any width: the dot between two facts never starts a line.
+    const facts = canvasElement.querySelector<HTMLElement>('[data-facts]')!;
+    const words = facts.querySelector('span')!.firstChild!;
+    const at = words.textContent!.lastIndexOf('·');
+    const top = (from: number) => {
+      const range = document.createRange();
+      range.setStart(words, from);
+      range.setEnd(words, from + 1);
+      return Math.round(range.getBoundingClientRect().top);
+    };
+    for (let width = 120; width <= 420; width += 1) {
+      facts.style.width = `${width}px`;
+      if (top(at) !== top(at - 2)) throw new Error(`the dot is alone on a line at ${width}px`);
+    }
+    facts.style.width = '';
     const link = canvasElement.querySelector('a .kairos-address-half')!;
     await expect(getComputedStyle(link).textDecorationLine, 'the underline reaches the address').toBe('underline');
   },
