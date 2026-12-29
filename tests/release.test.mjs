@@ -73,14 +73,15 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   }
   assert.deepEqual(
     Object.keys(pkg.exports).sort(),
-    [...Object.keys(EXPORTS_0_14), './brand.css', './menu.css', './menu.json'].sort(),
-    'the exports are 0.14\'s plus ./brand.css and the menu for an app without React'
+    [...Object.keys(EXPORTS_0_14), './brand.css', './format/places', './menu.css', './menu.json'].sort(),
+    'the exports are 0.14\'s plus ./brand.css, the menu for an app without React and the places an address can be in'
   );
 });
 
-test("the packed files include only the approved components, styles and tools through 0.28", () => {
+test("the packed files include only the approved components, styles and tools through 0.29", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
+  // 0.29.0 adds the address block and its towns.
   // 0.28.0 adds the one menu, and its words and styles for webmail.
   // 0.27.0 adds the picture test, the address and the tabs' widths.
   // 0.26.0 adds the menu's folding headings and the phone's Menu button.
@@ -94,11 +95,13 @@ test("the packed files include only the approved components, styles and tools th
     'bin/look/png.mjs',
     'bin/look/specimen.mjs',
     'dist/brand.css',
+    'dist/format/places.ts',
     'dist/menu.css',
     'dist/menu.json',
     'dist/react/Accordion.tsx',
     'dist/react/AccountMenu.tsx',
     'dist/react/Address.tsx',
+    'dist/react/AddressFields.tsx',
     'dist/react/AppSwitcher.tsx',
     'dist/react/KairosMenu.tsx',
     'dist/react/NavMenu.tsx',
@@ -112,7 +115,7 @@ test("the packed files include only the approved components, styles and tools th
   ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 62);
+  assert.equal(actual.length, 64);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });

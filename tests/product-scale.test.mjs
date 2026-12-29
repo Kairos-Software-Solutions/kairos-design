@@ -302,10 +302,12 @@ const moved0_27 = (selector, prop) =>
 /** 0.28.0: in every list that opens, the line under the pointer or the keyboard and the chosen line are filled (row A6 of the same review). */
 const moved0_28 = (selector, prop) =>
   /^\.kairos-(overflow|combobox|app)-item\b/.test(selector) && /^(background|outline|outline-offset)$/.test(prop) && /:hover|\[(data-highlighted|data-state|aria-current)/.test(selector);
+/** 0.29.0: the chosen option stays in a narrowed list, hidden. */
+const moved0_29 = (selector, prop) => selector === '.kairos-combobox-item[hidden]' && prop === 'display';
 /** A selector whose every class is the menu's own, which an old release can't have had. */
 const menu0_28 = (selector) => /^\.kairos-menu-row\b/.test(selector);
 const moved = (selector, prop) =>
-  moved0_28(selector, prop) || menu0_28(selector) ||
+  moved0_29(selector, prop) || moved0_28(selector, prop) || menu0_28(selector) ||
   moved0_21(selector, prop) || moved0_23(selector, prop) || buttonMoved0_23(selector, prop) || moved0_27(selector, prop);
 
 const valueFor = (entry, theme) => (typeof entry.value === 'string' ? entry.value : entry.value[theme]);

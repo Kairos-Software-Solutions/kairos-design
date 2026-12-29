@@ -1074,6 +1074,20 @@ h6 {
   gap: var(--kairos-form-gap);
 }
 
+/* An address: each line across the whole block, then the town, the postal code
+   and the country beside each other where there is room. Tops aligned, because
+   a town with an error under it would otherwise push its neighbours down. */
+.kairos-address-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--kairos-form-gap) var(--kairos-space-lg);
+  align-items: start;
+}
+
+.kairos-address-fields > .kairos-field:nth-child(-n + 2) {
+  grid-column: 1 / -1;
+}
+
 /* A form that carries one message for the whole form rather than one per
    field, and reserves the row for it itself.
 
@@ -3592,6 +3606,10 @@ textarea.kairos-input-field {
 
    So the attribute draws the ring the focus it stands for would have drawn,
    inset for the same clipping reason as the filter above. */
+.kairos-combobox-item[hidden] {
+  display: none;
+}
+
 .kairos-combobox-item[data-highlighted] {
   background: var(--kairos-item-highlight);
   box-shadow:

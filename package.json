@@ -1,6 +1,6 @@
 {
   "name": "kairos-design",
-  "version": "0.28.2",
+  "version": "0.29.0",
   "description": "The shared Kairos design system: tokens, component vocabulary, and formatters.",
   "type": "module",
   "license": "UNLICENSED",
@@ -16,6 +16,7 @@
     "./menu.json": "./dist/menu.json",
     "./format/money": "./dist/format/money.ts",
     "./format/dates": "./dist/format/dates.ts",
+    "./format/places": "./dist/format/places.ts",
     "./react": "./dist/react/index.ts",
     "./package.json": "./package.json"
   },

@@ -2151,3 +2151,23 @@ something else in each. The design is "The shared menu" in the same review.
 - **The fill is a token of its own.** `--kairos-row-hover` is 1.02:1 on white. It
   is right for a table, where the whole row answers, and it can't be seen in a
   list. Making it darker would have changed every table.
+
+## One address, 0.29.0
+
+The owner, 2026-12-29: anywhere with an address should have proper address
+fields, with the towns already there to choose from, based on the country.
+Kairos works in Trinidad and Tobago only.
+
+- **The list is here, not in each app.** "Pt Fortin" in one app and "Point
+  Fortin" in another is what a chosen town is meant to end.
+- **A town that isn't listed can be typed.** Trinidad and Tobago has hundreds of
+  villages and no short official list of them. A list with no way out would make
+  someone pick a town they don't live in.
+- **No region.** An address here has none, and each app asked for one.
+- **The country shows and can't be changed while there is one.** It says what the
+  towns belong to. A record already holding another country keeps it.
+- **The chosen option stays in a narrowed list, hidden.** Radix moves the focus
+  to the list when that option leaves the page, so changing an answer lost the
+  filter box after one letter. That was so in every app with a long list.
+- **Enter takes the first match in `Select`.** Typing "chag" and pressing Enter
+  did nothing, and the keyboard could not get from the filter box to the list.

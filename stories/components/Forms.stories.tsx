@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, screen, userEvent, waitFor, within } from 'storybook/test';
 import InputField, { Field, SelectField, Textarea } from '../../dist/react/Field';
+import AddressFields, { type AddressValue } from '../../dist/react/AddressFields';
 import Button from '../../dist/react/Button';
 import Segmented from '../../dist/react/Segmented';
 import { Page, Section } from '../Specimen';
@@ -120,4 +122,56 @@ export const Choices: Story = {
       </div>
     </Page>
   ),
+};
+
+/** An address, the same in every app. The town comes from the country's list, and one it leaves out can be typed. */
+export const Addresses: Story = {
+  render: function AddressesStory() {
+    const [value, setValue] = useState<AddressValue>({ line1: '14 Harbour Road', line2: '', town: '', postalCode: '', country: 'TT' });
+    return (
+      <Page title="Address" lede="Two lines, the town, the postal code and the country. The country can't be changed while there is only one.">
+        <Section title="A business's own">
+          <AddressFields autoFill value={value} onChange={(change) => setValue({ ...value, ...change })} required={['line1', 'town']} errors={{ town: value.town ? undefined : 'Choose a town.' }} />
+          <p data-testid="town">{value.town}</p>
+        </Section>
+        <Section title="A record from before, in a country Kairos doesn't work in">
+          <AddressFields value={{ line1: '1 Bay Street', line2: '', town: 'Bridgetown', postalCode: 'BB11000', country: 'BB' }} onChange={() => {}} />
+        </Section>
+      </Page>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const town = () => canvas.getByRole('combobox', { name: 'Town or city' });
+    const closed = () => waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    await expect(town()).toHaveAttribute('aria-invalid', 'true');
+
+    // Type part of a name and press Enter.
+    await userEvent.click(town());
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Type a town' }), 'chagu{Enter}');
+    await waitFor(() => expect(canvas.getByTestId('town')).toHaveTextContent('Chaguanas'));
+    await closed();
+    await expect(town()).toHaveTextContent('Chaguanas');
+
+    // No apostrophe needed, and the arrow goes from the box to the list.
+    await userEvent.click(town());
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Type a town' }), 'st anns{ArrowDown}');
+    await waitFor(() => expect(screen.getByRole('option', { name: "St Ann's" })).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+    await closed();
+    await expect(town()).toHaveTextContent("St Ann's");
+
+    // A village the list leaves out.
+    await userEvent.click(town());
+    await userEvent.type(await screen.findByRole('textbox', { name: 'Type a town' }), 'Balandra');
+    await userEvent.click(await screen.findByRole('option', { name: 'Use “Balandra”' }));
+    await closed();
+    await expect(town()).toHaveTextContent(/^Balandra$/);
+
+    // One country, so nothing to choose. Another country is kept and its town typed.
+    const [ours, theirs] = canvas.getAllByRole('combobox', { name: 'Country' }) as HTMLSelectElement[];
+    await expect(ours).toBeDisabled();
+    await expect(theirs).toHaveValue('BB');
+    await expect(canvas.getByRole('textbox', { name: 'Town or city' })).toHaveValue('Bridgetown');
+  },
 };
