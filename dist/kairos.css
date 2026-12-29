@@ -340,14 +340,30 @@ h6 {
   font-family: var(--kairos-display);
   font-size: var(--kairos-product-name);
   line-height: 0.9;
-  /* Flex centres the line box. Lower the visible Epilogue lettering by
-     about 3.3px at 22px, scaling with the name while the mark stays put.
-     Sites using another face can override the offset. */
+  /* The box is trimmed to the capitals, so the line that centres the box
+     centres the letters, whatever the font measures and however a browser
+     rounds it. Flex on its own centres the line box, and Epilogue's capitals
+     sit above the middle of theirs. A push downwards can't be right
+     everywhere: at 22px the 0.15 there was until 0.27.0 is low in Safari and
+     level in Chrome, which rounds a font's height to whole pixels. The quarter
+     pixel is for Safari, which rounds a line of letters upwards. Measured in
+     both by `kairos-design look`, at every size used here. */
+  text-box: trim-both cap alphabetic;
   position: relative;
-  top: var(--kairos-product-name-nudge, 0.15em);
+  top: 0.25px;
   letter-spacing: var(--kairos-track-display);
   text-transform: uppercase;
   color: inherit;
+}
+
+/* A browser that can't trim (Firefox) gets the push: Epilogue's capitals are
+   0.091 of the type size too high. An app that corrects the font's own
+   measurements sets this to 0. */
+@supports not (text-box: trim-both cap alphabetic) {
+  :root .kairos-product-name,
+  :root .kairos-app-item-name {
+    top: var(--kairos-product-name-nudge, 0.091em);
+  }
 }
 
 /* Theme toggle -----------------------------------------------------------
@@ -465,7 +481,6 @@ h6 {
 
 .kairos-setting-row .kairos-segmented {
   flex: 0 0 auto;
-  flex-wrap: nowrap;
   margin-bottom: 0;
 }
 
@@ -1728,7 +1743,9 @@ button.kairos-step {
    the object has to sit inside it without touching the border. */
 .kairos-topbar-brand .kairos-product-lockup {
   --kairos-product-rule: 18px;
-  --kairos-product-name: 20px;
+  /* 21 and not 20: a 20px capital is 14.75px tall and can only be drawn half a
+     pixel off the icon's middle, one way or the other. */
+  --kairos-product-name: 21px;
 }
 
 /* Bottom navigation ------------------------------------------------------ */
@@ -4099,109 +4116,179 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 /* The segmented control. One control, shared borders, one active segment —
    deliberately not shaped like the page header's buttons, because a filter is
    not an action. The active segment uses the amber active-navigation
-   treatment, and never the primary's 2px border or its hover shadow. */
+   treatment, and never the primary's 2px border or its hover shadow.
+
+   Every segment is one width, whatever its word, so the choices read as equals
+   and nothing moves when one is chosen. `segmentStyle` gives the number of
+   segments, and the widths of the longest label and the longest word. From
+   those:
+
+   - The control is as wide as its segments need, and fills the row on a phone.
+   - One row when all the labels fit on one line. When they don't, even rows
+     of two, three or four, and a long label takes two lines. Up to three stay
+     in one row. Never a sideways scroll.
+   - A label is never cut and never breaks inside a word: a row holds fewer
+     when the longest word needs the room.
+
+   The dividers are a ring round each segment. Two neighbours' rings meet in the
+   gap between them and the frame clips the outer ones, so wrapped rows get a
+   rule too, and so does a space left at the end of the last.
+   `--kairos-segment-rule` is their colour. */
 .kairos-segmented {
-  display: inline-flex;
+  --segment-pad: calc(2 * var(--kairos-space-sm) + var(--kairos-border-w));
+  --segment-word: calc(var(--kairos-segment-word, 5em) + var(--segment-pad));
+  --segment-row: calc(var(--kairos-segments, 1) * (var(--kairos-segment-w, 6em) + var(--segment-pad)));
+  --segment-cols: 1;
+  --kairos-segment-rule: var(--kairos-border-subtle);
+
+  display: grid;
+  /* The middle value is huge when one row can't hold every label, and below
+     zero when it can. So the least a segment may be is an even share of the
+     row, or just its longest word, and the row fills with as many as fit. */
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, clamp(var(--segment-word), (var(--segment-row) - 100%) * 999, 100% / var(--segment-cols) - var(--kairos-border-w))), 1fr)
+  );
+  gap: var(--kairos-border-w);
+  box-sizing: border-box;
+  /* The room round each label is here and not in the segments' padding, so a
+     narrow space takes it back before anything has to wrap. */
+  width: calc(var(--kairos-segments, 1) * (var(--kairos-segment-w, 6em) + 2 * var(--kairos-pad-control)) + 2 * var(--kairos-border-w));
+  max-width: 100%;
   margin-bottom: var(--kairos-space-lg);
-  flex-wrap: wrap;
   border: var(--kairos-border-w) solid var(--kairos-border);
   border-radius: var(--kairos-radius-input);
   overflow: hidden;
   background: var(--kairos-surface);
+  font-size: var(--kairos-text-sm);
+}
+
+.kairos-segmented:has(> :nth-child(2)) {
+  --segment-cols: 2;
+}
+
+.kairos-segmented:has(> :nth-child(3)) {
+  --segment-cols: 3;
+}
+
+.kairos-segmented:has(> :nth-child(4)) {
+  --segment-cols: 2;
+}
+
+.kairos-segmented:has(> :nth-child(5)) {
+  --segment-cols: 3;
+}
+
+.kairos-segmented:has(> :nth-child(7)):not(:has(> :nth-child(9))),
+.kairos-segmented:has(> :nth-child(10)) {
+  --segment-cols: 4;
+}
+
+/* Drawn without `segmentStyle`, the width isn't known: one row of equals. */
+.kairos-segmented:not([style*='--kairos-segment-w']) {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: fit-content;
+}
+
+.kairos-segmented:not([style*='--kairos-segment-w']) > * {
+  padding-inline: var(--kairos-pad-control);
+}
+
+@media (max-width: 767px) {
+  .kairos-segmented:not(.kairos-setting-row .kairos-segmented) {
+    width: 100%;
+  }
+
+  .kairos-segmented:not([style*='--kairos-segment-w']):has(> :nth-child(5)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(var(--segment-cols), 1fr);
+  }
+}
+
+.kairos-segmented-option,
+.kairos-segmented-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kairos-space-xs);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--kairos-space-2xs) var(--kairos-space-sm);
+  border: 0;
+  box-shadow: 0 0 0 var(--kairos-border-w) var(--kairos-segment-rule);
+  background: transparent;
+  color: var(--kairos-text-2);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: var(--kairos-track-button);
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+  touch-action: manipulation;
 }
 
 .kairos-segmented-option {
   appearance: none;
   min-height: var(--kairos-control-h);
-  padding: 0 var(--kairos-pad-control);
-  border: 0;
-  border-left: var(--kairos-border-w) solid var(--kairos-border-subtle);
-  background: transparent;
-  color: var(--kairos-text-2);
-  font-family: inherit;
-  font-size: var(--kairos-text-sm);
-  font-weight: 600;
-  letter-spacing: var(--kairos-track-button);
-  text-transform: uppercase;
   cursor: pointer;
-  touch-action: manipulation;
 }
 
-.kairos-segmented-option:first-child {
-  border-left: 0;
-}
-
-.kairos-segmented-option[aria-pressed='true'] {
-  background: var(--kairos-accent);
-  color: var(--kairos-accent-text);
-  font-weight: 800;
-}
-
-.kairos-segmented-option:focus-visible {
-  outline: var(--kairos-border-w-strong) solid var(--kairos-focus);
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 var(--kairos-focus-w) var(--kairos-focus-inner);
-}
-
-/* The same control as links. A filter that lives in the URL belongs to a server
-   component, which cannot hold the button state `Segmented` needs — so this is
-   the segmented control's own language with anchors in it, and not a second
-   chip style. The active link takes the same active-nav treatment; it never
-   takes the primary's 2px border or its hover shadow.
-
-   The rail scrolls sideways; the page must not. */
-.kairos-segmented--links {
-  display: flex;
-  flex-wrap: nowrap;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.kairos-segmented--links::-webkit-scrollbar {
-  display: none;
-}
-
+/* The same control as links, for a filter that lives in the address and so
+   belongs to a server component, which cannot hold the button state
+   `Segmented` needs. */
 .kairos-segmented-link {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: var(--kairos-space-xs);
-  /* 44px here rather than in the coarse-pointer block: this rail only exists
-     below the sidebar breakpoint, which is where a thumb is using it. */
+  /* 44px here rather than in the coarse-pointer block: these were first drawn
+     only below the sidebar breakpoint, where a thumb is using them. */
   min-height: var(--kairos-row-h);
-  padding: 0 var(--kairos-pad-control);
-  border-left: var(--kairos-border-w) solid var(--kairos-border-subtle);
-  background: transparent;
-  color: var(--kairos-text-2);
-  font-size: var(--kairos-text-sm);
-  font-weight: 600;
-  letter-spacing: var(--kairos-track-button);
-  text-transform: uppercase;
   text-decoration: none;
-  white-space: nowrap;
-  touch-action: manipulation;
 }
 
-.kairos-segmented-link:first-child {
-  border-left: 0;
-}
-
+.kairos-segmented-option[aria-pressed='true'],
 .kairos-segmented-link[aria-current='page'] {
   background: var(--kairos-accent);
   color: var(--kairos-accent-text);
   font-weight: 800;
 }
 
+.kairos-segmented-option:focus-visible,
 .kairos-segmented-link:focus-visible {
   outline: var(--kairos-border-w-strong) solid var(--kairos-focus);
   outline-offset: -2px;
-  box-shadow: inset 0 0 0 var(--kairos-focus-w) var(--kairos-focus-inner);
+  box-shadow:
+    inset 0 0 0 var(--kairos-focus-w) var(--kairos-focus-inner),
+    0 0 0 var(--kairos-border-w) var(--kairos-segment-rule);
 }
 
 .kairos-segmented-link-count {
   font-weight: 800;
   opacity: 0.7;
+}
+
+/* An email address or a domain. One line when it fits, then a break after the
+   @, then after a dot, and never "…". `Address` writes the pieces and says why.
+   A piece is never broken, whatever the text around it allows. Only a long one
+   may, and only where it is wider than its line. */
+.kairos-address,
+.kairos-address-half {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  /* A link's underline doesn't cross into a box by itself. */
+  text-decoration: inherit;
+}
+
+.kairos-address-half > span {
+  white-space: nowrap;
+}
+
+.kairos-address-half > .kairos-address-long {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 /* A navigation tile: a destination, its count, and one line saying what is
@@ -7000,14 +7087,12 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   margin-bottom: var(--kairos-space-2xs);
 }
 
-.kairos-account-name,
-.kairos-account-email {
+/* A long name ends in "…". An address wraps instead: its end is what tells two
+   accounts apart. */
+.kairos-account-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.kairos-account-name {
   font-size: var(--kairos-text-md);
   font-weight: 600;
 }
@@ -7113,11 +7198,10 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  /* Epilogue's letters sit high in their line, so a centred line leaves them
-     about 2px above the icon's middle. `kairos-product-name` has the same
-     correction and the same override, for an app whose face needs none. */
+  /* Centred on the icon as `kairos-product-name` is, and for its reason. */
+  text-box: trim-both cap alphabetic;
   position: relative;
-  top: var(--kairos-product-name-nudge, 0.125em);
+  top: 0.25px;
 }
 
 /* Where you are: ticked and heavier, and it does not answer the pointer. */

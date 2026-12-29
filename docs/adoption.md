@@ -18,6 +18,39 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.27.0
+
+The owner's review of 28 December 2026. See "Measured, not read, 0.27.0" in
+[decisions.md](decisions.md). Minor: under 0.x, `^0.26.0` and earlier ranges
+stop below it, so an app gets it only when it bumps.
+
+**The product name is centred by its capitals.** Delete anything of the app's
+that moves `kairos-product-name`. `--kairos-product-name-nudge` is read only by
+a browser that can't trim a box (Firefox). Set it to `0px` if the app corrects
+Epilogue's own measurements, and those must be `ascent-override: 98.7%` and
+`descent-override: 25%`: less than that under the line cuts g and p in a field.
+
+**Every option of a segmented control is one width.** `Segmented` needs
+nothing. A `kairos-segmented` the app draws itself takes `segmentStyle`:
+
+```tsx
+<nav className="kairos-segmented" style={segmentStyle(tabs.map((tab) => [tab.label, tab.count]))}>
+```
+
+Delete rules of the app's that set `flex`, `width`, `gap` or `border-left` on
+the control or its options. Set the type size on the control, not on the
+options, and the dividers' colour with `--kairos-segment-rule`.
+
+**Addresses.** Draw every email address and domain a person reads with
+`Address`, or `withAddresses` for a sentence that holds one.
+
+**Before each release, run the picture test** on a page of the app that needs no
+sign-in, in a local build or on QA:
+
+```sh
+npx kairos-design look http://localhost:3000/signed-out --name Books --out /tmp/look
+```
+
 ## Upgrading to 0.26.0
 
 A menu can have headings that fold, and a phone can have a Menu button that
@@ -153,7 +186,7 @@ still better, because a cell that holds a code is text and does not add up.
 Books keeps the wrapper that makes the business's zone a required argument.
 Mailkit deletes nothing, and its dates lose the leading zero.
 
-**The app list's names follow `--kairos-product-name-nudge`.** That setting
+**The app list's names follow `--kairos-product-name-nudge`** (until 0.27.0). That setting
 moves the product name down to suit the typeface, and the names in the app list
 had the same move with no way to change it. An app that does not set it sees no
 difference. Calendar sets it to `0px`, so Calendar can delete its

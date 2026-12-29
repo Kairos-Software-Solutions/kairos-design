@@ -78,30 +78,37 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   );
 });
 
-test("the packed files include only the approved components and styles through 0.26", () => {
+test("the packed files include only the approved components, styles and tools through 0.27", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
+  // 0.27.0 adds the picture test, the address and the tabs' widths.
   // 0.26.0 adds the menu's folding headings and the phone's Menu button.
   // 0.25.0 adds the upgrade notes, so an app can read them from node_modules.
   // 0.24.0 adds the app switcher.
   // 0.21.0 adds the side panel, the checkout parts and the visible-viewport hook.
   const expected = [
     ...before,
+    'bin/look/chrome.mjs',
+    'bin/look/look.mjs',
+    'bin/look/png.mjs',
+    'bin/look/specimen.mjs',
     'dist/brand.css',
     'dist/react/Accordion.tsx',
     'dist/react/AccountMenu.tsx',
+    'dist/react/Address.tsx',
     'dist/react/AppSwitcher.tsx',
     'dist/react/NavMenu.tsx',
     'dist/react/NavSection.tsx',
     'dist/react/OrderSummary.tsx',
     'dist/react/Sheet.tsx',
     'dist/react/navFolds.ts',
+    'dist/react/segments.ts',
     'dist/react/viewport.ts',
     'docs/adoption.md',
   ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 53);
+  assert.equal(actual.length, 59);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });

@@ -2,6 +2,7 @@
 
 import { type ElementType } from 'react';
 import { DropdownMenu } from 'radix-ui';
+import Address from './Address';
 
 export interface AccountMenuProps {
   /** The signed-in person's display name. Their email stands in when there is none. */
@@ -52,6 +53,7 @@ const VIEWPORT_PADDING = 8;
 export default function AccountMenu({ name, email, accountHref, switchHref, signOut, placement = 'sidebar', linkAs }: AccountMenuProps) {
   const Link: ElementType = linkAs ?? 'a';
   const display = name?.trim() || email;
+  const who = name?.trim() || <Address>{email}</Address>;
   const initials = accountInitials(name, email);
 
   return (
@@ -67,8 +69,8 @@ export default function AccountMenu({ name, email, accountHref, switchHref, sign
           </span>
           {placement === 'topbar' ? null : (
             <span className="kairos-account-who">
-              <span className="kairos-account-name">{display}</span>
-              {name?.trim() ? <span className="kairos-account-email">{email}</span> : null}
+              <span className="kairos-account-name">{who}</span>
+              {name?.trim() ? <span className="kairos-account-email"><Address>{email}</Address></span> : null}
             </span>
           )}
         </button>
@@ -83,8 +85,8 @@ export default function AccountMenu({ name, email, accountHref, switchHref, sign
           loop
         >
           <DropdownMenu.Label className="kairos-account-menu-label">
-            <span className="kairos-account-name">{display}</span>
-            {name?.trim() ? <span className="kairos-account-email">{email}</span> : null}
+            <span className="kairos-account-name">{who}</span>
+            {name?.trim() ? <span className="kairos-account-email"><Address>{email}</Address></span> : null}
           </DropdownMenu.Label>
           <DropdownMenu.Item asChild className="kairos-overflow-item">
             <a href={accountHref}>Your Kairos account</a>
