@@ -155,7 +155,9 @@ function ghostOf(element: HTMLElement): HTMLElement | null {
   if (element.querySelector('iframe, video, canvas, audio') || element.querySelectorAll('*').length > 400) return null;
   const ghost = element.cloneNode(true) as HTMLElement;
   for (const each of [ghost, ...ghost.querySelectorAll<HTMLElement>('*')]) {
-    for (const name of ['id', 'name', 'for', 'form', 'autofocus', 'aria-live', 'role', 'data-testid']) each.removeAttribute(name);
+    for (const name of ['id', 'name', 'for', 'autofocus', 'aria-live', 'role', 'data-testid']) each.removeAttribute(name);
+    // A field that names a form belongs to that one and no other. Naming none, the copy can't be checked and so can't hold up a Save.
+    if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(each.tagName)) each.setAttribute('form', 'kairos-leaving');
   }
   // A copy takes the markup, not what was typed.
   const typed = element.querySelectorAll<HTMLInputElement>('input, textarea, select');

@@ -18,6 +18,10 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.30.1
+
+Take it with 0.30.0. A required field that is closing no longer stops the form from being saved.
+
 ## Upgrading to 0.30.0
 
 What opens, appears or closes inside a page now moves. Render `OpenCloseMotion` once, in the root layout:
