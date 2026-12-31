@@ -53,7 +53,7 @@ test('a menu, a list and a popover open away from their trigger and fade out', (
   for (const name of MENUS) {
     assert.equal(
       last(`.${name}[data-state='open']`, 'animation'),
-      'kairos-open-from-trigger var(--kairos-duration-fast) var(--kairos-ease)',
+      'kairos-open-from-trigger var(--kairos-duration) var(--kairos-ease)',
       `${name} arrives`,
     );
     for (const [side, [axis, offset]] of Object.entries(away)) {
@@ -271,7 +271,8 @@ test('the manifest says what the stylesheet does with a section, a state and an 
   assert.doesNotMatch(section, /a section opening/, 'a section does not appear in place');
   const row = (needle) => rows.find((line) => line.includes(needle)) ?? '';
   assert.match(row('kairos-disclosure-body'), /caret turns/);
-  assert.match(row('kairos-disclosure-body'), /[Cc]losing is instant/);
+  assert.match(row('kairos-disclosure-body'), /[Cc]losing plays too/);
+  assert.match(row('OpenCloseMotion'), /grows/);
   assert.match(row('kairos-overflow-menu'), /120ms/);
   assert.match(row('--kairos-state-properties'), /200ms/);
   for (const name of ['kairos-motion-fade-up', 'kairos-motion-fade-in', 'kairos-motion-slide-in-right']) {

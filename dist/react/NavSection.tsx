@@ -61,8 +61,9 @@ export default function NavSection({ id, label, current = false, children }: Nav
       <div id={linksId} className="kairos-nav-section-links" hidden={!open}>
         {children}
       </div>
-      {/* Written here because only the app knows its ids, and a stylesheet can't match one attribute against another. */}
-      <style>{`${whenFolded} .kairos-nav-section-links{display:none}${whenFolded} .kairos-nav-section-chevron{transform:rotate(-90deg)}`}</style>
+      {/* Written here because only the app knows its ids, and a stylesheet can't match one attribute against another.
+          `data-leaving` is the copy `OpenCloseMotion` shrinks as the links go. */}
+      <style>{`${whenFolded} .kairos-nav-section-links:not([data-leaving]){display:none}${whenFolded} .kairos-nav-section-chevron{transform:rotate(-90deg)}`}</style>
     </div>
   );
 }
