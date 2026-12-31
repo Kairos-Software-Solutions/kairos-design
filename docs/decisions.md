@@ -2171,3 +2171,27 @@ Kairos works in Trinidad and Tobago only.
   filter box after one letter. That was so in every app with a long list.
 - **Enter takes the first match in `Select`.** Typing "chag" and pressing Enter
   did nothing, and the keyboard could not get from the filter box to the list.
+
+## What opens inside a page moves, 0.30.0
+
+The owner used the apps on a phone and saw folds, menus and new fields simply
+appear. Menus did animate, in 120ms. Folds only faded their words while the
+space jumped open, and closed in one frame. Fields that React adds under a
+choice had nothing at all.
+
+**One watcher, not a wrapper.** A `<Reveal>` around each condition would have
+to be written at some hundreds of places in six apps, and the next one written
+would miss it. `OpenCloseMotion` watches the document and eases every piece
+that arrives or leaves. What leaves is drawn by an inert copy, because React
+has already taken the real one away.
+
+**Only what the person caused.** It acts within eight seconds of a press or a
+key, on the same address. A page loading and data refreshing stay still.
+
+**Closing a `<details>` is answered in script.** The browser drops the contents
+the moment `open` goes, so the press is held for 200ms while the box shrinks,
+and then it closes. `::details-content` does this in CSS, and only in Chrome
+and new Safari.
+
+**Menus arrive in 200ms and leave in 120ms.** 120ms was over before anyone
+saw it.

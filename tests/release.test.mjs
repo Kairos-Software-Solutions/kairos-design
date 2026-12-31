@@ -78,9 +78,10 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   );
 });
 
-test("the packed files include only the approved components, styles and tools through 0.29", () => {
+test("the packed files include only the approved components, styles and tools through 0.30", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
+  // 0.30.0 adds what eases a part that opens, appears or closes.
   // 0.29.0 adds the address block and its towns.
   // 0.28.0 adds the one menu, and its words and styles for webmail.
   // 0.27.0 adds the picture test, the address and the tabs' widths.
@@ -106,16 +107,18 @@ test("the packed files include only the approved components, styles and tools th
     'dist/react/KairosMenu.tsx',
     'dist/react/NavMenu.tsx',
     'dist/react/NavSection.tsx',
+    'dist/react/OpenCloseMotion.tsx',
     'dist/react/OrderSummary.tsx',
     'dist/react/Sheet.tsx',
     'dist/react/navFolds.ts',
+    'dist/react/openClose.ts',
     'dist/react/segments.ts',
     'dist/react/viewport.ts',
     'docs/adoption.md',
   ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 64);
+  assert.equal(actual.length, 66);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });
@@ -349,7 +352,7 @@ test('the docs describe 0.21.0', () => {
   for (const row of ['`kairos-sheet`', '`kairos-dialog-body`', '`kairos-order-summary`', '`kairos-summary-fold`', '`Sheet`', '`ToastProvider`']) {
     assert.ok(manifest.includes(`| ${row}`), `the manifest has a ${row} row`);
   }
-  assert.match(manifest, /nothing else enters\s+with an animation/, 'the Motion section states the rule');
+  assert.match(manifest, /nothing\s+moves that the person did not cause/, 'the Motion section states the rule');
 });
 
 test('the docs describe 0.21.1', () => {

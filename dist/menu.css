@@ -448,7 +448,7 @@
 
 .kairos-menu-panel[data-state='open'] {
   --menu-from-y: calc(var(--kairos-motion-settle) * -1);
-  animation: kairos-menu-in var(--kairos-duration-fast) var(--kairos-ease);
+  animation: kairos-menu-in var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-menu-panel[data-state='closed'] {
@@ -461,7 +461,7 @@
 .kairos-menu-view[data-moved] {
   --menu-from-x: calc(var(--kairos-motion-settle) * -1);
   --menu-from-y: 0;
-  animation: kairos-menu-in var(--kairos-duration-fast) var(--kairos-ease);
+  animation: kairos-menu-in var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-menu-view--deeper[data-moved] {

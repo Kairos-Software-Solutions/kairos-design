@@ -191,9 +191,9 @@ ghost and outline danger wear no shadow.
 
 ### Motion
 
-`--kairos-duration-fast` (120ms) for what opens beside the control you pressed,
-`--kairos-duration` (200ms) for a control changing state and for a dialog, a
-sheet, a toast or a page, `--kairos-duration-enter` (450ms) for a Brand Scale
+`--kairos-duration-fast` (120ms) for a menu leaving, `--kairos-duration`
+(200ms) for everything that opens, appears or closes, for a control changing
+state and for a page, `--kairos-duration-enter` (450ms) for a Brand Scale
 entrance. `--kairos-ease` is the only easing. `--kairos-motion-settle` (8px) is
 how far anything that settles travels. Under `prefers-reduced-motion` every
 duration in this package becomes `--kairos-duration-none` (1ms), so the
@@ -201,24 +201,35 @@ movement goes and the `animationend` that code waits on still fires.
 
 **What moves at the Product Scale (0.23.0).** Motion says where something came
 from, or that something is happening. One rule: what opens over the page
-animates in and out, a section that folds opens under its row, a control eases
-into its new state, and nothing else enters with an animation.
+animates in and out, what opens or appears inside the page after a press grows
+into its place and shrinks out of it, a control eases into its new state, and
+nothing moves that the person did not cause.
 
 | What | How | Where it lives |
 | --- | --- | --- |
 | Changing page | The main area cross-fades in `200ms`; the sidebar stays still | `kairos-vt-main`, `kairos-vt-root`, `kairos-vt-page` |
 | Going deeper or back | Deeper (Business, then Domains, then a domain) settles `8px` in from the right; Back settles `8px` in from the left | `kairos-vt-forward`, `kairos-vt-back`, or the types `kairos-forward` and `kairos-back` |
 | Dialogs, sheets, toasts | A dialog and a toast fade and settle `8px` in `200ms`, and fade out; a sheet slides in from its edge; on a phone a dialog slides up as a bottom sheet. Closing plays too | `Dialog`, `Sheet`, `ToastProvider`: `kairos-dialog-overlay`, `kairos-dialog-content`, `kairos-sheet`, `kairos-toast`, on Radix's `data-state` |
-| Menus, popovers, select lists, tooltips | Fades in and settles `8px` away from its trigger in `120ms`, and fades out in `120ms`. A tooltip only fades | `OverflowMenu`, `AccountMenu`, `AppSwitcher` in the sidebar, `Popover`, `Select`, `Tooltip`: `kairos-overflow-menu`, `kairos-popover`, `kairos-combobox-menu`, `kairos-tooltip`, on Radix's `data-state` and `data-side` |
-| The Kairos menu | Its panel settles `8px` down from the button in `120ms` and fades out; on a phone it slides up from the bottom in `200ms`. A list inside it settles `8px` in from the right, and from the left on the way Back | `KairosMenu`: `kairos-menu-panel`, `kairos-menu-view` |
-| A section that folds | The caret turns and the body opens in `200ms`. Closing is instant: `<details>` cannot animate out. A menu heading (`NavSection`) turns its caret, and its links appear and go at once | `DisclosureSection`, `CollapsibleCard`, `SummaryFold`: `kairos-disclosure-caret`, `kairos-disclosure-body`, `kairos-collapsible-card-body`, `kairos-summary-fold-body` |
+| Menus, popovers, select lists, tooltips | Fades in and settles `8px` away from its trigger in `200ms`, and fades out in `120ms`. A tooltip only fades | `OverflowMenu`, `AccountMenu`, `AppSwitcher` in the sidebar, `Popover`, `Select`, `Tooltip`: `kairos-overflow-menu`, `kairos-popover`, `kairos-combobox-menu`, `kairos-tooltip`, on Radix's `data-state` and `data-side` |
+| The Kairos menu | Its panel settles `8px` down from the button in `200ms` and fades out; on a phone it slides up from the bottom in `200ms`. A list inside it settles `8px` in from the right, and from the left on the way Back | `KairosMenu`: `kairos-menu-panel`, `kairos-menu-view` |
+| A section that folds | The caret turns, the section grows to its full height in `200ms` and its body fades in. Closing plays too. A menu heading (`NavSection`) does the same with its links | `DisclosureSection`, `CollapsibleCard`, `SummaryFold` and any `<details>`: `kairos-disclosure-caret`, `kairos-disclosure-body`, `kairos-collapsible-card-body`, `kairos-summary-fold-body`; the height is `OpenCloseMotion` |
+| Anything that appears or goes after a press | Fields under a choice, an added row, a message under a form, the next step: it grows from nothing and fades in, shrinks and fades out, and what is below moves with it. One thing taking another's place goes from the old height to the new. A long list replaced only fades | `OpenCloseMotion`, once in the app's root layout. No screen asks for it |
 | A control changing state | Hovered, focused, current, selected, pressed or checked: its fill, border, text, shadow and underline colour ease in `200ms`. Nothing snaps | Every control class, through one list: `--kairos-state-properties` |
 | A link that is loading | The pressed menu item shows it is loading at once, before the page arrives | The app: Next's `useLinkStatus` on its nav link |
 | Something that is loading | A skeleton in the shape of the page; a ring turning in a busy button | `Skeleton`, `SkeletonStack`, in the app's `loading.tsx`; `Button`'s `loading`: `kairos-skeleton`, `kairos-spin` |
 | Setup progress | The bar fills; a finished step's tick draws, then the row folds away and the next moves up | The app, with these tokens |
 
-Everything else appears in place: panels, rows, banners, a filtered list. A
-screen full of arriving parts is a screen you wait for.
+What a person did not cause appears in place: a page loading, data refreshing
+by itself. A screen full of arriving parts is a screen you wait for.
+
+**Render `OpenCloseMotion` once, in the root layout (0.30.0).** It draws
+nothing. It watches the page and eases what React adds, removes, folds or hides
+within a few seconds of the person's own press or typing. Put
+`data-motion="none"` on an element to leave everything inside it alone: a board
+a person drags, an editor, a chart. A part that already plays a CSS animation
+on arriving is left to it. What leaves is drawn by a copy marked
+`data-leaving`, so a rule that hides by a state higher up the page has to skip
+it: `:not([data-leaving])`. Do not write a height animation in an app.
 
 `kairos-motion-fade-up`, `kairos-motion-fade-in` and
 `kairos-motion-slide-in-right` are Brand Scale primitives. Do not put one on a

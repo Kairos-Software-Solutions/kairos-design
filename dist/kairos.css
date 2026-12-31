@@ -3686,11 +3686,12 @@ textarea.kairos-input-field {
    the account menu shares, the combobox list, the popover and the tooltip.
 
    The same shape as the dialog's, and on the same `data-state`, so closing
-   plays too: Radix keeps the node until the closing animation ends. Two
-   things differ. It runs on `--kairos-duration-fast`, because a menu answers a
-   press where a dialog takes over the page. And it settles away from the
-   trigger, so it says where it came from: `data-side` is the side Radix placed
-   it on, after any flip, and each side sets where the settle starts.
+   plays too: Radix keeps the node until the closing animation ends. Since
+   0.30.0 it arrives in the dialog's 200ms, because 120ms was over before a
+   person on a phone saw it, and leaves in 120ms, because by then they have
+   chosen. One thing differs: it settles away from the trigger, so it says where
+   it came from: `data-side` is the side Radix placed it on, after any flip,
+   and each side sets where the settle starts.
 
    One keyframe reading two properties rather than four keyframes. A menu that
    flips side while it is open changes the property and not the animation's
@@ -3735,7 +3736,7 @@ textarea.kairos-input-field {
 .kairos-overflow-menu[data-state='open'],
 .kairos-combobox-menu[data-state='open'],
 .kairos-popover[data-state='open'] {
-  animation: kairos-open-from-trigger var(--kairos-duration-fast) var(--kairos-ease);
+  animation: kairos-open-from-trigger var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-tooltip[data-state='delayed-open'],
@@ -7636,7 +7637,7 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 
 .kairos-menu-panel[data-state='open'] {
   --menu-from-y: calc(var(--kairos-motion-settle) * -1);
-  animation: kairos-menu-in var(--kairos-duration-fast) var(--kairos-ease);
+  animation: kairos-menu-in var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-menu-panel[data-state='closed'] {
@@ -7649,7 +7650,7 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 .kairos-menu-view[data-moved] {
   --menu-from-x: calc(var(--kairos-motion-settle) * -1);
   --menu-from-y: 0;
-  animation: kairos-menu-in var(--kairos-duration-fast) var(--kairos-ease);
+  animation: kairos-menu-in var(--kairos-duration) var(--kairos-ease);
 }
 
 .kairos-menu-view--deeper[data-moved] {

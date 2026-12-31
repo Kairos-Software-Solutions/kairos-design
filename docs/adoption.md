@@ -18,6 +18,21 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.30.0
+
+What opens, appears or closes inside a page now moves. Render `OpenCloseMotion` once, in the root layout:
+
+```tsx
+import { OpenCloseMotion } from 'kairos-design/react';
+
+<body>
+  <OpenCloseMotion />
+  {children}
+</body>
+```
+
+No screen changes. Put `data-motion="none"` on what must not be touched: a board a person drags, an editor. Remove any height animation the app wrote for one fold. Menus arrive in 200ms instead of 120ms.
+
 ## Upgrading to 0.29.1
 
 A town that has been chosen can be taken back: the list starts with "No town" unless the town is required. `Select` takes `noneLabel` for the same in other lists.
