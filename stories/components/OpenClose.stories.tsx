@@ -214,3 +214,35 @@ export const PressedTwice: Story = {
     await waitFor(() => expect(canvasElement.querySelectorAll('input')).toHaveLength(1));
   },
 };
+
+/** A required field on its way out is a copy, and doesn't stop the form being saved. */
+export const SavedWhileClosing: Story = {
+  render: function SavedWhileClosingStory() {
+    const [company, setCompany] = useState(true);
+    const [saved, setSaved] = useState(0);
+    return (
+      <Page title="Saved while a field closes">
+        <OpenCloseMotion />
+        <Section title="A form">
+          <form onSubmit={(event) => { event.preventDefault(); setSaved((was) => was + 1); }}>
+            {company ? <div><label>Company name <input className="kairos-input" required /></label></div> : null}
+            <Button type="button" onClick={() => setCompany(false)}>For a person</Button>
+            <Button type="submit">Save</Button>
+          </form>
+          <p>Saved {saved}</p>
+        </Section>
+      </Page>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    canvas.getByRole('button', { name: 'For a person' }).click();
+    if (!reduced()) await waitFor(() => expect(canvasElement.querySelector('[data-leaving] input, input')).not.toBeNull());
+    await frame();
+    const form = canvasElement.querySelector('form') as HTMLFormElement;
+    await expect(form.checkValidity()).toBe(true);
+    canvas.getByRole('button', { name: 'Save' }).click();
+    await waitFor(() => expect(canvas.getByText('Saved 1')).toBeVisible());
+    await waitFor(() => expect(canvasElement.querySelector('input')).toBeNull());
+  },
+};
