@@ -109,7 +109,7 @@ function closedAndOpen(element: HTMLElement, style: CSSStyleDeclaration, gap: nu
   return [{ ...zero, marginBottom: `${-gap}px`, overflow: 'clip', opacity: 0 }, open];
 }
 
-const measured = (element: HTMLElement) => element.offsetHeight > 0 && element.offsetHeight <= window.innerHeight * 1.5;
+const measured = (element: HTMLElement) => element.offsetHeight > 0 && element.offsetHeight <= window.innerHeight * 3;
 
 function eligible(node: Node): node is HTMLElement {
   if (!(node instanceof HTMLElement) || !node.isConnected || node.parentElement === document.body || node === document.body) return false;
