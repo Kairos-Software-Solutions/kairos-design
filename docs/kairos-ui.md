@@ -229,7 +229,8 @@ within a few seconds of the person's own press or typing. Put
 a person drags, an editor, a chart. A part that already plays a CSS animation
 on arriving is left to it. What leaves is drawn by a copy marked
 `data-leaving`, so a rule that hides by a state higher up the page has to skip
-it: `:not([data-leaving])`. Do not write a height animation in an app.
+it: `:not([data-leaving])`. A part shown and hidden by a style alone is seen
+when its button has `aria-expanded` and names it in `aria-controls`. Do not write a height animation in an app.
 
 `kairos-motion-fade-up`, `kairos-motion-fade-in` and
 `kairos-motion-slide-in-right` are Brand Scale primitives. Do not put one on a

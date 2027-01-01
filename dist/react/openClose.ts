@@ -263,9 +263,16 @@ function install(): () => void {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   let pressedAt = Number.NEGATIVE_INFINITY;
   let pressedOn = '';
-  const pressed = () => {
+  // The part the pressed button opens, and how it was showing just before the press. A page whose own
+  // styles show and hide that part adds and removes nothing, so this is the only trace of what it was.
+  let controlled: { button: Element; body: HTMLElement; display: string } | null = null;
+  const pressed = (event: Event) => {
     pressedAt = performance.now();
     pressedOn = window.location.pathname;
+    if (event.type !== 'click') return;
+    const button = event.target instanceof Element ? event.target.closest('[aria-expanded][aria-controls]') : null;
+    const body = button && document.getElementById(button.getAttribute('aria-controls') ?? '');
+    controlled = button && body ? { button, body, display: getComputedStyle(body).display } : null;
   };
   const caused = () => !still.matches && performance.now() - pressedAt < ANSWERS_WITHIN && window.location.pathname === pressedOn;
 
@@ -303,11 +310,23 @@ function install(): () => void {
         if (arrived.has(node)) moved.add(node);
       });
     }
+    const shown = new Map<HTMLElement, string>();
     const note = <T>(map: Map<Element, T[]>, parent: Element, value: T) => map.set(parent, [...(map.get(parent) ?? []), value]);
     for (const record of records) {
       const target = record.target as HTMLElement;
       if (record.type === 'attributes') {
-        if (record.attributeName === 'open') {
+        if (record.attributeName === 'aria-expanded') {
+          const body = controlled?.button === target ? controlled.body : null;
+          // One that is added, or has its `hidden` changed, is heard as that.
+          if (!controlled || !body?.parentElement || !eligible(body) || records.some((other) => other.attributeName === 'hidden' && other.target === body)) continue;
+          const display = getComputedStyle(body).display;
+          if (controlled.display === 'none' && display !== 'none') note(added, body.parentElement, body);
+          else if (controlled.display !== 'none' && display === 'none') {
+            shown.set(body, controlled.display);
+            note(removed, body.parentElement, { node: body, before: body, after: null });
+          }
+          controlled = null;
+        } else if (record.attributeName === 'open') {
           if (target instanceof HTMLDetailsElement && target.open && record.oldValue === null && !target.closest('[data-motion="none"]')) unfold(target, timing());
         } else if (record.attributeName === 'hidden' && target.parentElement && eligible(target)) {
           const was = record.oldValue !== null;
@@ -337,6 +356,9 @@ function install(): () => void {
       const ghosts = few && !loaded ? going.flatMap(({ node, before, after }) => {
         const ghost = ghostOf(node);
         if (!ghost) return [];
+        // The style that hides the part would hide its copy too.
+        const display = shown.get(node);
+        if (display) ghost.style.setProperty('display', display, 'important');
         const next = before?.parentNode === parent ? before : after?.parentNode === parent ? after.nextSibling : null;
         parent.insertBefore(ghost, next);
         return [ghost];
@@ -354,7 +376,7 @@ function install(): () => void {
     // What was put in or taken out here is not news.
     observer.takeRecords();
   });
-  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['open', 'hidden'] });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['open', 'hidden', 'aria-expanded'] });
 
   const events = ['pointerdown', 'keydown', 'click', 'change', 'input'] as const;
   events.forEach((name) => window.addEventListener(name, pressed, { capture: true, passive: true }));
