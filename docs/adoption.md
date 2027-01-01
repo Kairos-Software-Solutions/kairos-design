@@ -18,6 +18,10 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.30.2
+
+Nothing to change. A part your own styles show and hide (`[data-open='false'] .body { display: none }`) now opens and closes like the rest, when the button that does it has `aria-expanded` and names the part in `aria-controls`.
+
 ## Upgrading to 0.30.1
 
 Take it with 0.30.0. A required field that is closing no longer stops the form from being saved.

@@ -70,6 +70,7 @@ function Parts() {
   const [drawn, setDrawn] = useState(false);
   const [filters, setFilters] = useState(false);
   const [note, setNote] = useState(false);
+  const [styled, setStyled] = useState(false);
   return (
     <Page title="What opens inside a page" lede="Press each one. What is below moves with it, in and out.">
       <OpenCloseMotion />
@@ -106,6 +107,14 @@ function Parts() {
           <div hidden={!filters} style={{ flex: '1 1 100%' }}><div style={{ height: 80 }}>Status and date</div></div>
         </div>
         <p data-testid="under-bar">Under the row</p>
+      </Section>
+      <Section title="A part its own styles hide" lede="Nothing is added or taken away. The button names it.">
+        <style>{".story-styled[data-open='false'] > .story-styled-body { display: none; }"}</style>
+        <div className="story-styled" data-open={styled ? 'true' : 'false'} style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+          <Button aria-expanded={styled} aria-controls="story-styled-body" onClick={() => setStyled((was) => !was)}>Change period</Button>
+          <div id="story-styled-body" className="story-styled-body" style={{ flex: '1 1 100%' }}><div style={{ height: 80 }}>From and to</div></div>
+        </div>
+        <p data-testid="under-styled">Under it</p>
       </Section>
       <Section title="A menu heading" lede="Its links fold away.">
         <NavSection id="motion-story" label="Get paid"><a href="#quotes" style={{ display: 'block' }}>Quotes</a><a href="#bills" style={{ display: 'block' }}>Bills</a></NavSection>
@@ -166,6 +175,14 @@ export const InsideAPage: Story = {
     await eased(await along(top('under-bar'), press('Filters')));
     await expect(await held(top('under-bar'), 'start', press('Filters'))).toBeCloseTo(bar, 0);
     await expect(await held(top('under-bar'), 'end', press('Filters'))).toBeCloseTo(bar, 0);
+
+    const styled = top('under-styled')();
+    await eased(await along(top('under-styled'), press('Change period')));
+    await eased(await along(top('under-styled'), press('Change period')));
+    await expect(top('under-styled')()).toBe(styled);
+    await expect(await held(top('under-styled'), 'start', press('Change period'))).toBeCloseTo(styled, 0);
+    await expect(await held(top('under-styled'), 'end', press('Change period'))).toBeCloseTo(styled, 0);
+    await expect(document.querySelector('[data-leaving]')).toBeNull();
 
     await eased(await along(top('under-menu'), press('Get paid')));
     await eased(await along(top('under-menu'), press('Get paid')));
