@@ -7,6 +7,7 @@ import Dialog from '../../dist/react/Dialog';
 import InputField, { Field } from '../../dist/react/Field';
 import KairosMenu from '../../dist/react/KairosMenu';
 import { OpenCloseMotion } from '../../dist/react';
+import OverflowMenu from '../../dist/react/OverflowMenu';
 import Select from '../../dist/react/Select';
 import Sheet from '../../dist/react/Sheet';
 import { Page } from '../Specimen';
@@ -297,6 +298,28 @@ export const AsksBeside: Story = {
   },
 };
 export const AsksInside: Story = { render: () => <LongForm inside />, play: asks };
+
+/** Something opened while the sheet is still leaving stays open, and keeps the focus. Otherwise the button that opened the sheet has it. */
+export const OpenedAsItLeaves: Story = {
+  render: () => <LongForm extra={<OverflowMenu label="INV-0042" items={[{ label: 'Print' }, { label: 'Refund' }]} />} />,
+  play: async ({ canvasElement }) => {
+    const first = await openForm(canvasElement);
+    await userEvent.click(within(first.sheet).getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Actions for INV-0042' }));
+    const menu = await screen.findByRole('menu');
+    await expect(first.sheet.isConnected).toBe(true);
+    await waitFor(() => expect(first.sheet.isConnected).toBe(false));
+    await wait(100);
+    await expect(menu).toHaveAttribute('data-state', 'open');
+    await expect(menu.contains(document.activeElement)).toBe(true);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(menu.isConnected).toBe(false));
+    const { opener, sheet } = await openForm(canvasElement);
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(sheet.isConnected).toBe(false));
+    await waitFor(() => expect(opener).toHaveFocus());
+  },
+};
 
 export const ListInside: Story = {
   render: () => <LongForm />,

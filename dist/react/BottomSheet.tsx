@@ -92,6 +92,15 @@ function lowestEdge(element: Element): number {
   return lowest;
 }
 
+/**
+ * Whether a pop-up that has just left may put focus back where it was. It goes after its closing motion, and by then someone may have
+ * opened a menu or started typing behind it. Taking focus from there would shut the menu, or send the letters elsewhere.
+ */
+export function focusIsFree(leaving?: Element | null) {
+  const active = document.activeElement;
+  return !active || active === document.body || active === document.documentElement || Boolean(leaving?.contains(active));
+}
+
 export interface BottomSheetProps {
   open: boolean;
   onClose: () => void;
@@ -241,7 +250,7 @@ export default function BottomSheet({ open, onClose, className, scroller, initia
               if (!inside || (inside !== document.activeElement && inside.contains(document.activeElement))) return false;
               return initialFocus?.(inside) ?? true;
             }}
-            finalFocus={() => returnFocus() ?? true}
+            finalFocus={() => focusIsFree(popup.current) && (returnFocus() ?? true)}
           >
             {children}
             {/* Last, so a keyboard reaches the title's own controls first. It is drawn at the top. */}
