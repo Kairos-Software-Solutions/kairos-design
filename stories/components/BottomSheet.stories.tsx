@@ -59,35 +59,44 @@ async function drag(sheet: Element, y: number, by: number) {
   return moved;
 }
 
-/** A phone's keyboard: it covers the page and leaves the page's size alone, so only `visualViewport` knows. */
-function withKeyboard() {
+/**
+ * A phone's keyboard. It covers the page and leaves the page's size alone, so only `visualViewport` knows; or, where the app asks for
+ * it, as every Kairos app does, it makes the page shorter (`shortens`).
+ */
+function withKeyboard(shortens = false) {
   const real = window.visualViewport;
+  const page = window.innerHeight;
+  const height = Object.getOwnPropertyDescriptor(window, 'innerHeight')!;
   const state = { covered: 0 };
   const stand = Object.defineProperties(new EventTarget(), {
     scale: { value: 1 },
     offsetTop: { value: 0 },
-    height: { get: () => window.innerHeight - state.covered },
+    height: { get: () => page - state.covered },
   });
+  if (shortens) Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => page - state.covered });
   Object.defineProperty(window, 'visualViewport', { configurable: true, value: stand });
   return {
     cover(px: number) {
       state.covered = px;
       stand.dispatchEvent(new Event('resize'));
     },
-    restore: () => Object.defineProperty(window, 'visualViewport', { configurable: true, value: real }),
+    restore() {
+      Object.defineProperty(window, 'visualViewport', { configurable: true, value: real });
+      Object.defineProperty(window, 'innerHeight', height);
+    },
   };
 }
 
 const FIELDS = ['Registered name', 'Short name', 'Tax number', 'Address line 1', 'Address line 2', 'Contact email', 'Contact phone', 'Website', 'Notes'];
 const TOWNS = ['Arima', 'Arouca', 'Chaguanas', 'Couva', 'Diego Martin', 'Maraval', 'Penal', 'Point Fortin', 'Port of Spain', 'San Fernando', 'Scarborough', 'Siparia'].map((town) => ({ value: town, label: town }));
 
-/** A long form that asks before it closes half filled, the way Books and Account do. The question is beside it, or inside it. */
+/** A long form. The sheet asks before it closes half filled; with `inside`, the form asks for itself, in a question of its own. */
 function LongForm({ inside = false, cursor = false, extra }: { inside?: boolean; cursor?: boolean; extra?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState(false);
   const [asking, setAsking] = useState(false);
   const [town, setTown] = useState('Arima');
-  const close = () => (typed ? setAsking(true) : setOpen(false));
+  const close = () => (inside && typed ? setAsking(true) : setOpen(false));
   const question = (
     <ConfirmDialog
       open={asking}
@@ -109,7 +118,7 @@ function LongForm({ inside = false, cursor = false, extra }: { inside?: boolean;
       <div>
         <Button variant="primary" onClick={() => setOpen(true)}>Change details</Button>
       </div>
-      <Sheet open={open} onClose={close} title="Business details" description="As they appear on your invoices.">
+      <Sheet open={open} onClose={close} title="Business details" description="As they appear on your invoices." unsaved={inside ? false : undefined}>
         <form className="kairos-form-stack" onInput={() => setTyped(true)} onSubmit={(event) => event.preventDefault()}>
           {FIELDS.map((label, index) => <InputField key={label} label={label} name={label} autoFocus={cursor && index === 1} />)}
           <Field label="Town">{({ id }) => <Select id={id} label="Town" value={town} onValueChange={setTown} options={TOWNS} />}</Field>
@@ -120,7 +129,6 @@ function LongForm({ inside = false, cursor = false, extra }: { inside?: boolean;
         </form>
         {inside ? question : null}
       </Sheet>
-      {inside ? null : question}
       {extra}
     </Page>
   );
@@ -198,43 +206,44 @@ export const ShortOne: Story = {
 };
 
 /** The keyboard takes half the screen. The fields get what is left, and the buttons wait at the end of the form. */
-export const Typing: Story = {
-  render: () => <LongForm />,
-  play: async ({ canvasElement }) => {
-    const keyboard = withKeyboard();
-    try {
-      const { sheet } = await openForm(canvasElement);
-      const visible = window.innerHeight - 380;
-      const save = within(sheet).getByRole('button', { name: 'Save details' });
-      for (const label of ['Registered name', 'Address line 2', 'Notes']) {
-        const field = within(sheet).getByLabelText(label);
-        field.focus();
-        keyboard.cover(380);
-        await wait(450);
-        await still(sheet);
-        await expect(top(sheet)).toBe(0);
-        await expect(Math.round(sheet.getBoundingClientRect().bottom)).toBe(visible);
-        const box = field.getBoundingClientRect();
-        const body = sheet.querySelector('.kairos-dialog-body')!.getBoundingClientRect();
-        await expect(box.bottom).toBeLessThanOrEqual(visible);
-        // Its label is above it and in view.
-        await expect(box.top - body.top).toBeGreaterThanOrEqual(24);
-        await expect(document.elementFromPoint(box.left + 20, box.bottom - 4)).toBe(field);
-        if (label !== 'Notes') await expect(save.getBoundingClientRect().top).toBeGreaterThan(visible);
+const types = (shortens: boolean): NonNullable<Story['play']> => async ({ canvasElement }) => {
+  const page = window.innerHeight;
+  const keyboard = withKeyboard(shortens);
+  try {
+    const { sheet } = await openForm(canvasElement);
+    const visible = page - 380;
+    const save = within(sheet).getByRole('button', { name: 'Save details' });
+    for (const label of ['Registered name', 'Address line 2', 'Notes']) {
+      const field = within(sheet).getByLabelText(label);
+      field.focus();
+      keyboard.cover(380);
+      await wait(450);
+      await still(sheet);
+      await expect(top(sheet)).toBe(0);
+      await expect(Math.round(sheet.getBoundingClientRect().bottom)).toBe(visible);
+      const box = field.getBoundingClientRect();
+      const body = sheet.querySelector('.kairos-dialog-body')!.getBoundingClientRect();
+      await expect(box.bottom).toBeLessThanOrEqual(visible);
+      // Its label is above it and in view.
+      await expect(box.top - body.top).toBeGreaterThanOrEqual(24);
+      await expect(document.elementFromPoint(box.left + 20, box.bottom - 4)).toBe(field);
+      if (label !== 'Notes') await expect(save.getBoundingClientRect().top).toBeGreaterThan(visible);
 
-        keyboard.cover(0);
-        await wait(450);
-        await still(sheet);
-        // Save is back, and the field is not under it.
-        await expect(Math.round(save.getBoundingClientRect().bottom)).toBeLessThanOrEqual(window.innerHeight);
-        const actions = sheet.querySelector('.kairos-dialog-actions')!.getBoundingClientRect();
-        await expect(field.getBoundingClientRect().bottom).toBeLessThanOrEqual(actions.top + 0.5);
-      }
-    } finally {
-      keyboard.restore();
+      keyboard.cover(0);
+      await wait(450);
+      await still(sheet);
+      // Save is back, and the field is not under it.
+      await expect(Math.round(save.getBoundingClientRect().bottom)).toBeLessThanOrEqual(window.innerHeight);
+      const actions = sheet.querySelector('.kairos-dialog-actions')!.getBoundingClientRect();
+      await expect(field.getBoundingClientRect().bottom).toBeLessThanOrEqual(actions.top + 0.5);
     }
-  },
+  } finally {
+    keyboard.restore();
+  }
 };
+
+export const Typing: Story = { render: () => <LongForm />, play: types(false) };
+export const TypingOnAShorterPage: Story = { render: () => <LongForm />, play: types(true) };
 
 /** A question opened beside the form, and one opened inside it: one Escape, one press, one sheet. */
 async function asks({ canvasElement }: { canvasElement: HTMLElement }) {
@@ -272,7 +281,21 @@ async function asks({ canvasElement }: { canvasElement: HTMLElement }) {
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 }
 
-export const AsksBeside: Story = { render: () => <LongForm />, play: asks };
+/** The sheet's own question. Cancel is the person's choice, so it asks nothing, and a new opening starts clean. */
+export const AsksBeside: Story = {
+  render: () => <LongForm />,
+  play: async (context) => {
+    await asks(context);
+    const gone = () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    const { sheet } = await openForm(context.canvasElement);
+    await userEvent.type(within(sheet).getByLabelText('Registered name'), 'B');
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Cancel' }));
+    await gone();
+    const again = await openForm(context.canvasElement);
+    await userEvent.click(within(again.sheet).getByRole('button', { name: 'Close' }));
+    await gone();
+  },
+};
 export const AsksInside: Story = { render: () => <LongForm inside />, play: asks };
 
 export const ListInside: Story = {
@@ -293,8 +316,9 @@ export const ListInside: Story = {
     await waitFor(() => expect(town).toHaveTextContent('Couva'));
     await expect(sheet.isConnected).toBe(true);
     await listGone();
-    // And the scrim still closes the sheet.
+    // The scrim is the sheet's again, and a choice made counts as something to lose.
     await userEvent.pointer({ keys: '[MouseLeft]', target: document.elementFromPoint(window.innerWidth / 2, 20)! });
+    await userEvent.click(await screen.findByRole('button', { name: 'Discard' }));
     await waitFor(() => expect(sheet.isConnected).toBe(false));
   },
 };

@@ -60,7 +60,7 @@ test('the head stays put and only the body scrolls', () => {
   const head = dialog.indexOf('className="kairos-dialog-head"');
   const body = dialog.indexOf('className="kairos-dialog-body"');
   assert.ok(head > 0 && body > head, 'the head comes first, outside the body');
-  assert.match(dialog, /<div className="kairos-dialog-body">\{children\}<\/div>/, 'the children are the body');
+  assert.match(dialog, /<div className="kairos-dialog-body"[^>]*>\s*\{children\}\s*<\/div>/, 'the children are the body');
 });
 
 test("a form's actions stick to the bottom of the body", () => {

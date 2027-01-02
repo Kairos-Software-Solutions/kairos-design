@@ -131,7 +131,7 @@ export default function AppSwitcher({ product, apps, home, currentKey, placement
           {label}
         </button>
         {face}
-        <Sheet open={open} onClose={close} title={LIST_NAME} restoreFocusTo={trigger}>
+        <Sheet open={open} onClose={close} title={LIST_NAME} restoreFocusTo={trigger} unsaved={false}>
           <ul className="kairos-app-list">
             {apps.map((app) => (
               <li key={app.key}>

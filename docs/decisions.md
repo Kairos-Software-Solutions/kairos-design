@@ -2196,6 +2196,26 @@ and new Safari.
 **Menus arrive in 200ms and leave in 120ms.** 120ms was over before anyone
 saw it.
 
+## A dialog asks before it loses something, 0.32.0
+
+A finger closes a sheet more easily than it finds the cross. Books and Account
+each had the same layer that asked first, with a note that it belonged here.
+Calendar, Mailkit and most of Commerce had none.
+
+- **Every dialog asks, unless it says it has nothing to lose.** The other way
+  round, the form that was forgotten is the one that loses its text. Forgetting
+  costs a needless question this way.
+- **Typing or choosing is what counts.** The caller has to say nothing, and
+  typing a letter and deleting it still asks. A form that knows better passes
+  `unsaved`.
+- **Cancel doesn't ask.** It says what it does.
+- **The keyboard is read two ways.** 0.31.0 compared the page with the part that
+  can be seen. Every Kairos app asks Android to shorten the page instead
+  (`interactive-widget=resizes-content`), and then the two are equal. The trial
+  the owner approved had no such line, so nothing showed it until the apps
+  upgraded. A page much shorter than it has been, while someone types, now
+  counts as well.
+
 ## A phone's sheet moves, 0.31.0
 
 The owner, 2027-01-02: our pop-ups look like the ones in other apps and don't
@@ -2216,9 +2236,7 @@ the keyboard and the buttons.
   cross is what Apple and Google do, and it would have meant a change to every
   form in every app.
 - **The keyboard is read from `visualViewport`.** Since 2022 a phone's keyboard
-  covers the page without making it shorter. The rule for a short box in 0.21.1
-  asks for the page's height, so it never applied on a phone, and a test that
-  makes the window shorter shows it working. The stories now cover the page
-  instead.
+  covers the page without making it shorter, unless the app's viewport asks for
+  that. 0.32.0 corrects this: every Kairos app does ask.
 - **One speed of its own, `320ms`.** It carries on from a hand, and at `200ms`
   it looks snatched away.

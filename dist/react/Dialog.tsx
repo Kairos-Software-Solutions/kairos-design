@@ -1,9 +1,10 @@
 'use client';
 
-import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
+import { type ReactNode, type RefObject, type SyntheticEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Dialog as RadixDialog } from 'radix-ui';
 import { Drawer } from '@base-ui/react/drawer';
 import BottomSheet, { useOpensAsSheet } from './BottomSheet';
+import Button from './Button';
 import { useActionsClearance, useVisibleViewport } from './viewport';
 import { withAddresses } from './Address';
 
@@ -37,6 +38,20 @@ export interface DialogProps {
    * dialog close button, and no trigger at any point.
    */
   restoreFocusTo?: RefObject<HTMLElement | null>;
+  /**
+   * Whether closing now would lose something. The cross, Escape, a press
+   * outside, a drag down and Android's Back then ask "Discard what you've
+   * entered?" first. A button of the form's own that calls `onClose` is the
+   * person's choice and is not asked about.
+   *
+   * Left out, it is worked out from what is typed or chosen inside. Say
+   * `false` where nothing would be lost: the dialog saves as it goes, its
+   * fields belong to the page behind it, or the caller asks for itself. Say
+   * `true` or `false` from the form's own state when that knows better.
+   * Typing in a search box, or in anything inside `data-dialog-ignore`, does
+   * not count.
+   */
+  unsaved?: boolean;
 }
 
 /**
@@ -56,6 +71,8 @@ export interface DialogProps {
  *
  * Since 0.31.0 that bottom sheet moves with the finger, and makes room for
  * what is being typed: see `BottomSheet`. It also needs `@base-ui/react`.
+ *
+ * Since 0.32.0 it asks before it closes over something typed: see `unsaved`.
  */
 export default function Dialog(props: DialogProps) {
   return <DialogFrame {...props} kind="dialog" />;
@@ -67,11 +84,71 @@ const cross = (
   </svg>
 );
 
+type Kind = { kind: 'dialog' | 'sheet' };
+
+/** A search is a way to find something, and a chosen file is still on the phone. Neither is worth a question. */
+function countsAsWork(target: EventTarget) {
+  if (!(target instanceof HTMLElement) || target.closest('[data-dialog-ignore]')) return false;
+  return !(target instanceof HTMLInputElement && (target.type === 'search' || target.type === 'file' || target.getAttribute('role') === 'combobox'));
+}
+
 /**
  * The frame `Dialog` and `Sheet` share. Not exported from the package: the two
  * names are the choice an app makes.
  */
-export function DialogFrame({
+export function DialogFrame({ unsaved, ...props }: DialogProps & Kind) {
+  const { open, onClose } = props;
+  const [typed, setTyped] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const askedFrom = useRef<HTMLElement | null>(null);
+  const keep = useRef<HTMLButtonElement>(null);
+
+  // Each opening starts clean.
+  useLayoutEffect(() => {
+    if (!open) return;
+    setTyped(false);
+    setAsking(false);
+  }, [open]);
+
+  function leave() {
+    if (!(unsaved ?? typed)) return onClose();
+    askedFrom.current = document.activeElement as HTMLElement | null;
+    setAsking(true);
+  }
+
+  return (
+    <>
+      <Frame {...props} onClose={leave} onWork={(event) => !typed && countsAsWork(event.target) && setTyped(true)} />
+      {/* Beside the dialog and not in it, so nothing pressed here counts as work there. */}
+      <Frame
+        kind="dialog"
+        open={open && asking}
+        onClose={() => setAsking(false)}
+        title="Discard what you've entered?"
+        description="It hasn't been saved."
+        restoreFocusTo={askedFrom}
+        startOn={keep}
+      >
+        <div className="kairos-dialog-actions">
+          <Button ref={keep} onClick={() => setAsking(false)}>
+            Keep editing
+          </Button>
+          <Button
+            variant="dangerSolid"
+            onClick={() => {
+              setAsking(false);
+              onClose();
+            }}
+          >
+            Discard
+          </Button>
+        </div>
+      </Frame>
+    </>
+  );
+}
+
+function Frame({
   open,
   onClose,
   title,
@@ -79,7 +156,14 @@ export function DialogFrame({
   children,
   restoreFocusTo,
   kind,
-}: DialogProps & { kind: 'dialog' | 'sheet' }) {
+  onWork,
+  startOn,
+}: Omit<DialogProps, 'unsaved'> &
+  Kind & {
+    onWork?: (event: SyntheticEvent) => void;
+    /** Where focus starts. The cross when left out. */
+    startOn?: RefObject<HTMLElement | null>;
+  }) {
   const restoreTo = useRef<HTMLElement | null>(null);
   // State rather than a ref: Radix mounts the content a render after `open`
   // turns true, inside its portal, so an effect keyed on a ref would run
@@ -129,7 +213,7 @@ export function DialogFrame({
   };
   if (asSheet) {
     return (
-      <BottomSheet open={open} onClose={onClose} className="kairos-dialog-content" scroller=".kairos-dialog-body" returnFocus={back}>
+      <BottomSheet open={open} onClose={onClose} className="kairos-dialog-content" scroller=".kairos-dialog-body" initialFocus={startOn && (() => startOn.current)} returnFocus={back}>
         <div className="kairos-dialog-head">
           <Drawer.Title className="kairos-dialog-title">{withAddresses(title)}</Drawer.Title>
           <button type="button" onClick={onClose} className="kairos-icon-action" aria-label="Close">
@@ -137,7 +221,9 @@ export function DialogFrame({
           </button>
           {description ? <Drawer.Description className="kairos-dialog-description">{withAddresses(description)}</Drawer.Description> : null}
         </div>
-        <Drawer.Content className="kairos-dialog-body">{children}</Drawer.Content>
+        <Drawer.Content className="kairos-dialog-body" onInputCapture={onWork} onChangeCapture={onWork}>
+          {children}
+        </Drawer.Content>
       </BottomSheet>
     );
   }
@@ -151,6 +237,11 @@ export function DialogFrame({
           className={kind === 'sheet' ? 'kairos-dialog-content kairos-sheet' : 'kairos-dialog-content'}
           // Radix warns when a dialog has no description and nothing says so.
           {...(description ? {} : { 'aria-describedby': undefined })}
+          onOpenAutoFocus={(event) => {
+            if (!startOn?.current) return;
+            event.preventDefault();
+            startOn.current.focus();
+          }}
           onCloseAutoFocus={(event) => {
             const target = restoreFocusTo?.current ?? restoreTo.current;
             if (!target?.isConnected) return;
@@ -174,7 +265,9 @@ export function DialogFrame({
               <RadixDialog.Description className="kairos-dialog-description">{withAddresses(description)}</RadixDialog.Description>
             ) : null}
           </div>
-          <div className="kairos-dialog-body">{children}</div>
+          <div className="kairos-dialog-body" onInputCapture={onWork} onChangeCapture={onWork}>
+            {children}
+          </div>
         </RadixDialog.Content>
       </RadixDialog.Portal>
     </RadixDialog.Root>

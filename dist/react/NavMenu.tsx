@@ -126,6 +126,7 @@ export default function NavMenu({
         onClose={close}
         title={title}
         restoreFocusTo={opener}
+        unsaved={false}
       >
         <div className="kairos-nav-menu" onClick={onPress}>
           <nav aria-label={label}>{drawn(children, close)}</nav>
