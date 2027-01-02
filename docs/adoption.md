@@ -18,6 +18,11 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.32.1
+
+Nothing to change. A pop-up gives focus back only if nobody has used it since:
+a menu opened while a sheet is still sliding away now stays open.
+
 ## Upgrading to 0.32.0
 
 `Dialog` and `Sheet` now ask "Discard what you've entered?" when the cross, Escape, a press outside, a drag down or Android's Back would close them over something typed or chosen. The app writes nothing. A Cancel button that calls `onClose` still closes at once.

@@ -3,7 +3,7 @@
 import { type ReactNode, type RefObject, type SyntheticEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Dialog as RadixDialog } from 'radix-ui';
 import { Drawer } from '@base-ui/react/drawer';
-import BottomSheet, { useOpensAsSheet } from './BottomSheet';
+import BottomSheet, { focusIsFree, useOpensAsSheet } from './BottomSheet';
 import Button from './Button';
 import { useActionsClearance, useVisibleViewport } from './viewport';
 import { withAddresses } from './Address';
@@ -243,6 +243,7 @@ function Frame({
             startOn.current.focus();
           }}
           onCloseAutoFocus={(event) => {
+            if (!focusIsFree()) return event.preventDefault();
             const target = restoreFocusTo?.current ?? restoreTo.current;
             if (!target?.isConnected) return;
             event.preventDefault();
