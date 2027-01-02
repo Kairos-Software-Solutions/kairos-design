@@ -78,9 +78,10 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   );
 });
 
-test("the packed files include only the approved components, styles and tools through 0.30", () => {
+test("the packed files include only the approved components, styles and tools through 0.31", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
+  // 0.31.0 adds the phone's sheet that follows the finger.
   // 0.30.0 adds what eases a part that opens, appears or closes.
   // 0.29.0 adds the address block and its towns.
   // 0.28.0 adds the one menu, and its words and styles for webmail.
@@ -104,6 +105,7 @@ test("the packed files include only the approved components, styles and tools th
     'dist/react/Address.tsx',
     'dist/react/AddressFields.tsx',
     'dist/react/AppSwitcher.tsx',
+    'dist/react/BottomSheet.tsx',
     'dist/react/KairosMenu.tsx',
     'dist/react/NavMenu.tsx',
     'dist/react/NavSection.tsx',
@@ -118,7 +120,7 @@ test("the packed files include only the approved components, styles and tools th
   ].sort();
   const actual = packedFiles();
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 66);
+  assert.equal(actual.length, 67);
   const strays = actual.filter((path) => /^(tests|stories|\.storybook|openspec|docs\/adr)\//.test(path));
   assert.deepEqual(strays, [], 'no test, story, workshop, plan or ADR file ships');
 });

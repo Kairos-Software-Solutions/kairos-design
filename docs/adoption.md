@@ -18,6 +18,24 @@ Adopt in this order. Each step is independently shippable.
 3. **Base.** Import `base.css` last, once the app no longer depends on its own
    element defaults.
 
+## Upgrading to 0.31.0
+
+On a phone, every `Dialog`, `Sheet`, `ConfirmDialog`, `NavMenu` and `KairosMenu` now moves with the finger: drag it down to close it, and pull a long one up to fill the screen. While the keyboard is up, a form's buttons wait at the end of the form, so the fields have the room. Nothing changes above `640px`.
+
+```sh
+npm install kairos-design@^0.31.0 @base-ui/react
+```
+
+`@base-ui/react` is a new peer dependency for an app that imports from `kairos-design/react`. No call changes.
+
+Then check three things in the app:
+
+- **A form that can be half filled asks before it closes.** A drag closes it through `onClose`, like the cross. Where nothing asks today, a stray drag now loses what was typed.
+- **The app's own rules for a pop-up on a phone.** The sheet is no longer `position: fixed`, and no longer a child of `<body>`: it stands in `kairos-bottom-sheet-room`. Look for `body > .kairos-dialog-content`, `.kairos-dialog-content ~`, and any `inset`, `height` or `transform` on `kairos-dialog-content` at `640px` and below.
+- **Tests and styles that read `data-state`.** On a phone the sheet has `data-open` and `data-closed` instead.
+
+Something that takes a sideways or a downward drag of its own inside a pop-up gets `data-base-ui-swipe-ignore`, or the sheet moves too. Webmail's menu is its own code and does not change.
+
 ## Upgrading to 0.30.2
 
 Nothing to change. A part your own styles show and hide (`[data-open='false'] .body { display: none }`) now opens and closes like the rest, when the button that does it has `aria-expanded` and names the part in `aria-controls`.

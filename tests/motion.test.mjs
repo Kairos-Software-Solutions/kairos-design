@@ -205,8 +205,9 @@ test('one property list and one duration, for every control', () => {
   const eases = RULES.filter((d) => /^transition/.test(d.prop) && !d.context.length && !BRAND_PART.test(d.selector) && !STATE.test(d.selector));
   const families = new Map();
   for (const d of eases) families.set(d.selector, { ...families.get(d.selector), [d.prop]: d.value });
-  // A caret turning and a swiped toast returning move one thing and are not state colours.
-  const moves = ['.kairos-disclosure-caret', ".kairos-toast[data-swipe='cancel']"];
+  // A caret turning and a swiped toast returning move one thing and are not state colours. Nor is a sheet carrying on from a finger.
+  const sheet = ['', '[data-swiping]', '[data-starting-style]', '[data-ending-style]'].flatMap((state) => [`.kairos-bottom-sheet${state}`, `.kairos-bottom-sheet-scrim${state}`]);
+  const moves = ['.kairos-disclosure-caret', ".kairos-toast[data-swipe='cancel']", ...sheet];
   for (const [selector, rule] of families) {
     if (moves.includes(selector)) continue;
     assert.equal(rule.transition, undefined, `${selector} writes a list of its own`);

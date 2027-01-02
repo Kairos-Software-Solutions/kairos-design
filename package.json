@@ -1,6 +1,6 @@
 {
   "name": "kairos-design",
-  "version": "0.30.2",
+  "version": "0.31.0",
   "description": "The shared Kairos design system: tokens, component vocabulary, and formatters.",
   "type": "module",
   "license": "UNLICENSED",
@@ -33,11 +33,15 @@
     "*.css"
   ],
   "peerDependencies": {
+    "@base-ui/react": ">=1.10",
     "@tanstack/react-table": ">=9",
     "radix-ui": ">=1",
     "react": ">=18"
   },
   "peerDependenciesMeta": {
+    "@base-ui/react": {
+      "optional": true
+    },
     "@tanstack/react-table": {
       "optional": true
     },
@@ -64,6 +68,7 @@
     "access": "public"
   },
   "devDependencies": {
+    "@base-ui/react": "^1.10.0",
     "@storybook/addon-a11y": "^10.6.7",
     "@storybook/addon-docs": "^10.6.7",
     "@storybook/addon-themes": "^10.6.7",

@@ -251,7 +251,9 @@ test('the index exports every component', () => {
     .filter((f) => f.endsWith('.tsx'))
     .map((f) => f.replace(/\.tsx$/, ''));
 
-  const unexported = files.filter((f) => !index.includes(`'./${f}'`));
+  // Drawn by Dialog, Sheet and KairosMenu on a phone. An app that used it by itself would have a pop-up that is a sheet at every width.
+  const inside = ['BottomSheet'];
+  const unexported = files.filter((f) => !index.includes(`'./${f}'`) && !inside.includes(f));
   assert.deepEqual(unexported, [], 'not reachable from the package entry point');
 });
 

@@ -155,3 +155,19 @@ test('a borderless button stays put on hover', () => {
   const at = (selector) => RULES.findIndex((d) => d.selector === selector && d.prop === 'transform');
   assert.ok(at(borderless) > at(general), 'and comes after it, so it wins the tie');
 });
+
+test("a phone's sheet is one class a rule, after everything it is worn with", () => {
+  const css = read('dist', 'kairos.css');
+  const at = css.indexOf('/* --- Bottom sheet, 0.31.0');
+  for (const worn of ['.kairos-dialog-content {', '.kairos-dialog-overlay {', '.kairos-menu-panel {']) {
+    assert.ok(at > css.lastIndexOf(worn), `it comes after ${worn.slice(0, -2)}, which it has to answer without a longer selector`);
+  }
+  // Two sheets on one level: the one that opened last covers the other, scrim and all.
+  assert.equal(one('.kairos-bottom-sheet-scrim', 'z-index'), one('.kairos-bottom-sheet-room', 'z-index'));
+});
+
+test('the buttons leave the bottom of a sheet while the keyboard is up', () => {
+  assert.equal(one('.kairos-bottom-sheet[data-keyboard] .kairos-dialog-body .kairos-dialog-actions', 'position'), 'static');
+  const source = read('dist', 'react', 'BottomSheet.tsx');
+  assert.match(source, /innerHeight - visible\.height/, "the keyboard is read from the visible part: a phone's keyboard never changes the page's own height");
+});

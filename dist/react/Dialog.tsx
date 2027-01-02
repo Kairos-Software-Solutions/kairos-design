@@ -2,6 +2,8 @@
 
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
 import { Dialog as RadixDialog } from 'radix-ui';
+import { Drawer } from '@base-ui/react/drawer';
+import BottomSheet, { useOpensAsSheet } from './BottomSheet';
 import { useActionsClearance, useVisibleViewport } from './viewport';
 import { withAddresses } from './Address';
 
@@ -51,10 +53,19 @@ export interface DialogProps {
  * body scrolls; the box is capped to the visible height, keyboard included;
  * and at 640px and below it is a bottom sheet with a strip left to tap. For a
  * long form use `Sheet`, which takes the same props.
+ *
+ * Since 0.31.0 that bottom sheet moves with the finger, and makes room for
+ * what is being typed: see `BottomSheet`. It also needs `@base-ui/react`.
  */
 export default function Dialog(props: DialogProps) {
   return <DialogFrame {...props} kind="dialog" />;
 }
+
+const cross = (
+  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" fill="none" />
+  </svg>
+);
 
 /**
  * The frame `Dialog` and `Sheet` share. Not exported from the package: the two
@@ -111,6 +122,26 @@ export function DialogFrame({
     return () => document.removeEventListener('focusin', remember);
   }, []);
 
+  const asSheet = useOpensAsSheet(open);
+  const back = () => {
+    const target = restoreFocusTo?.current ?? restoreTo.current;
+    return target?.isConnected ? target : null;
+  };
+  if (asSheet) {
+    return (
+      <BottomSheet open={open} onClose={onClose} className="kairos-dialog-content" scroller=".kairos-dialog-body" returnFocus={back}>
+        <div className="kairos-dialog-head">
+          <Drawer.Title className="kairos-dialog-title">{withAddresses(title)}</Drawer.Title>
+          <button type="button" onClick={onClose} className="kairos-icon-action" aria-label="Close">
+            {cross}
+          </button>
+          {description ? <Drawer.Description className="kairos-dialog-description">{withAddresses(description)}</Drawer.Description> : null}
+        </div>
+        <Drawer.Content className="kairos-dialog-body">{children}</Drawer.Content>
+      </BottomSheet>
+    );
+  }
+
   return (
     <RadixDialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
       <RadixDialog.Portal>
@@ -136,15 +167,7 @@ export function DialogFrame({
                 {/* An inline glyph rather than an icon package: this is the one
                     icon the registry needs, and a dependency for it would land
                     in every app that imports a single component. */}
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-                  <path
-                    d="M3 3l10 10M13 3L3 13"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                </svg>
+                {cross}
               </button>
             </RadixDialog.Close>
             {description ? (

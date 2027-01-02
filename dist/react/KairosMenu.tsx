@@ -1,10 +1,12 @@
 'use client';
 
-import { type KeyboardEvent, type ReactNode, type SyntheticEvent, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Dialog, Popover } from 'radix-ui';
+import { type KeyboardEvent, type ReactNode, type SyntheticEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Popover } from 'radix-ui';
+import { Drawer } from '@base-ui/react/drawer';
 import list from '../menu.json';
 import { accountInitials } from './AccountMenu';
 import Address from './Address';
+import BottomSheet, { useIsPhone } from './BottomSheet';
 import type { SwitcherApp } from './AppSwitcher';
 import ProductLockup from './ProductLockup';
 import { useThemePreference, type ThemePreference } from './theme';
@@ -71,18 +73,6 @@ type View = 'main' | 'apps' | 'businesses' | 'theme' | 'leaving';
 const { say } = list;
 const SIDE_OFFSET = 4;
 const VIEWPORT_PADDING = 8;
-/** Where the panel becomes a sheet from the bottom, as every Kairos dialog does (`kairos.css` has the same width). */
-const PHONE = `(max-width: ${list.sheetUpTo}px)`;
-
-const onPhone = {
-  subscribe(changed: () => void) {
-    const query = window.matchMedia(PHONE);
-    query.addEventListener('change', changed);
-    return () => query.removeEventListener('change', changed);
-  },
-  now: () => window.matchMedia(PHONE).matches,
-  server: () => false,
-};
 
 function Icon({ name, className = 'kairos-menu-icon' }: { name: string; className?: string }) {
   const drawing = Object.hasOwn(list.icons, name) ? list.icons[name as keyof typeof list.icons] : list.icons.app;
@@ -351,12 +341,12 @@ function Panel({ close, phone, ...props }: KairosMenuProps & { close: () => void
  * It is a dialog with links and buttons, not a `role="menu"`: a menu may hold nothing but its items, and this one has to say who is
  * signed in and what went wrong.
  *
- * **Peer dependency: `radix-ui`.**
+ * **Peer dependencies: `radix-ui` and `@base-ui/react`.**
  */
 export default function KairosMenu(props: KairosMenuProps) {
   const { product, person, business, answer } = props;
   const [open, setOpen] = useState(false);
-  const phone = useSyncExternalStore(onPhone.subscribe, onPhone.now, onPhone.server);
+  const phone = useIsPhone();
   const button = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
   const name = person.name?.trim() || answer?.menu?.person.name?.trim() || null;
@@ -411,23 +401,19 @@ export default function KairosMenu(props: KairosMenuProps) {
           {panel}
         </Popover.Content>
       </Popover.Portal>
-      <Dialog.Root open={open && phone} onOpenChange={setOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="kairos-dialog-overlay" />
-          <Dialog.Content
-            className="kairos-menu-panel"
-            aria-describedby={undefined}
-            onOpenAutoFocus={first}
-            onCloseAutoFocus={(event) => {
-              event.preventDefault();
-              button.current?.focus();
-            }}
-          >
-            <Dialog.Title className="kairos-visually-hidden">{list.name}</Dialog.Title>
-            {panel}
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      {phone ? (
+        <BottomSheet
+          open={open}
+          onClose={close}
+          className="kairos-menu-panel"
+          scroller=".kairos-menu-rows"
+          initialFocus={(sheet) => sheet.querySelector<HTMLElement>('[data-row]')}
+          returnFocus={() => button.current}
+        >
+          <Drawer.Title className="kairos-visually-hidden">{list.name}</Drawer.Title>
+          {panel}
+        </BottomSheet>
+      ) : null}
     </Popover.Root>
   );
 }

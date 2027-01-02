@@ -6,8 +6,8 @@
  * colour or a pixel value into one, the value belongs in the token layer.
  *
  * Peer dependencies: `react` everywhere, `radix-ui` for the components that
- * open something over the page, and `@tanstack/react-table` for `DataTable`.
- * Both are optional: a package importing `Button` installs neither.
+ * open something over the page, `@base-ui/react` for those that are a bottom
+ * sheet on a phone, and `@tanstack/react-table` for `DataTable`.
  */
 
 export { default as Button } from './Button';

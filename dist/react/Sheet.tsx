@@ -15,7 +15,8 @@ export type SheetProps = DialogProps;
  * so moving a dialog into a sheet is a change of name.
  *
  * It is modal, like `Dialog`: focus stays inside, Escape and the scrim close
- * it, and the page behind is inert. **Peer dependency: `radix-ui`.**
+ * it, and the page behind is inert. **Peer dependencies: `radix-ui` and
+ * `@base-ui/react`.**
  */
 export default function Sheet(props: SheetProps) {
   return <DialogFrame {...props} kind="sheet" />;
