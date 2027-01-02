@@ -7781,7 +7781,6 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   overflow: visible;
   border-width: var(--kairos-border-w) 0 0;
   border-radius: var(--kairos-radius-panel) var(--kairos-radius-panel) 0 0;
-  outline: none;
   transform: translateY(var(--sheet-y));
   transition: transform var(--kairos-duration-sheet) var(--kairos-curve-sheet), padding-bottom var(--kairos-duration-sheet) var(--kairos-curve-sheet);
 }
