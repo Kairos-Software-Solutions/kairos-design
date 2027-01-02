@@ -257,3 +257,67 @@ export const ShortDialog: Story = {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   },
 };
+
+const question = () => screen.queryByRole('dialog', { name: "Discard what you've entered?" });
+
+/** 0.32.0: nothing typed, it closes; something typed, it asks, with focus on the answer that loses nothing. */
+export const AsksBeforeItCloses: Story = {
+  render: () => <LongDialog />,
+  play: async ({ canvasElement }) => {
+    const opener = within(canvasElement).getByRole('button', { name: 'Change details' });
+    await userEvent.click(opener);
+    await screen.findByRole('dialog', { name: 'Business details' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+
+    await userEvent.click(opener);
+    const dialog = await screen.findByRole('dialog', { name: 'Business details' });
+    const field = within(dialog).getAllByRole('textbox')[0];
+    await userEvent.type(field, 'x');
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(question()).not.toBeNull());
+    await expect(question()).toHaveAccessibleDescription("It hasn't been saved.");
+    const keep = within(question()!).getByRole('button', { name: 'Keep editing' });
+    await waitFor(() => expect(keep).toHaveFocus());
+    await userEvent.click(keep);
+    await waitFor(() => expect(question()).toBeNull());
+    await waitFor(() => expect(field).toHaveFocus());
+    await expect((field as HTMLInputElement).value).toContain('x');
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Discard' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(opener).toHaveFocus());
+  },
+};
+
+/** A search is not work, and neither is a dialog that says so. */
+export const ClosesWithoutAsking: Story = {
+  render: function ClosesWithoutAskingStory() {
+    const [open, setOpen] = useState<'search' | 'saves' | null>(null);
+    return (
+      <Page title="Nothing to lose" lede="A search, and a dialog that saves as it goes.">
+        <div>
+          <Button onClick={() => setOpen('search')}>Find a customer</Button>
+          <Button onClick={() => setOpen('saves')}>Settings</Button>
+        </div>
+        <Dialog open={open === 'search'} onClose={() => setOpen(null)} title="Find a customer">
+          <InputField label="Name" name="find" type="search" />
+        </Dialog>
+        <Dialog open={open === 'saves'} onClose={() => setOpen(null)} title="Settings" unsaved={false}>
+          <InputField label="Name" name="saves" />
+        </Dialog>
+      </Page>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    for (const name of ['Find a customer', 'Settings']) {
+      await userEvent.click(within(canvasElement).getByRole('button', { name }));
+      const dialog = await screen.findByRole('dialog', { name });
+      await userEvent.type(within(dialog).getByLabelText('Name'), 'Bread');
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      await waitFor(() => expect(within(canvasElement).getByRole('button', { name })).toHaveFocus());
+    }
+  },
+};

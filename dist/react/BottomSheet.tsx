@@ -30,6 +30,7 @@ export const useIsPhone = () => useSyncExternalStore(phone.subscribe, phone.now,
 export function useOpensAsSheet(open: boolean) {
   const isPhone = useIsPhone();
   const [state, setState] = useState({ open, sheet: isPhone });
+  useEffect(noteHeight, []);
   // Open from the first render, when the server couldn't know the width.
   useLayoutEffect(() => setState((now) => ({ ...now, sheet: phone.now() })), []);
   if (state.open === open) return state.sheet;
@@ -38,16 +39,34 @@ export function useOpensAsSheet(open: boolean) {
   return sheet;
 }
 
+/** The tallest the page has been at its width, which is its height with no keyboard. */
+const tallest = { width: 0, height: 0 };
+function noteHeight() {
+  const { innerWidth: width, innerHeight: height } = window;
+  // Turning the phone changes both.
+  if (width !== tallest.width) Object.assign(tallest, { width, height });
+  else tallest.height = Math.max(tallest.height, height);
+}
+
 /**
- * Whether the on-screen keyboard is up. A phone's keyboard covers the page and leaves its size alone, so a `max-height` media query
- * never sees it; the visible part getting shorter than the page does.
+ * Whether the on-screen keyboard is up. It either covers the page, which keeps its size, or on Android makes the page shorter, when the
+ * app's viewport says `interactive-widget=resizes-content`, as every Kairos app's does. A page can get shorter for other reasons, so
+ * that one counts only while someone types.
+ *
+ * It looks when the size changes and not when focus moves: a tap on Save takes focus before the tap has finished, and a button that
+ * moved then would lose it.
  */
 function useKeyboard(open: boolean) {
   const [up, setUp] = useState(false);
   useEffect(() => {
     const visible = window.visualViewport;
     if (!open || !visible) return;
-    const look = () => setUp(visible.scale <= 1.01 && window.innerHeight - visible.height > KEYBOARD);
+    const look = () => {
+      noteHeight();
+      const covered = window.innerHeight - visible.height > KEYBOARD;
+      const shorter = tallest.height - window.innerHeight > KEYBOARD && document.activeElement?.matches(TYPED_IN) === true;
+      setUp(visible.scale <= 1.01 && (covered || shorter));
+    };
     look();
     visible.addEventListener('resize', look);
     return () => {

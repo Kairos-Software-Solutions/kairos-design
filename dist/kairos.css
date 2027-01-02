@@ -7781,7 +7781,6 @@ th[aria-sort='descending'] .kairos-sort-header::after {
   overflow: visible;
   border-width: var(--kairos-border-w) 0 0;
   border-radius: var(--kairos-radius-panel) var(--kairos-radius-panel) 0 0;
-  outline: none;
   transform: translateY(var(--sheet-y));
   transition: transform var(--kairos-duration-sheet) var(--kairos-curve-sheet), padding-bottom var(--kairos-duration-sheet) var(--kairos-curve-sheet);
 }
@@ -7849,14 +7848,15 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 }
 
 .kairos-bottom-sheet .kairos-dialog-head {
-  align-items: center;
   row-gap: 0;
   padding-top: var(--kairos-space-md);
 }
 
-/* Level with the title, and no taller than it. */
+/* Level with the title's first line, which is 1.12 tall, and no taller than it. */
 .kairos-bottom-sheet .kairos-dialog-head > .kairos-icon-action {
-  margin-block: calc(var(--kairos-space-md) * -1);
+  height: var(--kairos-control-h);
+  min-height: var(--kairos-control-h);
+  margin-block: calc(var(--kairos-text-heading) * 0.56 - var(--kairos-control-h) / 2);
 }
 
 .kairos-bottom-sheet .kairos-dialog-description {

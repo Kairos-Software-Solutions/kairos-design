@@ -152,7 +152,7 @@ export default function ConfirmDialog({
   }
 
   return (
-    <Dialog open={open} onClose={close} title={title} restoreFocusTo={restoreFocusTo}>
+    <Dialog open={open} onClose={close} title={title} restoreFocusTo={restoreFocusTo} unsaved={false}>
       {typeof message === 'string' ? <p className="kairos-body">{withAddresses(message)}</p> : <div className="kairos-body">{message}</div>}
 
       {/* The gate's own fields, in the order the person works through them:

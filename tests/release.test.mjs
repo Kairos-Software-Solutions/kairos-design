@@ -78,7 +78,7 @@ test('brand.css is exported and every 0.14 export is unchanged', () => {
   );
 });
 
-test("the packed files include only the approved components, styles and tools through 0.31", () => {
+test("the packed files include only the approved components, styles and tools through 0.32", () => {
   const before = read(FIXTURE, 'files.txt').split('\n').map((l) => l.trim()).filter(Boolean);
   assert.equal(before.length, 42, 'the 0.14.0 fixture lists its 42 packed files');
   // 0.31.0 adds the phone's sheet that follows the finger.
