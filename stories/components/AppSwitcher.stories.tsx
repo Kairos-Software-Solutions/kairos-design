@@ -111,7 +111,11 @@ const box = (element: Element) => element.getBoundingClientRect();
 const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 /** Settled, so a box is measured where it ends up. */
 const still = (element: Element) =>
-  waitFor(() => expect(element.getAnimations().filter((a) => a.playState === 'running')).toHaveLength(0));
+  waitFor(() => {
+    // A phone's sheet waits below the edge for a frame before it moves.
+    expect(element).not.toHaveAttribute('data-starting-style');
+    expect(element.getAnimations().filter((a) => a.playState === 'running')).toHaveLength(0);
+  });
 /** Radix hides the page from a screen reader while a sheet is open, so look by class. */
 const trigger = (root: Element, bar: string) => root.querySelector<HTMLButtonElement>(`${bar} .kairos-app-switcher-trigger`)!;
 

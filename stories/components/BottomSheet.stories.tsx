@@ -279,21 +279,23 @@ export const ListInside: Story = {
   render: () => <LongForm />,
   play: async ({ canvasElement }) => {
     const { sheet } = await openForm(canvasElement);
+    // By what is drawn, not by role: an open list hides the sheet from roles until it has gone.
+    const listGone = () => waitFor(() => expect(document.querySelector('[role="listbox"]')).toBeNull());
     const town = within(sheet).getByRole('combobox', { name: 'Town' });
     await userEvent.click(town);
     await screen.findByRole('listbox');
     // Escape is the list's.
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    await listGone();
     await expect(sheet.isConnected).toBe(true);
     await userEvent.click(town);
     await userEvent.click(await screen.findByRole('option', { name: 'Couva' }));
     await waitFor(() => expect(town).toHaveTextContent('Couva'));
     await expect(sheet.isConnected).toBe(true);
+    await listGone();
     // And the scrim still closes the sheet.
-    await wait(100);
     await userEvent.pointer({ keys: '[MouseLeft]', target: document.elementFromPoint(window.innerWidth / 2, 20)! });
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(sheet.isConnected).toBe(false));
   },
 };
 
