@@ -52,3 +52,6 @@ name it: three of five surfaces already have Radix in their lockfile.
 Radix stays the only behavioural dependency for overlays. A second library
 covering the same ground means two focus-management strategies in one app, which
 is the trap ADR 0005 exists to avoid.
+
+**0.31.0:** a phone's bottom sheet is the one exception. See
+[ADR 0015](0015-take-the-phones-sheet-from-base-ui.md).

@@ -113,7 +113,12 @@ const PHONE = { viewport: { value: 'phone390', isRotated: false } };
 const DESK = { viewport: { value: 'laptop', isRotated: false } };
 
 const box = (element: Element) => element.getBoundingClientRect();
-const still = (element: Element) => waitFor(() => expect(element.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')).toHaveLength(0));
+/** At rest: a phone's sheet waits below the edge for a frame before it moves. */
+const still = (element: Element) =>
+  waitFor(() => {
+    expect(element).not.toHaveAttribute('data-starting-style');
+    expect(element.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')).toHaveLength(0);
+  });
 /** The one on screen: the frame draws it in the side menu and in the phone's bar. */
 const button = (root: Element) => [...root.querySelectorAll<HTMLButtonElement>('.kairos-menu-button')].find((one) => box(one).width > 0)!;
 const rows = (panel: Element) => [...panel.querySelectorAll('.kairos-menu-row-label')].map((row) => row.textContent);

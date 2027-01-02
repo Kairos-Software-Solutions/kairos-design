@@ -2195,3 +2195,30 @@ and new Safari.
 
 **Menus arrive in 200ms and leave in 120ms.** 120ms was over before anyone
 saw it.
+
+## A phone's sheet moves, 0.31.0
+
+The owner, 2027-01-02: our pop-ups look like the ones in other apps and don't
+behave like them. Then, trying it: with a form open, almost the whole screen is
+the keyboard and the buttons.
+
+- **Closing by a drag is for every sheet, full height only for a long one.** A
+  short sheet pulled to full height would be a short sheet with a hole in it.
+- **A long one opens as tall as it did, not half way.** Half way would hide half
+  the menu to make the pull worth more.
+- **The bar at the top is also a button.** Not everyone can drag.
+- **The cross stays.** The bar is easy to miss, and some people don't know a
+  sheet can be dragged.
+- **A drag goes through `onClose`.** A form that asks before it closes asks
+  then too, and the sheet springs back behind the question.
+- **The buttons go to the end of the form while someone types.** Stuck there
+  they took nearly half of what the keyboard left. Save at the top beside the
+  cross is what Apple and Google do, and it would have meant a change to every
+  form in every app.
+- **The keyboard is read from `visualViewport`.** Since 2022 a phone's keyboard
+  covers the page without making it shorter. The rule for a short box in 0.21.1
+  asks for the page's height, so it never applied on a phone, and a test that
+  makes the window shorter shows it working. The stories now cover the page
+  instead.
+- **One speed of its own, `320ms`.** It carries on from a hand, and at `200ms`
+  it looks snatched away.

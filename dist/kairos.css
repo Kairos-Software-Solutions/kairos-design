@@ -7720,6 +7720,187 @@ th[aria-sort='descending'] .kairos-sort-header::after {
 }
 /* menu.css: to here */
 
+/* --- Bottom sheet, 0.31.0 --------------------------------------------------
+   What `Dialog`, `Sheet` and the Kairos menu are on a phone. It follows the
+   finger: Base UI writes how far it has been dragged
+   (`--drawer-swipe-movement-y`) and how far below its full height it rests
+   (`--drawer-snap-point-offset`), and these rules turn the two into a place.
+   It comes after every class it is worn with, so each rule here is one class
+   and an app's own rule can still answer it. The phone rules of
+   `kairos-dialog-content` stay for a dialog that opened wide and was then made
+   narrow. */
+.kairos-bottom-sheet-scrim {
+  /* Level with the sheets, so the one that opens last covers the others. */
+  z-index: 51;
+  opacity: calc(1 - var(--drawer-swipe-progress, 0));
+  transition: opacity var(--kairos-duration-sheet) var(--kairos-curve-sheet);
+}
+
+/* With two heights Base UI counts progress between the two, so the scrim would
+   be gone at the usual one. */
+.kairos-bottom-sheet-scrim[data-pulls] {
+  opacity: 1;
+}
+
+.kairos-bottom-sheet-scrim[data-swiping] {
+  transition: none;
+}
+
+.kairos-bottom-sheet-scrim[data-starting-style],
+.kairos-bottom-sheet-scrim[data-ending-style] {
+  opacity: 0;
+}
+
+/* What can be seen of the screen: all of it, or what the keyboard leaves. */
+.kairos-bottom-sheet-room {
+  position: fixed;
+  top: var(--kairos-viewport-top, 0px);
+  left: 0;
+  z-index: 51;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: var(--kairos-viewport-h, 100dvh);
+  touch-action: none;
+}
+
+.kairos-bottom-sheet {
+  --sheet-y: calc(var(--drawer-snap-point-offset, 0px) + var(--drawer-swipe-movement-y, 0px));
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: calc(100% - var(--kairos-overlay-strip));
+  margin: 0;
+  padding: var(--kairos-space-lg) 0 0;
+  overflow: visible;
+  border-width: var(--kairos-border-w) 0 0;
+  border-radius: var(--kairos-radius-panel) var(--kairos-radius-panel) 0 0;
+  outline: none;
+  transform: translateY(var(--sheet-y));
+  transition: transform var(--kairos-duration-sheet) var(--kairos-curve-sheet), padding-bottom var(--kairos-duration-sheet) var(--kairos-curve-sheet);
+}
+
+/* Two heights. It is always as tall as the screen and rests lower; the padding
+   is the part below the screen's edge, so Save stays in view at both. */
+.kairos-bottom-sheet[data-pulls] {
+  height: 100%;
+  max-height: none;
+  padding-bottom: clamp(0px, var(--sheet-y), var(--kairos-overlay-strip));
+}
+
+.kairos-bottom-sheet[data-full] {
+  border-radius: 0;
+}
+
+.kairos-bottom-sheet[data-swiping] {
+  transition: none;
+}
+
+.kairos-bottom-sheet[data-starting-style],
+.kairos-bottom-sheet[data-ending-style] {
+  transform: translateY(calc(100% + var(--kairos-border-w)));
+}
+
+/* A quick flick leaves quickly. */
+.kairos-bottom-sheet[data-ending-style] {
+  transition-duration: calc(var(--drawer-swipe-strength, 1) * var(--kairos-duration-sheet));
+}
+
+/* Pulled past its top, the sheet stretches instead of lifting off the edge. */
+.kairos-bottom-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--kairos-overlay-strip);
+  background: inherit;
+  pointer-events: none;
+}
+
+/* The bar that says it can be dragged. On a sheet with two heights it is a
+   button as well, for someone who can't drag. */
+.kairos-bottom-sheet-grabber {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--kairos-control-h-touch));
+  z-index: 1;
+  display: block;
+  width: calc(2 * var(--kairos-control-h-touch));
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.kairos-bottom-sheet-grabber::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+  border-radius: var(--kairos-radius-chip);
+  background: var(--kairos-text-muted);
+}
+
+.kairos-bottom-sheet .kairos-dialog-head {
+  align-items: center;
+  row-gap: 0;
+  padding-top: var(--kairos-space-md);
+}
+
+/* Level with the title, and no taller than it. */
+.kairos-bottom-sheet .kairos-dialog-head > .kairos-icon-action {
+  margin-block: calc(var(--kairos-space-md) * -1);
+}
+
+.kairos-bottom-sheet .kairos-dialog-description {
+  margin-top: var(--kairos-space-sm);
+}
+
+.kairos-bottom-sheet .kairos-menu-body {
+  flex: 1 1 auto;
+}
+
+.kairos-bottom-sheet .kairos-menu-rows {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.kairos-bottom-sheet .kairos-dialog-body,
+.kairos-bottom-sheet .kairos-menu-rows {
+  touch-action: pan-y;
+}
+
+/* A field brings its label with it when it is scrolled into view. */
+.kairos-bottom-sheet .kairos-dialog-body input,
+.kairos-bottom-sheet .kairos-dialog-body textarea,
+.kairos-bottom-sheet .kairos-dialog-body select {
+  scroll-margin-block: var(--kairos-control-h-touch) var(--kairos-space-md);
+}
+
+/* Typing. The keyboard has taken about half the screen, so the buttons go back
+   to the end of the form, and the line under the title steps aside. Both return
+   when the keyboard goes. */
+.kairos-bottom-sheet[data-keyboard] .kairos-dialog-body .kairos-dialog-actions {
+  position: static;
+  padding-bottom: var(--kairos-section-pad);
+  animation: none;
+}
+
+.kairos-bottom-sheet[data-keyboard] .kairos-dialog-description {
+  display: none;
+}
+
+.kairos-bottom-sheet[data-keyboard] .kairos-dialog-body {
+  padding-top: var(--kairos-space-lg);
+  scroll-padding-block: var(--kairos-space-md);
+}
+
 @media (prefers-contrast: more), (forced-colors: active) {
   .kairos-overflow-item:is(:hover, [data-highlighted]):not([data-disabled]) {
     outline: var(--kairos-border-w) solid currentColor;

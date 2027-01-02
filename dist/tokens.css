@@ -517,6 +517,11 @@
   --kairos-duration-none: 1ms;
   /* The error line's one sideways shake when it appears. */
   --kairos-duration-shake: 320ms;
+  /* A phone's bottom sheet (0.31.0): longer than the rest, and quick at first,
+     because it carries on from where a finger let go of it. At 200ms it reads
+     as snatched away. */
+  --kairos-duration-sheet: 320ms;
+  --kairos-curve-sheet: cubic-bezier(0.32, 0.72, 0, 1);
   /* What a control eases when its state changes (0.23.0): the one list behind
      every hover, focus, current, selected and pressed rule in kairos.css. A
      `transition-property` value; a class that moves adds to it. */

@@ -153,7 +153,11 @@ const LAPTOP = { viewport: { value: 'laptop', isRotated: false } };
 
 const box = (element: Element) => element.getBoundingClientRect();
 const still = (element: Element) =>
-  waitFor(() => expect(element.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')).toHaveLength(0));
+  waitFor(() => {
+    // A phone's sheet waits below the edge for a frame before it moves.
+    expect(element).not.toHaveAttribute('data-starting-style');
+    expect(element.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')).toHaveLength(0);
+  });
 const menuButton = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('.kairos-nav-menu-trigger')!;
 const heading = (root: HTMLElement, name: string) => within(root).getByRole('button', { name });
 const middle = (element: Element) => box(element).top + box(element).height / 2;

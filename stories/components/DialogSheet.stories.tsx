@@ -113,7 +113,8 @@ const inView = (rect: DOMRect) =>
 async function measure(canvasElement: HTMLElement, kind: 'dialog' | 'sheet') {
   await userEvent.click(within(canvasElement).getByRole('button', { name: 'Change details' }));
   const dialog = await screen.findByRole('dialog', { name: 'Business details' });
-  // Let the arrival finish so the box is where it rests.
+  // Let the arrival finish so the box is where it rests. A phone's sheet waits below the edge for a frame first.
+  await waitFor(() => expect(dialog).not.toHaveAttribute('data-starting-style'));
   await waitFor(() => expect(dialog.getAnimations().filter((a) => a.playState === 'running')).toHaveLength(0));
 
   const body = dialog.querySelector('.kairos-dialog-body') as HTMLElement;
@@ -122,14 +123,16 @@ async function measure(canvasElement: HTMLElement, kind: 'dialog' | 'sheet') {
   const box = dialog.getBoundingClientRect();
   const phone = window.matchMedia('(max-width: 640px)').matches;
 
-  await expect(inView(box)).toBe(true);
+  // A phone's long sheet is as tall as the screen and rests lower, so its foot is past the edge and everything in it is not.
+  if (!phone) await expect(inView(box)).toBe(true);
   await expect(inView(close.getBoundingClientRect())).toBe(true);
   await expect(inView(save.getBoundingClientRect())).toBe(true);
   await expect(dialog).toHaveAccessibleDescription('As they appear on your invoices and to Kairos.');
 
   if (phone) {
     // A bottom sheet: the full width, on the bottom edge, a strip left above.
-    await expect(Math.abs(box.bottom - window.innerHeight)).toBeLessThan(1);
+    await expect(box.bottom).toBeGreaterThanOrEqual(window.innerHeight - 0.5);
+    await expect(Math.round(body.getBoundingClientRect().bottom)).toBe(window.innerHeight);
     await expect(Math.abs(box.width - window.innerWidth)).toBeLessThan(1);
     await expect(box.top).toBeGreaterThanOrEqual(47.5);
   } else if (kind === 'sheet') {
